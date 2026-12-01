@@ -1718,11 +1718,13 @@ textarea {
 </footer>
 
 
-<!-- ==========================================
-     FORM VALIDATION
-========================================== -->
-
 <script>
+"use strict";
+
+// ==========================================
+// GOREALE COLLABORATION FORM CONFIGURATION
+// ==========================================
+
 const collaborationForm =
     document.getElementById("collaborationForm");
 
@@ -1738,230 +1740,411 @@ const successModal =
 const successClose =
     document.getElementById("successClose");
 
-// Formspree endpoint from your form action.
 const FORMSPREE_URL =
     "https://formspree.io/f/xaeozjdb";
 
-// Your live Render backend.
 const BACKEND_URL =
     "https://goreale-backend.onrender.com";
 
-function validateCheckboxGroup(name, message) {
-    const checkboxes =
-        collaborationForm.querySelectorAll(
-            `input[name="${name}"]`
-        );
 
-    const selected = Array.from(checkboxes).some(
-        checkbox => checkbox.checked
+// ==========================================
+// CHECK REQUIRED HTML ELEMENTS
+// ==========================================
+
+if (
+    !collaborationForm ||
+    !submitButton ||
+    !formStatus ||
+    !successModal ||
+    !successClose
+) {
+    console.error(
+        "GOREALE: Required collaboration form elements are missing."
     );
 
-    checkboxes.forEach(checkbox => {
-        checkbox.setCustomValidity(
-            selected ? "" : message
+} else {
+
+    // ======================================
+    // VALIDATE REQUIRED CHECKBOX GROUPS
+    // ======================================
+
+    function validateCheckboxGroup(name, message) {
+
+        const checkboxes =
+            collaborationForm.querySelectorAll(
+                `input[name="${name}"]`
+            );
+
+        const selected = Array.from(checkboxes).some(
+            checkbox => checkbox.checked
         );
+
+        checkboxes.forEach(checkbox => {
+            checkbox.setCustomValidity(
+                selected ? "" : message
+            );
+        });
+
+        return selected;
+    }
+
+
+    // ======================================
+    // CLEAR CHECKBOX VALIDATION ERRORS
+    // ======================================
+
+    ["interests[]", "collaborationType[]"].forEach(name => {
+
+        collaborationForm
+            .querySelectorAll(`input[name="${name}"]`)
+            .forEach(checkbox => {
+
+                checkbox.addEventListener("change", () => {
+
+                    validateCheckboxGroup(
+                        name,
+                        name === "interests[]"
+                            ? "Please select at least one collaboration area."
+                            : "Please select at least one collaboration approach."
+                    );
+
+                });
+
+            });
+
     });
 
-    return selected;
-}
 
-// Clear checkbox validation errors when an option is selected.
-["interests[]", "collaborationType[]"].forEach(name => {
-    collaborationForm
-        .querySelectorAll(`input[name="${name}"]`)
-        .forEach(checkbox => {
-            checkbox.addEventListener("change", () => {
-                validateCheckboxGroup(
-                    name,
-                    name === "interests[]"
-                        ? "Please select at least one collaboration area."
-                        : "Please select at least one collaboration approach."
-                );
-            });
-        });
-});
+    // ======================================
+    // CLOSE SUCCESS MODAL
+    // ======================================
 
-// Close success modal.
-function closeSuccessModal() {
-    successModal.hidden = true;
-    submitButton.focus();
-}
-
-successClose.addEventListener(
-    "click",
-    closeSuccessModal
-);
-
-successModal.addEventListener("click", function(event) {
-    if (event.target === successModal) {
-        closeSuccessModal();
-    }
-});
-
-document.addEventListener("keydown", function(event) {
-    if (
-        event.key === "Escape" &&
-        !successModal.hidden
-    ) {
-        closeSuccessModal();
-    }
-});
-
-// Submit application.
-collaborationForm.addEventListener(
-    "submit",
-    async function(event) {
-
-        event.preventDefault();
-
-        const interestsValid = validateCheckboxGroup(
-            "interests[]",
-            "Please select at least one collaboration area."
-        );
-
-        const approachValid = validateCheckboxGroup(
-            "collaborationType[]",
-            "Please select at least one collaboration approach."
-        );
-
-        if (
-            !interestsValid ||
-            !approachValid ||
-            !collaborationForm.checkValidity()
-        ) {
-            collaborationForm.reportValidity();
-            return;
-        }
+    function closeSuccessModal() {
 
         successModal.hidden = true;
 
-        formStatus.textContent =
-            "Please wait while your application is being submitted.";
+        submitButton.focus();
 
-        formStatus.style.color = "#68736A";
+    }
 
-        submitButton.disabled = true;
-        submitButton.textContent = "Submitting...";
+    successClose.addEventListener(
+        "click",
+        closeSuccessModal
+    );
 
-        // Collect form data once.
-        const formData =
-            new FormData(collaborationForm);
 
-        // Prepare data for the PostgreSQL backend.
-        const data = Object.fromEntries(
-            formData.entries()
-        );
+    successModal.addEventListener("click", function(event) {
 
+        if (event.target === successModal) {
+            closeSuccessModal();
+        }
+
+    });
+
+
+    document.addEventListener("keydown", function(event) {
+
+        if (
+            event.key === "Escape" &&
+            !successModal.hidden
+        ) {
+            closeSuccessModal();
+        }
+
+    });
+
+
+    // ======================================
+    // PREPARE APPLICATION DATA
+    // ======================================
+
+    function prepareApplicationData(formData) {
+
+        const data = {};
+
+        // Preserve ordinary form fields.
+        for (const [key, value] of formData.entries()) {
+
+            if (
+                key !== "interests[]" &&
+                key !== "collaborationType[]" &&
+                key !== "declaration"
+            ) {
+                data[key] = value;
+            }
+
+        }
+
+        // Collaboration interests.
         data.interests =
             formData.getAll("interests[]");
 
+        // Collaboration approaches.
         data.collaborationType =
             formData.getAll("collaborationType[]");
 
+        // Convert declaration checkbox to Boolean.
         data.declaration =
-            document.getElementById("declaration").checked;
+            formData.has("declaration");
 
-        data.startDate =
-            data.startDate || null;
+        return data;
 
-        try {
+    }
 
-            // FIRST: Submit directly to Formspree.
-            const response = await fetch(
-                FORMSPREE_URL,
-                {
-                    method: "POST",
-                    body: formData,
-                    headers: {
-                        "Accept": "application/json"
-                    }
-                }
-            );
 
-            const result = await response.json().catch(
-                () => ({})
-            );
+    // ======================================
+    // CHECK SERVER RESPONSE
+    // ======================================
 
-            if (!response.ok) {
-                const errorMessage = result.errors
-                    ? result.errors.map(
-                        error => error.message
-                    ).join(" ")
-                    : "Your application could not be submitted. Please try again.";
+    async function checkResponse(response, serviceName) {
 
-                throw new Error(errorMessage);
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+
+            let message =
+                result.message ||
+                result.error ||
+                `${serviceName} rejected the application (HTTP ${response.status}).`;
+
+            if (
+                result.errors &&
+                Array.isArray(result.errors)
+            ) {
+
+                message = result.errors
+                    .map(error => error.message)
+                    .join(" ");
+
             }
 
-            // SECOND: Attempt PostgreSQL submission.
-            // This does not control the applicant's success message.
-            fetch(
-                `${BACKEND_URL}/api/collaborations`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(data)
-                }
-            )
-            .then(backendResponse => {
-                if (!backendResponse.ok) {
-                    console.warn(
-                        "Application received by Formspree, but PostgreSQL returned:",
-                        backendResponse.status
-                    );
-                } else {
-                    console.log(
-                        "Application also saved to PostgreSQL."
-                    );
-                }
-            })
-            .catch(error => {
-                console.warn(
-                    "PostgreSQL backend unavailable:",
-                    error
-                );
-            });
+            throw new Error(message);
 
-            // Formspree accepted the application.
-            formStatus.textContent = "";
+        }
 
-            collaborationForm.reset();
+        if (result.success === false) {
 
-            // Show existing success modal.
-            successModal.hidden = false;
-
-            successClose.focus();
-
-            // Clear custom validation messages.
-            collaborationForm
-                .querySelectorAll('input[type="checkbox"]')
-                .forEach(input => {
-                    input.setCustomValidity("");
-                });
-
-        } catch (error) {
-
-            console.error(
-                "Application submission error:",
-                error
+            throw new Error(
+                result.message ||
+                `${serviceName} did not accept the application.`
             );
 
-            formStatus.textContent =
-                error.message ||
-                "A network error occurred. Please check your connection and try again.";
-
-            formStatus.style.color = "#9B2C2C";
-
-        } finally {
-
-            submitButton.disabled = false;
-
-            submitButton.textContent =
-                "Submit Collaboration Application";
         }
+
+        return result;
+
     }
-);
+
+
+    // ======================================
+    // SUBMIT APPLICATION TO BOTH SERVICES
+    // ======================================
+
+    collaborationForm.addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            // ----------------------------------
+            // VALIDATE CHECKBOX GROUPS
+            // ----------------------------------
+
+            const interestsValid = validateCheckboxGroup(
+                "interests[]",
+                "Please select at least one collaboration area."
+            );
+
+            const approachValid = validateCheckboxGroup(
+                "collaborationType[]",
+                "Please select at least one collaboration approach."
+            );
+
+            if (
+                !interestsValid ||
+                !approachValid ||
+                !collaborationForm.checkValidity()
+            ) {
+
+                collaborationForm.reportValidity();
+
+                return;
+
+            }
+
+
+            // ----------------------------------
+            // START SUBMISSION
+            // ----------------------------------
+
+            successModal.hidden = true;
+
+            formStatus.textContent =
+                "Submitting your application. Please wait...";
+
+            formStatus.style.color = "#68736A";
+
+            submitButton.disabled = true;
+
+            submitButton.textContent = "Submitting...";
+
+
+            try {
+
+                // Collect form data once.
+                const formData =
+                    new FormData(collaborationForm);
+
+                // Prepare JSON for PostgreSQL.
+                const applicationData =
+                    prepareApplicationData(formData);
+
+
+                console.log(
+                    "GOREALE: Starting dual submission."
+                );
+
+
+                // ----------------------------------
+                // SEND TO FORMSPREE
+                // ----------------------------------
+
+                const formspreePromise = fetch(
+                    FORMSPREE_URL,
+                    {
+                        method: "POST",
+
+                        body: formData,
+
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    }
+                );
+
+
+                // ----------------------------------
+                // SEND TO RENDER BACKEND
+                // ----------------------------------
+
+                const backendPromise = fetch(
+                    `${BACKEND_URL}/api/collaborations`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json"
+                        },
+
+                        body: JSON.stringify(applicationData)
+                    }
+                );
+
+
+                // Wait for both services.
+                const responses = await Promise.all([
+                    formspreePromise,
+                    backendPromise
+                ]);
+
+
+                const formspreeResponse = responses[0];
+
+                const backendResponse = responses[1];
+
+
+                // ----------------------------------
+                // VERIFY FORMSPREE
+                // ----------------------------------
+
+                await checkResponse(
+                    formspreeResponse,
+                    "Formspree"
+                );
+
+                console.log(
+                    "GOREALE: Formspree accepted the application."
+                );
+
+
+                // ----------------------------------
+                // VERIFY RENDER BACKEND
+                // ----------------------------------
+
+                const backendResult = await checkResponse(
+                    backendResponse,
+                    "GOREALE backend"
+                );
+
+                console.log(
+                    "GOREALE: Backend accepted the application.",
+                    backendResult
+                );
+
+
+                // ----------------------------------
+                // BOTH SERVICES ACCEPTED
+                // ----------------------------------
+
+                formStatus.textContent = "";
+
+                collaborationForm.reset();
+
+                // Clear custom checkbox errors.
+                collaborationForm
+                    .querySelectorAll('input[type="checkbox"]')
+                    .forEach(input => {
+                        input.setCustomValidity("");
+                    });
+
+                // Show success popup.
+                successModal.hidden = false;
+
+                successClose.focus();
+
+                console.log(
+                    "GOREALE: Application successfully submitted to both services."
+                );
+
+
+            } catch (error) {
+
+                // ----------------------------------
+                // SUBMISSION ERROR
+                // ----------------------------------
+
+                console.error(
+                    "GOREALE collaboration submission error:",
+                    error
+                );
+
+                formStatus.textContent =
+                    error.message ||
+                    "Your application could not be submitted. Please check your connection and try again.";
+
+                formStatus.style.color = "#9B2C2C";
+
+
+            } finally {
+
+                // ----------------------------------
+                // RESTORE SUBMIT BUTTON
+                // ----------------------------------
+
+                submitButton.disabled = false;
+
+                submitButton.textContent =
+                    "Submit Collaboration Application";
+
+            }
+
+        }
+
+    );
+
+}
+
 </script>
 
 
