@@ -1852,6 +1852,43 @@ document.getElementById('enquiryForm').addEventListener('submit', function (even
     notice.textContent = 'Your email application is being opened with the enquiry addressed to gorealelinnovators@gmail.com. Please review it and press Send.';
     window.location.href = mailto;
 });
+
+<script>
+window.addEventListener("load", function () {
+    const status = document.createElement("div");
+
+    status.style.cssText =
+        "position:fixed;top:10px;left:10px;z-index:9999999;" +
+        "background:#355E3B;color:white;padding:12px;" +
+        "font-size:12px;border-radius:8px;max-width:90%;";
+
+    document.body.appendChild(status);
+
+    function checkChatbot() {
+        const button =
+            document.getElementById("goreale-chatbot-button");
+
+        const panel =
+            document.getElementById("gai-chat-panel");
+
+        status.textContent =
+            "GOREALE AI Diagnostic | " +
+            "JS: " + !!window.GOREALE_CHATBOT_INITIALIZED +
+            " | Button: " + !!button +
+            " | Panel: " + !!panel +
+            " | Display: " + (panel?.style.display || "missing");
+    }
+
+    checkChatbot();
+
+    document.addEventListener("click", function (event) {
+        if (event.target.closest("#goreale-chatbot-button")) {
+            setTimeout(checkChatbot, 300);
+        }
+    });
+});
+</script>
+
 </script>
 <script src="https://goreale-backend.onrender.com/goreale-chatbot.js" defer></script>
 </body>
