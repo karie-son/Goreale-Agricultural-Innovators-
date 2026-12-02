@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Partner Verification | GOREALE Agricultural Innovators</title>
+
+    <meta name="description" content="Verify official partners of GOREALE Agricultural Innovators.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ivory: #F5F5DC;
+            --charcoal: #454545;
+            --forest-green: #355E3B;
+            --white: #FFFFFF;
+            --border: #D6D6C5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--ivory);
+            color: var(--charcoal);
+            line-height: 1.7;
+        }
+
+        header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            width: 90px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        header h2 {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--forest-green);
+            margin-top: 8px;
+        }
+
+        header p {
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .verification-container {
+            max-width: 720px;
+            margin: 55px auto;
+            padding: 20px;
+        }
+
+        .verification-card {
+            background: var(--white);
+            padding: 40px 30px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+        }
+
+        .verification-card h1 {
+            font-size: 25px;
+            text-align: center;
+            color: var(--forest-green);
+            margin-bottom: 12px;
+        }
+
+        .intro {
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .verification-icon {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            background: #FAFAF2;
+            color: var(--charcoal);
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--forest-green);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            background: var(--forest-green);
+            color: var(--white);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #24452C;
+        }
+
+        .result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            background: var(--ivory);
+            font-size: 13px;
+        }
+
+        .result h3 {
+            color: var(--forest-green);
+            margin-bottom: 10px;
+        }
+
+        .notice {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        footer a {
+            color: var(--forest-green);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media(max-width: 600px) {
+            .verification-container {
+                margin: 25px auto;
+            }
+
+            .verification-card {
+                padding: 30px 20px;
+            }
+
+            .verification-card h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <img src="goreale-logo.png"
+         alt="GOREALE Agricultural Innovators Logo"
+         class="logo">
+
+    <h2>GOREALE AGRICULTURAL INNOVATORS</h2>
+
+    <p>INNOVATION • SUSTAINABILITY • COMMUNITY</p>
+
+</header>
+
+
+<main class="verification-container">
+
+    <section class="verification-card">
+
+        <div class="verification-icon">✓</div>
+
+        <h1>Partner Verification</h1>
+
+        <p class="intro">
+            Welcome to the official partner verification portal
+            of GOREALE Agricultural Innovators.
+            Enter your Partner Identification Number below
+            to check the authenticity of a partnership.
+        </p>
+
+        <form id="verificationForm">
+
+            <label for="partnerID">
+                Partner Identification Number
+            </label>
+
+            <input
+                type="text"
+                id="partnerID"
+                placeholder="Enter Partner ID"
+                required
+            >
+
+            <button type="submit">
+                VERIFY PARTNER
+            </button>
+
+        </form>
+
+        <div class="result" id="verificationResult"></div>
+
+        <p class="notice">
+            For additional verification assistance, contact
+            GOREALE Agricultural Innovators through our official
+            communication channels.
+        </p>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    <p>
+        © 2026 GOREALE Agricultural Innovators.
+        All Rights Reserved.
+    </p>
+
+    <p>
+        <a href="index.html">Return to Homepage</a>
+    </p>
+
+</footer>
+
+
+<script>
+
+const BACKEND_URL = "https://goreale-backend.onrender.com";
+
+document.getElementById("verificationForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const partnerID = document
+        .getElementById("partnerID")
+        .value.trim().toUpperCase();
+
+    const result = document
+        .getElementById("verificationResult");
+
+    result.style.display = "block";
+    result.textContent = "Verifying partner against the official GOREALE database...";
+
+    try {
+
+        const response = await fetch(
+            `${BACKEND_URL}/api/partners/verify`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+
+                credentials: "omit",
+
+                body: JSON.stringify({
+                    partnerID: partnerID
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        result.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = data.verified
+            ? "✓ VERIFIED GOREALE PARTNER"
+            : "Partner Not Verified";
+
+        result.appendChild(heading);
+
+        const message = document.createElement("p");
+        message.textContent = data.message;
+        result.appendChild(message);
+
+        if (data.verified && data.partner) {
+
+            const partner = data.partner;
+
+            const details = [
+                ["Partner ID", partner.partnerID],
+                ["Partner Name", partner.fullName],
+                ["Organisation", partner.organisation],
+                ["Country", partner.country],
+                ["Partnership Status", partner.status]
+            ];
+
+            details.forEach(([label, value]) => {
+
+                const paragraph = document.createElement("p");
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+
+                paragraph.appendChild(strong);
+                paragraph.appendChild(
+                    document.createTextNode(value || "—")
+                );
+
+                result.appendChild(paragraph);
+
+            });
+
+        }
+
+        result.style.borderColor = data.verified
+            ? "#355E3B"
+            : "#B8860B";
+
+    } catch (error) {
+
+        console.error("Verification error:", error);
+
+        result.textContent =
+            "Unable to connect to the verification service. Please try again later.";
+
+    }
+
+});
+</script>
+
+</body>
+</html>
