@@ -1,0 +1,1344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#355E3B">
+
+<title>GOREALE Helpdesk | Support Centre</title>
+<meta name="description" content="Contact GOREALE Agricultural Innovators for support, enquiries and assistance.">
+
+<style>
+:root {
+    --green: #355E3B;
+    --dark-green: #24452C;
+    --ivory: #F5F5DC;
+    --brown: #8B5A2B;
+    --grey: #454545;
+    --white: #ffffff;
+    --border: #e5e8df;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f6f0;
+    color: var(--grey);
+    min-height: 100vh;
+}
+
+header {
+    background: #355E3B;
+    color: white;
+    width: 100%;
+    padding: 22px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.logo {
+    display: block;
+    width: 155px;
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto;
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+.brand h2 {
+    font-size: 19px;
+    letter-spacing: .5px;
+}
+
+.brand p {
+    font-size: 12px;
+    opacity: .85;
+    margin-top: 5px;
+}
+
+.hero {
+    background: var(--green);
+    color: white;
+    text-align: center;
+    padding: 42px 18px 65px;
+}
+
+.hero h1 {
+    font-size: clamp(25px, 5vw, 36px);
+    margin-bottom: 12px;
+}
+
+.hero p {
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 600px;
+    margin: auto;
+    color: #e8eee5;
+}
+
+.container {
+    width: min(850px, 92%);
+    margin: 35px auto 40px;
+    position: relative;
+}
+
+.helpdesk-card {
+    background: ivory;
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.08);
+}
+
+.tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 27px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 15px;
+}
+
+.tab {
+    border: 1px solid var(--border);
+    background: #f7f8f3;
+    color: var(--grey);
+    padding: 14px 8px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.tab.active {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+}
+
+.tab:hover {
+    border-color: var(--green);
+}
+
+.panel {
+    display: none;
+}
+
+.panel.active {
+    display: block;
+}
+
+.panel h2 {
+    color: var(--green);
+    font-size: 22px;
+    margin-bottom: 9px;
+}
+
+.description {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 23px;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: var(--grey);
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce1d8;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    background: #fff;
+    color: var(--grey);
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(53,94,59,.1);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 130px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.submit-btn {
+    width: 100%;
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.submit-btn:hover {
+    background: var(--dark-green);
+}
+
+.submit-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 14px;
+    border-radius: 7px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.message.success {
+    display: block;
+    background: #e9f6eb;
+    color: #216b32;
+    border: 1px solid #b9dfc0;
+}
+
+.message.error {
+    display: block;
+    background: #fff0ee;
+    color: #a52d23;
+    border: 1px solid #f0c5bf;
+}
+
+.ticket-result {
+    display: none;
+    margin-top: 20px;
+    padding: 18px;
+    background: #f5f7f1;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.ticket-result h3 {
+    color: var(--green);
+    margin-bottom: 12px;
+}
+
+.ticket-result p {
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #fff1cf;
+    color: #815b12;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+.status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.status.status-pending { background: #fff1cf; color: #815b12; }
+.status.status-under-review { background: #e8efff; color: #315b9a; }
+.status.status-in-progress { background: #e7f2ff; color: #17649a; }
+.status.status-resolved { background: #e5f5e9; color: #216b32; }
+.status.status-rejected { background: #ffebea; color: #a52d23; }
+
+.ticket-result {
+    display: none;
+    margin-top: 22px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.045);
+}
+.ticket-result h3 {
+    color: var(--green);
+    font-size: 20px;
+    margin-bottom: 16px;
+}
+.ticket-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0 20px;
+}
+.ticket-meta-item {
+    background: #f7f8f3;
+    border: 1px solid #edf0e8;
+    border-radius: 8px;
+    padding: 12px;
+    min-width: 0;
+}
+.ticket-meta-item span {
+    display: block;
+    color: #777;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+.ticket-meta-item strong {
+    display: block;
+    color: #333;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.ticket-progress {
+    margin: 22px 0;
+    padding: 18px 15px;
+    background: #f8f9f5;
+    border-radius: 10px;
+}
+.ticket-progress h4, .admin-reply h4 {
+    color: var(--green);
+    font-size: 15px;
+    margin-bottom: 18px;
+}
+.progress-track {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+.progress-step {
+    position: relative;
+    text-align: center;
+    color: #92978f;
+    font-size: 11px;
+    line-height: 1.4;
+}
+.progress-step .step-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    margin: 0 auto 9px;
+    border-radius: 50%;
+    border: 2px solid #cbd1c7;
+    background: #fff;
+    color: #858b81;
+    font-weight: bold;
+    position: relative;
+    z-index: 1;
+}
+.progress-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    height: 3px;
+    width: calc(100% - 27px);
+    left: calc(50% + 14px);
+    top: 12px;
+    background: #d9ded5;
+}
+.progress-step.complete { color: var(--green); font-weight: bold; }
+.progress-step.complete .step-dot {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+}
+.progress-step.complete:not(:last-child)::after { background: var(--green); }
+.progress-step.current { color: var(--green); font-weight: bold; }
+.progress-step.current .step-dot {
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 0 4px rgba(53,94,59,.12);
+}
+.ticket-status-message {
+    padding: 13px 15px;
+    border-radius: 8px;
+    background: #f1f5ed;
+    color: #405b43;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 16px;
+}
+.ticket-status-message.warning {
+    background: #fff5e5;
+    color: #815b12;
+}
+.ticket-status-message.danger {
+    background: #fff0ee;
+    color: #a52d23;
+}
+.admin-reply {
+    margin-top: 18px;
+    padding: 16px;
+    border-left: 4px solid var(--green);
+    border-radius: 7px;
+    background: #f5f7f1;
+}
+.admin-reply p {
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.admin-reply .reply-date {
+    color: #777;
+    font-size: 11px;
+    margin-top: 9px;
+}
+@media(max-width:600px) {
+    .ticket-meta { grid-template-columns: 1fr; }
+    .ticket-result { padding: 17px 13px; }
+    .ticket-progress { padding: 16px 8px; }
+    .progress-step { font-size: 9px; }
+    .progress-step .step-dot { width: 24px; height: 24px; }
+    .progress-step:not(:last-child)::after {
+        width: calc(100% - 24px);
+        left: calc(50% + 12px);
+        top: 10px;
+    }
+}
+
+.support-note {
+    background: var(--ivory);
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 24px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    background: var(--dark-green);
+    color: white;
+    padding: 25px 15px;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+footer a {
+    color: white;
+    text-decoration: none;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 14px 5%;
+    }
+
+    .logo {
+        width: 155px;
+        height: auto;
+    }
+
+    .brand h2 {
+        font-size: 16px;
+    }
+
+    .hero {
+        padding: 35px 16px 58px;
+    }
+
+    .helpdesk-card {
+        padding: 18px 15px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .tab {
+        font-size: 12px;
+        padding: 13px 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="goreale-logo.png"
+         class="logo"
+         alt="GOREALE Logo">
+
+    
+</header>
+
+<section class="hero">
+    <h1>How Can We Help You?</h1>
+    <p>
+        Welcome to the GOREALE Helpdesk.
+        Submit your support request or track an existing
+        request. Our team is ready to assist you.
+    </p>
+</section>
+
+<main class="container">
+<div class="helpdesk-card">
+
+    <div class="tabs">
+        <button class="tab active"
+                type="button"
+                data-tab="submit">
+            Submit a Request
+        </button>
+
+        <button class="tab"
+                type="button"
+                data-tab="track">
+            Track My Request
+        </button>
+    </div>
+
+    <!-- TAB ONE: SUBMIT REQUEST -->
+
+    <section class="panel active" id="submit">
+
+        <h2>Submit a Support Request</h2>
+
+        <p class="description">
+            Complete the form below and explain how
+            we can assist you. Please provide accurate
+            information so our team can respond.
+        </p>
+
+        <div id="submitMessage" class="message"
+             role="status" aria-live="polite"></div>
+
+        <form id="supportForm">
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="fullName">Full Name *</label>
+                    <input type="text"
+                           id="fullName"
+                           name="name"
+                           placeholder="Enter your full name"
+                           autocomplete="name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="Enter your email"
+                           autocomplete="email"
+                           required>
+                </div>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel"
+                           id="phone"
+                           name="phone"
+                           placeholder="+254..."
+                           autocomplete="tel">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Request Category *</label>
+                    <select id="category"
+                            name="category"
+                            required>
+                        <option value="">Select category</option>
+                        <option value="General Enquiry">General Enquiry</option>
+                        <option value="Technical Support">Technical Support</option>
+                        <option value="Membership">Membership</option>
+                        <option value="Agricultural Assistance">Agricultural Assistance</option>
+                        <option value="Partnership">Partnership</option>
+                        <option value="Complaint">Complaint</option>
+                        <option value="Website Issue">Website Issue</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Request Subject *</label>
+                <input type="text"
+                       id="subject"
+                       name="subject"
+                       placeholder="Briefly describe your request"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Priority Level *</label>
+                <select id="priority" name="priority" required>
+                    <option value="Normal">Normal</option>
+                    <option value="High">High</option>
+                    <option value="Urgent">Urgent</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Describe Your Request *</label>
+                <textarea id="description"
+                          name="description"
+                          placeholder="Explain your issue or enquiry in detail..."
+                          required></textarea>
+            </div>
+
+            <button type="submit"
+                    class="submit-btn"
+                    id="submitBtn">
+                Submit Support Request
+            </button>
+
+        </form>
+
+        <div class="support-note">
+            <strong>Important:</strong>
+            After successful submission, you should receive
+            a unique ticket reference number. Keep it safe
+            because you will need it to track your request.
+        </div>
+
+    </section>
+
+
+    <!-- TAB TWO: TRACK REQUEST -->
+
+    <section class="panel" id="track">
+
+        <h2>Track Your Request</h2>
+
+        <p class="description">
+            Already submitted a support request?
+            Enter your ticket reference number and
+            email address to check its progress.
+        </p>
+
+        <div id="trackMessage" class="message"
+             role="status" aria-live="polite"></div>
+
+        <form id="trackForm">
+
+            <div class="form-group">
+                <label for="ticketNumber">
+                    Ticket Reference Number *
+                </label>
+
+                <input type="text"
+                       id="ticketNumber"
+                       placeholder="Enter your ticket number"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="trackEmail">
+                    Email Address *
+                </label>
+
+                <input type="email"
+                       id="trackEmail"
+                       placeholder="Enter the email used during submission"
+                       required>
+            </div>
+
+            <button type="submit"
+                    class="submit-btn"
+                    id="trackBtn">
+                Check Request Status
+            </button>
+
+        </form>
+
+        <div class="ticket-result" id="ticketResult" aria-live="polite">
+            <h3>Request Status</h3>
+
+            <p><strong>Current status:</strong>
+                <span class="status" id="resultStatus"></span>
+            </p>
+
+            <div class="ticket-meta">
+                <div class="ticket-meta-item">
+                    <span>Ticket reference</span>
+                    <strong id="resultTicket"></strong>
+                </div>
+                <div class="ticket-meta-item">
+                    <span>Request subject</span>
+                    <strong id="resultSubject"></strong>
+                </div>
+                <div class="ticket-meta-item">
+                    <span>Category</span>
+                    <strong id="resultCategory"></strong>
+                </div>
+                <div class="ticket-meta-item">
+                    <span>Date submitted</span>
+                    <strong id="resultDate"></strong>
+                </div>
+                <div class="ticket-meta-item">
+                    <span>Last updated</span>
+                    <strong id="resultUpdated"></strong>
+                </div>
+            </div>
+
+            <div class="ticket-progress">
+                <h4>Progress of Your Request</h4>
+                <div class="progress-track" id="ticketProgress">
+                    <div class="progress-step" data-step="submitted">
+                        <span class="step-dot">1</span>
+                        <span>Submitted</span>
+                    </div>
+                    <div class="progress-step" data-step="review">
+                        <span class="step-dot">2</span>
+                        <span>Under Review</span>
+                    </div>
+                    <div class="progress-step" data-step="progress">
+                        <span class="step-dot">3</span>
+                        <span>In Progress</span>
+                    </div>
+                    <div class="progress-step" data-step="resolved">
+                        <span class="step-dot">4</span>
+                        <span>Resolved</span>
+                    </div>
+                </div>
+                <div class="ticket-status-message" id="statusExplanation"></div>
+            </div>
+
+            <div class="admin-reply" id="adminReplyBox" style="display:none;">
+                <h4>Response from Support Team</h4>
+                <p id="adminReplyText"></p>
+                <div class="reply-date" id="adminReplyDate"></div>
+            </div>
+        </div>
+
+        <div class="support-note">
+            <strong>Need assistance?</strong>
+            If you cannot find your ticket or have
+            difficulty tracking it, contact our support team.
+        </div>
+
+    </section>
+
+</div>
+</main>
+
+<footer>
+    <p><strong>GOREALE AGRICULTURAL INNOVATORS</strong></p>
+    <p>Supporting Communities Through Sustainable Agriculture</p>
+    <p>
+        <a href="mailto:gorealelinnovators@gmail.com">
+            Contact Support
+        </a>
+        |
+        <a href="index.html">Return to Homepage</a>
+    </p>
+    <p>&copy; 2026 GOREALE Agricultural Innovators. All Rights Reserved.</p>
+</footer>
+
+
+<script>
+"use strict";
+
+/* =========================================
+   GOREALE AGRICULTURAL INNOVATORS HELPDESK
+   Backend: Render
+========================================= */
+
+const API_BASE = "https://goreale-backend.onrender.com";
+
+const API_ROUTES = {
+    submit: `${API_BASE}/api/helpdesk/tickets`,
+    track: `${API_BASE}/api/helpdesk/tickets/track`
+};
+
+
+/* =========================================
+   TAB NAVIGATION
+========================================= */
+
+const tabs = document.querySelectorAll(".tab");
+const panels = document.querySelectorAll(".panel");
+
+function activateTab(tabName) {
+
+    tabs.forEach(tab => {
+        const active = tab.dataset.tab === tabName;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+    });
+
+    panels.forEach(panel => {
+        panel.classList.toggle("active", panel.id === tabName);
+    });
+}
+
+tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        activateTab(tab.dataset.tab);
+    });
+});
+
+
+/* =========================================
+   MESSAGE HANDLING
+========================================= */
+
+function showMessage(id, message, type = "success") {
+
+    const element = document.getElementById(id);
+
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = `message ${type}`;
+    element.style.display = "block";
+}
+
+function clearMessage(id) {
+
+    const element = document.getElementById(id);
+
+    if (!element) return;
+
+    element.textContent = "";
+    element.className = "message";
+    element.style.display = "none";
+}
+
+
+/* =========================================
+   API REQUEST HANDLER
+========================================= */
+
+async function apiRequest(endpoint, options = {}) {
+
+    let response;
+
+    try {
+
+        response = await fetch(endpoint, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...options.headers
+            }
+        });
+
+    } catch (error) {
+
+        throw new Error(
+            "Unable to connect to GOREALE support services. Please check your internet connection and try again."
+        );
+    }
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+
+        throw new Error(
+            data.message ||
+            data.error ||
+            `Server error (${response.status}). Please try again.`
+        );
+    }
+
+    if (data.success === false) {
+        throw new Error(
+            data.message || "The request could not be completed."
+        );
+    }
+
+    return data;
+}
+
+
+/* =========================================
+   FORM VALIDATION
+========================================= */
+
+function validateEmail(email) {
+
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function setButtonLoading(button, loading, originalText) {
+
+    button.disabled = loading;
+
+    button.textContent = loading
+        ? "Please wait..."
+        : originalText;
+}
+
+
+/* =========================================
+   SUBMIT SUPPORT REQUEST
+========================================= */
+
+const supportForm = document.getElementById("supportForm");
+
+supportForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const button = document.getElementById("submitBtn");
+
+    clearMessage("submitMessage");
+
+    const payload = {
+
+        name: document.getElementById("fullName")
+            .value.trim(),
+
+        email: document.getElementById("email")
+            .value.trim().toLowerCase(),
+
+        phone: document.getElementById("phone")
+            .value.trim(),
+
+        category: document.getElementById("category")
+            .value,
+
+        subject: document.getElementById("subject")
+            .value.trim(),
+
+        priority: document.getElementById("priority")
+            .value,
+
+        description: document.getElementById("description")
+            .value.trim()
+
+    };
+
+
+    // Validate required fields
+
+    if (
+        !payload.name ||
+        !payload.email ||
+        !payload.category ||
+        !payload.subject ||
+        !payload.description
+    ) {
+
+        showMessage(
+            "submitMessage",
+            "Please complete all required fields.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!validateEmail(payload.email)) {
+
+        showMessage(
+            "submitMessage",
+            "Please enter a valid email address.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (payload.description.length < 10) {
+
+        showMessage(
+            "submitMessage",
+            "Please provide more details about your request.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    setButtonLoading(
+        button,
+        true,
+        "Submit Support Request"
+    );
+
+
+    try {
+
+        const data = await apiRequest(
+            API_ROUTES.submit,
+            {
+                method: "POST",
+                body: JSON.stringify(payload)
+            }
+        );
+
+
+        // Read the ticket reference returned by server.js
+
+        const ticketNumber =
+            data.ticketNumber ||
+            data.ticketId ||
+            data.ticket?.ticketNumber;
+
+        if (!ticketNumber) {
+
+            throw new Error(
+                "Your request response did not contain a ticket reference. Please contact support before submitting again."
+            );
+        }
+
+
+        // Display successful submission
+
+        showMessage(
+            "submitMessage",
+            `✓ Your support request has been submitted successfully!\n\nTicket Reference: ${ticketNumber}\n\nPlease keep this reference number to track your request.`,
+            "success"
+        );
+
+
+        // Prepare tracking form
+
+        document.getElementById("ticketNumber").value =
+            ticketNumber;
+
+        document.getElementById("trackEmail").value =
+            payload.email;
+
+
+        // Clear the submission form
+
+        supportForm.reset();
+
+
+        // Switch to tracking tab
+
+        activateTab("track");
+
+        clearMessage("trackMessage");
+
+        document.getElementById("ticketResult").style.display =
+            "none";
+
+        showMessage(
+            "trackMessage",
+            "Your ticket reference has been entered. Select Check Request Status to view its progress.",
+            "success"
+        );
+
+
+        // Keep success confirmation visible in the submit tab.
+        // The visitor can return to it using the first tab.
+
+    } catch (error) {
+
+        showMessage(
+            "submitMessage",
+            error.message,
+            "error"
+        );
+
+        console.error(
+            "GOREALE Helpdesk submission error:",
+            error.message
+        );
+
+    } finally {
+
+        setButtonLoading(
+            button,
+            false,
+            "Submit Support Request"
+        );
+    }
+
+});
+
+
+function formatTicketDate(value) {
+    if (!value) return "Not available";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+        ? "Not available"
+        : date.toLocaleString();
+}
+
+
+/* =========================================
+   TRACK SUPPORT REQUEST
+========================================= */
+
+const trackForm = document.getElementById("trackForm");
+
+trackForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const button = document.getElementById("trackBtn");
+
+    clearMessage("trackMessage");
+
+    document.getElementById("ticketResult").style.display =
+        "none";
+
+
+    const ticketNumber = document.getElementById("ticketNumber")
+        .value.trim().toUpperCase();
+
+    const email = document.getElementById("trackEmail")
+        .value.trim().toLowerCase();
+
+
+    // Validate tracking information
+
+    if (!ticketNumber || !email) {
+
+        showMessage(
+            "trackMessage",
+            "Please enter your ticket reference and email address.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!validateEmail(email)) {
+
+        showMessage(
+            "trackMessage",
+            "Please enter a valid email address.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    setButtonLoading(
+        button,
+        true,
+        "Check Request Status"
+    );
+
+
+    try {
+
+        const data = await apiRequest(
+            API_ROUTES.track,
+            {
+                method: "POST",
+
+                body: JSON.stringify({
+                    ticketNumber,
+                    email
+                })
+            }
+        );
+
+
+        const result = data.ticket || data;
+
+
+        if (!result.status) {
+
+            throw new Error(
+                "The server returned incomplete ticket information."
+            );
+        }
+
+
+        // Normalize both camelCase and snake_case API response fields.
+        const rawStatus = String(result.status || "pending")
+            .toLowerCase().trim().replace(/[ -]+/g, "_");
+
+        const statusLabels = {
+            pending: "Pending",
+            under_review: "Under Review",
+            in_progress: "In Progress",
+            resolved: "Resolved",
+            rejected: "Rejected"
+        };
+
+        const statusMessages = {
+            pending: "Your request has been received and is waiting for a member of our support team to review it.",
+            under_review: "Our support team is reviewing your request. We will update this page when its status changes.",
+            in_progress: "Your request is being worked on by our support team.",
+            resolved: "Your request has been marked as resolved. If you still need help, please submit a new request and include this ticket reference.",
+            rejected: "This request has been closed without approval. Please read the support team's response below, if one has been provided."
+        };
+
+        const statusIndex = {
+            pending: 0,
+            under_review: 1,
+            in_progress: 2,
+            resolved: 3,
+            rejected: 0
+        };
+
+        const label = statusLabels[rawStatus] || rawStatus
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, character => character.toUpperCase());
+
+        document.getElementById("resultTicket").textContent =
+            result.ticketNumber || result.ticket_number || ticketNumber;
+
+        document.getElementById("resultSubject").textContent =
+            result.subject || "Not provided";
+
+        document.getElementById("resultCategory").textContent =
+            result.category || "General";
+
+        const statusElement = document.getElementById("resultStatus");
+        statusElement.textContent = label;
+        statusElement.className = "status status-" + rawStatus.replace(/_/g, "-");
+
+        document.getElementById("resultDate").textContent =
+            formatTicketDate(result.createdAt || result.created_at);
+
+        document.getElementById("resultUpdated").textContent =
+            formatTicketDate(result.updatedAt || result.updated_at);
+
+        // Update the visual progress timeline.
+        const steps = Array.from(document.querySelectorAll("#ticketProgress .progress-step"));
+        const activeIndex = statusIndex[rawStatus] ?? 0;
+
+        steps.forEach((step, index) => {
+            step.classList.toggle("complete", index < activeIndex ||
+                (rawStatus === "resolved" && index === activeIndex));
+            step.classList.toggle("current", index === activeIndex && rawStatus !== "resolved");
+            const dot = step.querySelector(".step-dot");
+            if (dot) {
+                dot.textContent = (index < activeIndex ||
+                    (rawStatus === "resolved" && index === activeIndex)) ? "✓" : String(index + 1);
+            }
+        });
+
+        const explanation = document.getElementById("statusExplanation");
+        explanation.textContent = statusMessages[rawStatus] ||
+            "Your request has been received. Please check again later for updates.";
+        explanation.className = "ticket-status-message" +
+            (rawStatus === "rejected" ? " danger" :
+             rawStatus === "pending" ? " warning" : "");
+
+        // Rejected requests use a dedicated explanation and no false progress.
+        if (rawStatus === "rejected") {
+            steps.forEach(step => {
+                step.classList.remove("complete", "current");
+                const dot = step.querySelector(".step-dot");
+                if (dot) dot.textContent = "–";
+            });
+        }
+
+        // Display the latest support-team reply when the backend provides one.
+        const reply = result.adminReply || result.admin_reply || result.response ||
+            result.supportReply || result.support_reply || "";
+        const replyBox = document.getElementById("adminReplyBox");
+        if (String(reply).trim()) {
+            document.getElementById("adminReplyText").textContent = String(reply);
+            const repliedAt = result.respondedAt || result.responded_at;
+            document.getElementById("adminReplyDate").textContent =
+                repliedAt ? "Responded: " + formatTicketDate(repliedAt) : "";
+            replyBox.style.display = "block";
+        } else {
+            replyBox.style.display = "none";
+            document.getElementById("adminReplyText").textContent = "";
+            document.getElementById("adminReplyDate").textContent = "";
+        }
+
+        // Reveal the upgraded tracking result.
+        document.getElementById("ticketResult").style.display = "block";
+
+
+        showMessage(
+            "trackMessage",
+            "✓ Your support ticket was found successfully.",
+            "success"
+        );
+
+
+        console.log(
+            "GOREALE Helpdesk ticket retrieved:",
+            result.ticketNumber
+        );
+
+
+    } catch (error) {
+
+        showMessage(
+            "trackMessage",
+            error.message,
+            "error"
+        );
+
+        console.error(
+            "GOREALE Helpdesk tracking error:",
+            error.message
+        );
+
+    } finally {
+
+        setButtonLoading(
+            button,
+            false,
+            "Check Request Status"
+        );
+    }
+
+});
+
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    activateTab("submit");
+
+    console.log(
+        "GOREALE Helpdesk initialized successfully."
+    );
+
+    console.log(
+        "Backend:",
+        API_BASE
+    );
+
+});
+</script>
+
+
+</body>
+</html>
