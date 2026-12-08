@@ -825,7 +825,7 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
         return;
     }
     if (!validPin(pin)) {
-        showNotice("loginNotice", "Enter your six-digit PIN or Activation Code.");
+        showNotice("loginNotice", "Enter your six-digit PIN or Temporary PIN.");
         return;
     }
 
@@ -841,7 +841,7 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 
         if (result.mustChangePin === true || result.must_change_pin === true) {
             showFirstPinScreen(staffId);
-            showNotice("firstPinNotice", "You must replace your temporary Activation Code with a private PIN.");
+            showNotice("firstPinNotice", "You must replace your Temporary PIN with a new private PIN.");
             return;
         }
 
@@ -859,53 +859,91 @@ document.getElementById("firstPinForm").addEventListener("submit", async functio
     clearNotice("firstPinNotice");
 
     const staffId = document.getElementById("changePinStaffId").value.trim().toUpperCase();
-    const activationCode = document.getElementById("currentActivationCode").value.trim();
-    const newPin = document.getElementById("newStaffPin").value;
-    const confirmPin = document.getElementById("confirmStaffPin").value;
+const temporaryPin = document.getElementById("currentActivationCode").value.trim();
+const newPin = document.getElementById("newStaffPin").value;
+const confirmPin = document.getElementById("confirmStaffPin").value;
 
-    if (!validStaffId(staffId)) return showNotice("firstPinNotice", "Invalid Staff ID.");
-    if (!validPin(activationCode)) return showNotice("firstPinNotice", "Enter your six-digit Activation Code.");
-    if (!validPin(newPin)) return showNotice("firstPinNotice", "Your new PIN must contain exactly six digits.");
-    if (newPin !== confirmPin) return showNotice("firstPinNotice", "Your new PINs do not match.");
-    if (activationCode === newPin) return showNotice("firstPinNotice", "Your new PIN must be different from your Activation Code.");
+if (!validStaffId(staffId)) {
+    return showNotice("firstPinNotice", "Invalid Staff ID.");
+}
+
+if (!validPin(temporaryPin)) {
+    return showNotice("firstPinNotice", "Enter your six-digit Temporary PIN.");
+}
+
+if (!validPin(newPin)) {
+    return showNotice("firstPinNotice", "Your new PIN must contain exactly six digits.");
+}
+
+if (newPin !== confirmPin) {
+    return showNotice("firstPinNotice", "Your new PINs do not match.");
+}
+
+if (temporaryPin === newPin) {
+    return showNotice("firstPinNotice", "Your new PIN must be different from your Temporary PIN.");
+}
 
     const button = this.querySelector("button[type='submit']");
-    button.disabled = true;
-    button.textContent = "Changing PIN...";
-    try {
-        const result = await apiRequest(API.setup, {
-            method: "POST",
-            body: JSON.stringify({ staffId, activationCode, newPin, confirmPin })
-        });
-        if (!result.success) throw new Error(result.message || "PIN setup failed.");
+button.disabled = true;
+button.textContent = "Changing PIN...";
 
-        this.reset();
-        document.getElementById("loginStaffId").value = staffId;
-        document.getElementById("loginPin").value = "";
-        showLogin();
-        showNotice("loginNotice", "Your PIN has been changed successfully. Please log in using your new private PIN.", "success");
-    } catch (error) {
-        showNotice("firstPinNotice", error.message);
-    } finally {
-        button.disabled = false;
-        button.textContent = "Change PIN and Continue";
+try {
+    const result = await apiRequest(API.setup, {
+        method: "POST",
+        body: JSON.stringify({
+            staffId,
+            temporaryPin,
+            newPin,
+            confirmPin
+        })
+    });
+
+    if (!result.success) {
+        throw new Error(result.message || "PIN setup failed.");
     }
-});
 
+    this.reset();
+
+    document.getElementById("loginStaffId").value = staffId;
+    document.getElementById("loginPin").value = "";
+
+    showLogin();
+
+    showNotice(
+        "loginNotice",
+        "Your PIN has been changed successfully. Please log in using your new private PIN.",
+        "success"
+    );
+
+} catch (error) {
+    showNotice("firstPinNotice", error.message);
+
+} finally {
+    button.disabled = false;
+    button.textContent = "Change PIN and Continue";
+}
 async function checkLoginSession() {
     try {
         const result = await apiRequest(API.me);
+
         const staff = result.staff || result;
-        const mustChangePin = result.mustChangePin === true ||
+
+        const mustChangePin =
+            result.mustChangePin === true ||
             result.must_change_pin === true ||
             staff.mustChangePin === true ||
             staff.must_change_pin === true;
+
         if (mustChangePin) {
-            showFirstPinScreen(staff.staffId || staff.staff_id || "");
-        } else {
-            window.location.href = "staff-dashboard.html";
+            showFirstPinScreen(
+                staff.staffId || staff.staff_id || ""
+            );
+            return;
         }
-    } catch {
+
+        window.location.href = "staff-dashboard.html";
+
+    } catch (error) {
         showLogin();
     }
 }
