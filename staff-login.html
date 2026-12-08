@@ -1,0 +1,985 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#355E3B">
+
+<title>GOREALE Staff Dashboard</title>
+
+<style>
+:root {
+    --green: #355E3B;
+    --dark-green: #174D2A;
+    --ivory: #F5F5DC;
+    --brown: #8B5A2B;
+    --grey: #454545;
+    --light: #f4f6f3;
+    --white: #fff;
+    --red: #c62828;
+    --blue: #1565c0;
+    --gold: #D4A017;
+    --gold-hover: #E6B422;
+    --border: #ddd;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--light);
+    color: var(--grey);
+    line-height: 1.5;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* AUTHENTICATION */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 15px;
+    background: var(--ivory);
+}
+
+.login-wrapper {
+    width: 100%;
+    max-width: 430px;
+}
+
+.auth-card {
+    width: 100%;
+    padding: 30px;
+    background: var(--green);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 18px;
+    box-shadow:
+        0 5px 10px rgba(0,0,0,.15),
+        0 12px 25px rgba(0,0,0,.20),
+        0 22px 45px rgba(0,0,0,.15),
+        inset 0 1px 2px rgba(255,255,255,.12);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.auth-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0,0,0,.23);
+}
+
+.login-logo {
+    display: block;
+    width: 155px;
+    max-width: 65%;
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto 20px;
+}
+
+.auth-card h2 {
+    text-align: center;
+    font-size: 21px;
+    margin-bottom: 8px;
+    color: var(--white);
+}
+
+.auth-card > p {
+    text-align: center;
+    color: var(--ivory);
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 13px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: inherit;
+}
+
+.auth-card .form-group input {
+    width: 100%;
+    min-height: 39px;
+    padding: 9px 11px;
+    border: 1px solid #777;
+    border-radius: 7px;
+    outline: none;
+    background: var(--grey);
+    color: var(--white);
+    font-size: 14px;
+}
+
+.auth-card input::placeholder {
+    color: #ccc;
+}
+
+.auth-card input:focus {
+    border-color: var(--gold);
+    outline: 2px solid rgba(212,160,23,.25);
+}
+
+.auth-card input[readonly] {
+    opacity: .8;
+}
+
+.primary-btn {
+    width: 100%;
+    border: none;
+    border-radius: 7px;
+    padding: 11px;
+    background: var(--gold);
+    color: #263326;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background .2s;
+}
+
+.primary-btn:hover {
+    background: var(--gold-hover);
+}
+
+.primary-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.auth-switch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,.2);
+    color: var(--white);
+    font-size: 13px;
+    text-align: center;
+}
+
+.auth-switch button {
+    border: none;
+    background: transparent;
+    color: #FFD45A;
+    font-weight: bold;
+    padding: 4px;
+}
+
+.auth-switch button:hover {
+    text-decoration: underline;
+}
+
+.auth-footer {
+    margin-top: 17px;
+    margin-bottom: 0 !important;
+    font-size: 12px !important;
+}
+
+/* NOTICES */
+
+.notice {
+    display: none;
+    padding: 11px;
+    border-radius: 7px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.notice.success {
+    display: block;
+    color: #155724;
+    background: #d4edda;
+}
+
+.notice.error {
+    display: block;
+    color: #721c24;
+    background: #f8d7da;
+}
+
+/* DASHBOARD */
+
+#dashboard {
+    min-height: 100vh;
+}
+
+.topbar {
+    background: var(--green);
+    color: var(--white);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.topbar h2 {
+    font-size: 19px;
+}
+
+.topbar small {
+    display: block;
+    margin-top: 4px;
+    opacity: .85;
+}
+
+.logout-btn {
+    border: 1px solid var(--white);
+    background: transparent;
+    color: var(--white);
+    padding: 9px 14px;
+    border-radius: 6px;
+}
+
+.logout-btn:hover {
+    background: rgba(255,255,255,.12);
+}
+
+.dashboard-layout {
+    display: flex;
+    min-height: calc(100vh - 70px);
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 235px;
+    flex-shrink: 0;
+    background: var(--white);
+    padding: 20px 12px;
+    border-right: 1px solid var(--border);
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    border: none;
+    text-align: left;
+    background: transparent;
+    padding: 13px;
+    border-radius: 7px;
+    margin-bottom: 7px;
+    color: var(--grey);
+}
+
+.sidebar button:hover,
+.sidebar button.active {
+    background: var(--green);
+    color: var(--white);
+}
+
+/* MAIN CONTENT */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 25px;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.section h2 {
+    color: var(--dark-green);
+    margin-bottom: 18px;
+}
+
+.card {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 9px rgba(0,0,0,.05);
+    margin-bottom: 20px;
+}
+
+/* PROFILE */
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 15px;
+}
+
+.profile-item {
+    padding: 13px;
+    background: #f5f7f4;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+
+.profile-item small {
+    display: block;
+    color: #777;
+    margin-bottom: 5px;
+}
+
+.profile-item strong {
+    color: var(--dark-green);
+}
+
+/* TABLES */
+
+.table-wrapper {
+    overflow-x: auto;
+    background: var(--white);
+    border-radius: 9px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+th {
+    background: #edf2ed;
+    color: var(--dark-green);
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: #eee;
+}
+
+.status.resolved,
+.status.approved,
+.status.active {
+    background: #d8f0dc;
+    color: #17652b;
+}
+
+.status.rejected {
+    background: #f8dddd;
+    color: #a00000;
+}
+
+.status.pending,
+.status.under_review,
+.status.in_progress {
+    background: #fff0cc;
+    color: #805600;
+}
+
+.small-btn {
+    border: none;
+    background: var(--green);
+    color: var(--white);
+    padding: 8px 11px;
+    border-radius: 5px;
+}
+
+.secondary-btn {
+    border: none;
+    background: #e8eee8;
+    color: var(--green);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+/* COMMUNICATION */
+
+.announcement {
+    border-left: 4px solid var(--green);
+    background: #f2f6f0;
+    padding: 14px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.announcement small,
+.message small {
+    display: block;
+    color: #777;
+    margin-top: 7px;
+}
+
+.message {
+    background: #f4f6f3;
+    padding: 13px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.message.private {
+    border-left: 4px solid var(--blue);
+}
+
+.message.group {
+    border-left: 4px solid var(--green);
+}
+
+.message-form {
+    display: grid;
+    gap: 12px;
+}
+
+.message-form textarea,
+.message-form select,
+.main-content .form-group input,
+.main-content .form-group select,
+.main-content .form-group textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    background: var(--white);
+    color: var(--grey);
+}
+
+.message-form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.main-content .form-group label {
+    color: var(--grey);
+}
+
+/* MODAL */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.modal-content {
+    background: var(--white);
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.close-btn {
+    border: none;
+    background: transparent;
+    font-size: 26px;
+    color: var(--grey);
+}
+
+.empty-state {
+    padding: 25px;
+    text-align: center;
+    color: #777;
+}
+
+/* MOBILE */
+
+@media(max-width:750px) {
+    .dashboard-layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        padding: 10px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar button {
+        width: auto;
+        min-width: max-content;
+        margin: 0 5px 0 0;
+    }
+
+    .main-content {
+        padding: 15px;
+    }
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:500px) {
+    .auth-card {
+        padding: 23px 18px;
+    }
+
+    .topbar {
+        padding: 12px;
+    }
+
+    .topbar h2 {
+        font-size: 17px;
+    }
+
+    .main-content {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+<!-- =================================
+     MUST CHANGE PIN SCREEN
+================================== -->
+
+<div id="changePinScreen" class="auth-container hidden">
+
+    <div class="login-wrapper">
+        <div class="auth-card">
+
+            <img
+                src="goreale-logo.png"
+                alt="GOREALE Agricultural Innovators Logo"
+                class="login-logo"
+            >
+
+            <h2>Change Your Staff PIN</h2>
+
+            <p>
+                Your first-time login was successful.
+                You must replace your temporary Activation Code
+                with your own private six-digit PIN before
+                accessing your dashboard.
+            </p>
+
+            <div id="firstPinNotice" class="notice"></div>
+
+            <form id="firstPinForm">
+
+                <div class="form-group">
+                    <label for="changePinStaffId">Staff ID</label>
+                    <input
+                        type="text"
+                        id="changePinStaffId"
+                        readonly
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="currentActivationCode">
+                        Current Activation Code
+                    </label>
+                    <input
+                        type="password"
+                        id="currentActivationCode"
+                        inputmode="numeric"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        placeholder="Six-digit Activation Code"
+                        autocomplete="one-time-code"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="newStaffPin">New Six-Digit PIN</label>
+                    <input
+                        type="password"
+                        id="newStaffPin"
+                        inputmode="numeric"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        placeholder="Create your private PIN"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmStaffPin">Confirm New PIN</label>
+                    <input
+                        type="password"
+                        id="confirmStaffPin"
+                        inputmode="numeric"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        placeholder="Confirm your PIN"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <button class="primary-btn" type="submit">
+                    Change PIN and Continue
+                </button>
+
+            </form>
+
+            <div class="auth-switch">
+                <span>Already changed your PIN?</span>
+                <button type="button" onclick="showLogin()">
+                    Back to Login
+                </button>
+            </div>
+
+            <p class="auth-footer">
+                Keep your private PIN confidential.
+                It will be required for future logins.
+            </p>
+
+        </div>
+    </div>
+</div>
+
+<!-- =================================
+     STAFF LOGIN
+================================== -->
+
+<div id="loginScreen" class="auth-container">
+
+    <div class="login-wrapper">
+        <div class="auth-card">
+
+            <img
+                src="goreale-logo.png"
+                alt="GOREALE Agricultural Innovators Logo"
+                class="login-logo"
+            >
+
+            <h2>Staff Login</h2>
+
+            <p>GOREALE Agricultural Innovators Staff Portal</p>
+
+            <div id="loginNotice" class="notice"></div>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="loginStaffId">Staff ID</label>
+                    <input
+                        type="text"
+                        id="loginStaffId"
+                        placeholder="Enter your Staff ID"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPin">
+                        Private PIN / Activation Code
+                    </label>
+                    <input
+                        type="password"
+                        id="loginPin"
+                        placeholder="Enter your six-digit PIN or code"
+                        inputmode="numeric"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button
+                    class="primary-btn"
+                    type="submit"
+                    id="loginButton"
+                >
+                    Login to Staff Dashboard
+                </button>
+
+            </form>
+
+            <p class="auth-footer">
+                First-time staff should use the temporary
+                Activation Code provided by the administrator.
+                You will be required to change it after login.
+            </p>
+
+        </div>
+    </div>
+</div>
+
+<!-- =================================
+     STAFF LOGIN
+================================== -->
+
+<div id="loginScreen" class="auth-container">
+
+    <div class="login-wrapper">
+        <div class="auth-card">
+
+            <img
+                src="goreale-logo.png"
+                alt="GOREALE Agricultural Innovators Logo"
+                class="login-logo"
+            >
+
+            <h2>Staff Login</h2>
+
+            <p>GOREALE Agricultural Innovators Staff Portal</p>
+
+            <div id="loginNotice" class="notice"></div>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="loginStaffId">Staff ID</label>
+                    <input
+                        type="text"
+                        id="loginStaffId"
+                        placeholder="Enter your Staff ID"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPin">
+                        Private PIN / Activation Code
+                    </label>
+                    <input
+                        type="password"
+                        id="loginPin"
+                        placeholder="Enter your six-digit PIN or code"
+                        inputmode="numeric"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button
+                    class="primary-btn"
+                    type="submit"
+                    id="loginButton"
+                >
+                    Login to Staff Dashboard
+                </button>
+
+            </form>
+
+            <p class="auth-footer">
+                First-time staff should use the temporary
+                Activation Code provided by the administrator.
+                You will be required to change it after login.
+            </p>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+const API_BASE_URL = "https://goreale-backend.onrender.com";
+const API = {
+    setup: `${API_BASE_URL}/api/staff/setup-pin`,
+    login: `${API_BASE_URL}/api/staff/login`,
+    me: `${API_BASE_URL}/api/staff/me`,
+    logout: `${API_BASE_URL}/api/staff/logout`
+};
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        credentials: "include",
+        cache: "no-store",
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        }
+    });
+    let data = {};
+    try { data = await response.json(); } catch { data = {}; }
+    if (!response.ok) {
+        throw new Error(data.message || data.error || `Request failed (${response.status})`);
+    }
+    return data;
+}
+
+function validPin(pin) { return /^[0-9]{6}$/.test(pin); }
+function validStaffId(id) { return /^GAI[A-Z1-9]{7}$/.test(id); }
+
+function showNotice(id, message, type = "error") {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.textContent = message;
+    element.className = "notice " + type;
+}
+function clearNotice(id) {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.textContent = "";
+    element.className = "notice";
+}
+
+function hideAllScreens() {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("changePinScreen").classList.add("hidden");
+}
+function showLogin() {
+    hideAllScreens();
+    document.getElementById("loginScreen").classList.remove("hidden");
+    clearNotice("firstPinNotice");
+}
+function showFirstPinScreen(staffId) {
+    hideAllScreens();
+    document.getElementById("changePinScreen").classList.remove("hidden");
+    document.getElementById("changePinStaffId").value = staffId || "";
+    clearNotice("firstPinNotice");
+}
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    clearNotice("loginNotice");
+
+    const staffId = document.getElementById("loginStaffId").value.trim().toUpperCase();
+    const pin = document.getElementById("loginPin").value.trim();
+
+    if (!validStaffId(staffId)) {
+        showNotice("loginNotice", "Enter a valid Staff ID.");
+        return;
+    }
+    if (!validPin(pin)) {
+        showNotice("loginNotice", "Enter your six-digit PIN or Activation Code.");
+        return;
+    }
+
+    const button = document.getElementById("loginButton");
+    button.disabled = true;
+    button.textContent = "Authenticating...";
+
+    try {
+        const result = await apiRequest(API.login, {
+            method: "POST",
+            body: JSON.stringify({ staffId, pin })
+        });
+
+        if (result.mustChangePin === true || result.must_change_pin === true) {
+            showFirstPinScreen(staffId);
+            showNotice("firstPinNotice", "You must replace your temporary Activation Code with a private PIN.");
+            return;
+        }
+
+        window.location.href = "staff-dashboard.html";
+    } catch (error) {
+        showNotice("loginNotice", error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Login to Staff Dashboard";
+    }
+});
+
+document.getElementById("firstPinForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    clearNotice("firstPinNotice");
+
+    const staffId = document.getElementById("changePinStaffId").value.trim().toUpperCase();
+    const activationCode = document.getElementById("currentActivationCode").value.trim();
+    const newPin = document.getElementById("newStaffPin").value;
+    const confirmPin = document.getElementById("confirmStaffPin").value;
+
+    if (!validStaffId(staffId)) return showNotice("firstPinNotice", "Invalid Staff ID.");
+    if (!validPin(activationCode)) return showNotice("firstPinNotice", "Enter your six-digit Activation Code.");
+    if (!validPin(newPin)) return showNotice("firstPinNotice", "Your new PIN must contain exactly six digits.");
+    if (newPin !== confirmPin) return showNotice("firstPinNotice", "Your new PINs do not match.");
+    if (activationCode === newPin) return showNotice("firstPinNotice", "Your new PIN must be different from your Activation Code.");
+
+    const button = this.querySelector("button[type='submit']");
+    button.disabled = true;
+    button.textContent = "Changing PIN...";
+    try {
+        const result = await apiRequest(API.setup, {
+            method: "POST",
+            body: JSON.stringify({ staffId, activationCode, newPin, confirmPin })
+        });
+        if (!result.success) throw new Error(result.message || "PIN setup failed.");
+
+        this.reset();
+        document.getElementById("loginStaffId").value = staffId;
+        document.getElementById("loginPin").value = "";
+        showLogin();
+        showNotice("loginNotice", "Your PIN has been changed successfully. Please log in using your new private PIN.", "success");
+    } catch (error) {
+        showNotice("firstPinNotice", error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Change PIN and Continue";
+    }
+});
+
+async function checkLoginSession() {
+    try {
+        const result = await apiRequest(API.me);
+        const staff = result.staff || result;
+        const mustChangePin = result.mustChangePin === true ||
+            result.must_change_pin === true ||
+            staff.mustChangePin === true ||
+            staff.must_change_pin === true;
+        if (mustChangePin) {
+            showFirstPinScreen(staff.staffId || staff.staff_id || "");
+        } else {
+            window.location.href = "staff-dashboard.html";
+        }
+    } catch {
+        showLogin();
+    }
+}
+
+document.addEventListener("DOMContentLoaded", checkLoginSession);
+
+</script>
+</body>
+</html>
