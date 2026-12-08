@@ -1389,6 +1389,73 @@ document.getElementById("firstPinForm")
 
 });
 
+/* =========================================
+   STAFF LOGIN
+========================================= */
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    clearNotice("loginNotice");
+
+    const staffId = document.getElementById("loginStaffId")
+        .value.trim().toUpperCase();
+
+    const pin = document.getElementById("loginPin").value.trim();
+
+    if (!validStaffId(staffId)) {
+        showNotice("loginNotice", "Invalid Staff ID format.");
+        return;
+    }
+
+    if (!validPin(pin)) {
+        showNotice(
+            "loginNotice",
+            "Enter your six-digit PIN or Activation Code."
+        );
+        return;
+    }
+
+    const button = document.getElementById("loginButton");
+
+    button.disabled = true;
+    button.textContent = "Authenticating...";
+
+    try {
+
+        const result = await apiRequest(API.login, {
+            method: "POST",
+            body: JSON.stringify({
+                staffId,
+                pin
+            })
+        });
+
+        if (result.mustChangePin || result.must_change_pin) {
+
+            showFirstPinScreen(staffId, pin);
+
+            return;
+        }
+
+        document.getElementById("loginPin").value = "";
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        showNotice("loginNotice", error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Login to Staff Dashboard";
+
+    }
+
+});
 
 
 /* =========================================
