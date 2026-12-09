@@ -699,6 +699,7 @@ th {
 </style>
 </head>
 
+<body>
 <header class="topbar">
 
     <div class="topbar-brand">
@@ -719,11 +720,7 @@ th {
     </button>
 
 </header>
-<div class="header-text">
-      
-            <small id="welcomeText">Welcome, Staff Member</small>
-        </div>
-    <div class="dashboard-layout">
+<div id="dashboard" class="dashboard-layout hidden">
 
         <aside class="sidebar">
 
@@ -732,6 +729,10 @@ th {
                 onclick="showSection('profile',this)"
             >
                 My Profile
+            </button>
+
+            <button onclick="showSection('staff-activities',this)">
+                Meetings & Assignments
             </button>
 
             <button onclick="showSection('helpdesk',this)">
@@ -804,7 +805,7 @@ th {
      STAFF MEETINGS & ASSIGNMENTS
 =========================================== -->
 
-<section id="staff-activities" class="staff-section">
+<section id="staff-activities" class="section">
 
     <div class="staff-section-header">
         <h2>Meetings & Assignments</h2>
@@ -983,19 +984,15 @@ th {
                         <div class="form-group">
                             <label for="messageType">Message Type</label>
 
-                            <select id="messageType">
-                                <option value="group">
-                                    Organization / Group Message
-                                </option>
-
-                                <option value="private">
+                            <select id="messageType" disabled>
+                                <option value="private" selected>
                                     Private Staff Message
                                 </option>
                             </select>
                         </div>
 
                         <div
-                            class="form-group hidden"
+                            class="form-group"
                             id="recipientGroup"
                         >
                             <label for="recipientStaffId">
@@ -2123,10 +2120,6 @@ function initializeMessageForm() {
             return;
         }
 
-        if (type !== "private") {
-            alert("Group messaging is not supported by the current backend route.");
-            return;
-        }
 
         const button = this.querySelector("button[type='submit']");
 
@@ -2729,10 +2722,10 @@ async function checkExistingSession() {
 
 function initializeStaffDashboard() {
 
-    console.log(
-        "GOREALE STAFF DASHBOARD INITIALIZING..."
-    );
+    console.log("GOREALE STAFF DASHBOARD INITIALIZING...");
 
+    initializeStaffForms();
+    initializeMessageTypeControl();
     checkExistingSession();
 
 }
