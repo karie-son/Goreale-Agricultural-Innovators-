@@ -2889,9 +2889,11 @@ async function logout() {
 }
 
 
-// =====================================================
-// 23. CHECK EXISTING STAFF SESSION
-// =====================================================
+
+ // =====================================================
+ // 23. CHECK EXISTING STAFF SESSION
+ // NO AUTOMATIC LOGOUT OR LOGIN REDIRECT
+ // =====================================================
 
 async function checkExistingSession() {
 
@@ -2922,11 +2924,14 @@ async function checkExistingSession() {
             dashboard.classList.add("hidden");
         }
 
-        if (!window.location.pathname.includes("staff-login")) {
+        // Stay on the dashboard page.
+        // Do not call logout.
+        // Do not redirect to staff login.
 
-            window.location.replace("/staff-login.html");
-
-        }
+        console.warn(
+            "Staff session could not be verified:",
+            error.message
+        );
 
     } finally {
 
@@ -2969,7 +2974,6 @@ if (document.readyState === "loading") {
     initializeStaffDashboard();
 
 }
-
 
 // =====================================================
 // 26. EXPOSE FUNCTIONS FOR HTML NAVIGATION
