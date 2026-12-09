@@ -866,6 +866,7 @@ function clearNotice(id) {
 }
 
 
+
 // ==========================================
 // SCREEN MANAGEMENT
 // ==========================================
@@ -912,24 +913,26 @@ function showFirstPinScreen(staffId) {
 
 
 // ==========================================
-// CHECK AUTHENTICATION RESPONSE
+// CHECK FIRST-TIME PIN SETUP RESPONSE
 // ==========================================
 
 function requiresPinChange(result) {
 
-    const staff = result.staff || result;
-
     return (
+        result.setupRequired === true ||
+        result.setup_required === true ||
         result.mustChangePin === true ||
         result.must_change_pin === true ||
-        staff.mustChangePin === true ||
-        staff.must_change_pin === true
+        result.requiresPinChange === true ||
+        result.requires_pin_change === true
     );
+
 }
 
 
 // ==========================================
 // STAFF LOGIN
+// POST /api/staff/login
 // ==========================================
 
 document.getElementById("loginForm")
@@ -945,7 +948,10 @@ document.getElementById("loginForm")
     const pin = document.getElementById("loginPin")
         .value.trim();
 
-    // Validate Staff ID
+
+    // ======================================
+    // VALIDATE STAFF ID
+    // ======================================
 
     if (!validStaffId(staffId)) {
 
@@ -957,76 +963,129 @@ document.getElementById("loginForm")
         return;
     }
 
-    // Validate six-digit PIN / Start Key
+
+    // ======================================
+    // VALIDATE SIX-DIGIT PIN
+    // ======================================
 
     if (!validPin(pin)) {
 
         showNotice(
             "loginNotice",
-            "Enter your six-digit Start Key or private PIN."
+            "Enter your six-digit Start Key or permanent PIN."
         );
 
         return;
     }
 
+
     const button = document.getElementById("loginButton");
 
     button.disabled = true;
+
     button.textContent = "Authenticating...";
 
+
     try {
+
+        // ==================================
+        // SEND LOGIN REQUEST
+        // ==================================
 
         const result = await apiRequest(API.login, {
 
             method: "POST",
 
             body: JSON.stringify({
-                staffId,
-                pin
+
+                staffId: staffId,
+
+                pin: pin
+
             })
 
         });
 
-        if (result.success !== true) {
 
-            throw new Error(
-                result.message || "Staff authentication failed."
-            );
-        }
-
-        // First-time staff must change their PIN.
+        // ==================================
+        // FIRST-TIME PIN SETUP
+        // ==================================
 
         if (requiresPinChange(result)) {
 
+            if (result.success !== true) {
+
+                throw new Error(
+                    result.message ||
+                    "Temporary PIN verification failed."
+                );
+
+            }
+
+
+            // Open first-time PIN wizard.
+
             showFirstPinScreen(staffId);
+
 
             showNotice(
                 "firstPinNotice",
-                "Your Start Key has been verified. Create your private six-digit PIN.",
+
+                result.message ||
+                "Your Start Key has been verified. Create your permanent six-digit PIN.",
+
                 "success"
             );
 
+
             return;
+
         }
 
-        // Permanent PIN login succeeded.
 
-        window.location.replace("staff-dashboard.html");
+        // ==================================
+        // HANDLE LOGIN FAILURE
+        // ==================================
+
+        if (result.success !== true) {
+
+            throw new Error(
+                result.message ||
+                "Staff authentication failed."
+            );
+
+        }
+
+
+        // ==================================
+        // PERMANENT PIN LOGIN SUCCESS
+        // ==================================
+
+        window.location.replace(
+            result.redirect || "/staff-dashboard.html"
+        );
+
 
     } catch (error) {
 
-        console.error("STAFF LOGIN ERROR:", error);
+        console.error(
+            "STAFF LOGIN ERROR:",
+            error
+        );
+
 
         showNotice(
             "loginNotice",
-            error.message
+            error.message || "Unable to authenticate staff."
         );
+
 
     } finally {
 
         button.disabled = false;
 
         button.textContent = "Login to Staff Dashboard";
+
     }
 
 });
@@ -1034,6 +1093,7 @@ document.getElementById("loginForm")
 
 // ==========================================
 // FIRST-TIME PIN SETUP
+// POST /api/staff/setup-pin
 // ==========================================
 
 document.getElementById("firstPinForm")
@@ -1042,6 +1102,11 @@ document.getElementById("firstPinForm")
     event.preventDefault();
 
     clearNotice("firstPinNotice");
+
+
+    // ======================================
+    // GET FORM VALUES
+    // ======================================
 
     const staffId = document.getElementById("changePinStaffId")
         .value.trim().toUpperCase();
@@ -1056,7 +1121,9 @@ document.getElementById("firstPinForm")
         .value.trim();
 
 
-    // Validate Staff ID
+    // ======================================
+    // VALIDATE STAFF ID
+    // ======================================
 
     if (!validStaffId(staffId)) {
 
@@ -1069,20 +1136,24 @@ document.getElementById("firstPinForm")
     }
 
 
-    // Validate Start Key
+    // ======================================
+    // VALIDATE TEMPORARY PIN
+    // ======================================
 
     if (!validPin(temporaryPin)) {
 
         showNotice(
             "firstPinNotice",
-            "Enter your six-digit Start Key."
+            "Enter your six-digit temporary Start Key."
         );
 
         return;
     }
 
 
-    // Validate new PIN
+    // ======================================
+    // VALIDATE NEW PIN
+    // ======================================
 
     if (!validPin(newPin)) {
 
@@ -1095,7 +1166,9 @@ document.getElementById("firstPinForm")
     }
 
 
-    // Confirm new PIN
+    // ======================================
+    // CONFIRM NEW PIN
+    // ======================================
 
     if (newPin !== confirmPin) {
 
@@ -1108,28 +1181,39 @@ document.getElementById("firstPinForm")
     }
 
 
-    // Prevent reuse of temporary Start Key
+    // ======================================
+    // PREVENT TEMPORARY PIN REUSE
+    // ======================================
 
     if (temporaryPin === newPin) {
 
         showNotice(
             "firstPinNotice",
-            "Your new PIN must be different from your Start Key."
+            "Your permanent PIN must be different from your temporary Start Key."
         );
 
         return;
     }
 
 
+    // ======================================
+    // DISABLE SUBMIT BUTTON
+    // ======================================
+
     const button = this.querySelector(
         "button[type='submit']"
     );
 
     button.disabled = true;
+
     button.textContent = "Setting Up PIN...";
 
 
     try {
+
+        // ==================================
+        // SUBMIT FIRST-TIME PIN SETUP
+        // ==================================
 
         const result = await apiRequest(API.setup, {
 
@@ -1137,61 +1221,73 @@ document.getElementById("firstPinForm")
 
             body: JSON.stringify({
 
-                staffId,
+                staffId: staffId,
 
-                temporaryPin,
+                temporaryPin: temporaryPin,
 
-                newPin,
+                newPin: newPin,
 
-                confirmPin
+                confirmPin: confirmPin
 
             })
 
         });
 
 
+        // ==================================
+        // CHECK SETUP SUCCESS
+        // ==================================
+
         if (result.success !== true) {
 
             throw new Error(
-                result.message || "PIN setup failed."
+                result.message ||
+                "Unable to create your permanent PIN."
             );
+
         }
 
 
-        // Clear temporary credentials.
+        // ==================================
+        // CLEAR SENSITIVE FORM DATA
+        // ==================================
 
         this.reset();
 
-        document.getElementById("loginStaffId").value =
-            staffId;
-
         document.getElementById("loginPin").value = "";
 
+        document.getElementById("currentActivationCode").value = "";
 
-        showLogin();
 
+        // ==================================
+        // REDIRECT TO STAFF DASHBOARD
+        // ==================================
 
-        showNotice(
-            "loginNotice",
-            "Your PIN has been created successfully. Log in using your new private PIN.",
-            "success"
+        window.location.replace(
+            result.redirect || "/staff-dashboard.html"
         );
 
 
     } catch (error) {
 
-        console.error("STAFF PIN SETUP ERROR:", error);
+        console.error(
+            "STAFF PIN SETUP ERROR:",
+            error
+        );
+
 
         showNotice(
             "firstPinNotice",
-            error.message
+            error.message || "PIN setup failed."
         );
+
 
     } finally {
 
         button.disabled = false;
 
         button.textContent = "Change PIN and Continue";
+
     }
 
 });

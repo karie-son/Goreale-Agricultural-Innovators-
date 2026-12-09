@@ -6,7 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#355E3B">
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>GOREALE Staff Dashboard</title>
 
 <style>
@@ -33,9 +35,10 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: var(--light);
+    background: var(--ivory);
     color: var(--grey);
     line-height: 1.5;
+    font-size: 0.85rem;
 }
 
 button, input, select, textarea {
@@ -69,7 +72,7 @@ button {
 .auth-card {
     width: 100%;
     padding: 30px;
-    background: var(--green);
+    background: var(--ivory);
     color: var(--white);
     border: 1px solid rgba(255,255,255,.15);
     border-radius: 18px;
@@ -174,16 +177,17 @@ button {
     flex-wrap: wrap;
     gap: 5px;
     margin-top: 20px;
-    padding-top: 15px;
+    padding-top: 8px;
     border-top: 1px solid rgba(255,255,255,.2);
     color: var(--white);
-    font-size: 13px;
+    background: var(--ivory);
+    font-size: 10px;
     text-align: center;
 }
 
 .auth-switch button {
     border: none;
-    background: transparent;
+    background: var(--ivory);
     color: #FFD45A;
     font-weight: bold;
     padding: 4px;
@@ -238,9 +242,10 @@ button {
     justify-content: space-between;
     gap: 12px;
     width: 100%;
-    padding: 12px 18px;
+    padding: 9px 11px;
     background: #355E3B;
     color: #ffffff;
+    font-size: 0.75rem;
     box-sizing: border-box;
 }
 
@@ -252,15 +257,15 @@ button {
 }
 
 .header-logo {
-    width: 48px;
-    height: 48px;
+    width: 155px;
+    height: auto;
     object-fit: contain;
     flex-shrink: 0;
 }
 
 .header-text h2 {
     color: #ffffff;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 800;
     margin: 0;
 }
@@ -300,8 +305,8 @@ button {
     }
 
     .header-logo {
-        width: 38px;
-        height: 38px;
+        width: 155px;
+        height: auto;
     }
 
     .topbar-brand {
@@ -309,7 +314,7 @@ button {
     }
 
     .header-text h2 {
-        font-size: 12px;
+        font-size: 11px;
     }
 
     .header-text small {
@@ -377,7 +382,7 @@ button {
 }
 
 .card {
-    background: var(--white);
+    background: var(--ivory);
     padding: 20px;
     border-radius: 10px;
     box-shadow: 0 2px 9px rgba(0,0,0,.05);
@@ -393,9 +398,9 @@ button {
 }
 
 .profile-item {
-    padding: 13px;
+    padding: 10px;
     background: #f5f7f4;
-    border-radius: 7px;
+    border-radius: 3px;
     overflow-wrap: anywhere;
 }
 
@@ -413,8 +418,8 @@ button {
 
 .table-wrapper {
     overflow-x: auto;
-    background: var(--white);
-    border-radius: 9px;
+    background: var(--ivory);
+    border-radius: 4px;
 }
 
 table {
@@ -484,7 +489,7 @@ th {
 .announcement {
     border-left: 4px solid var(--green);
     background: #f2f6f0;
-    padding: 14px;
+    padding: 11px;
     border-radius: 6px;
     margin-bottom: 12px;
 }
@@ -619,11 +624,11 @@ th {
     }
 
     .topbar {
-        padding: 12px;
+        padding: 6px;
     }
 
     .topbar h2 {
-        font-size: 17px;
+        font-size: 0.75rem;
     }
 
     .main-content {
@@ -633,6 +638,63 @@ th {
     .card {
         padding: 15px;
     }
+}#staff-activities {
+    padding: 20px;
+    color: #454545;
+    font-family: Arial, sans-serif;
+}
+
+.staff-section-header h2 {
+    color: #355E3B;
+}
+
+.staff-section-header p {
+    color: #777;
+    font-size: 14px;
+}
+
+.staff-panel {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 9px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.staff-panel h3 {
+    color: #355E3B;
+    margin-top: 0;
+}
+
+.staff-table-wrapper {
+    overflow-x: auto;
+}
+
+.staff-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+.staff-table th,
+.staff-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    font-size: 13px;
+}
+
+.staff-table th {
+    background: #F5F5DC;
+    color: #355E3B;
+}
+
+.staff-table tbody tr {
+    cursor: pointer;
+}
+
+.staff-table tbody tr:hover {
+    background: #f8faf6;
 }
 </style>
 </head>
@@ -646,7 +708,7 @@ th {
              class="header-logo">
 
         <div class="header-text">
-            <h2>GOREALE Staff Dashboard</h2>
+      
             <small id="welcomeText">Welcome, Staff Member</small>
         </div>
 
@@ -657,7 +719,10 @@ th {
     </button>
 
 </header>
-
+<div class="header-text">
+      
+            <small id="welcomeText">Welcome, Staff Member</small>
+        </div>
     <div class="dashboard-layout">
 
         <aside class="sidebar">
@@ -735,7 +800,98 @@ th {
                 </div>
 
             </section>
+<!-- ==========================================
+     STAFF MEETINGS & ASSIGNMENTS
+=========================================== -->
 
+<section id="staff-activities" class="staff-section">
+
+    <div class="staff-section-header">
+        <h2>Meetings & Assignments</h2>
+        <p>View your scheduled meetings and assigned responsibilities.</p>
+    </div>
+
+    <!-- MY MEETINGS -->
+
+    <div class="staff-panel">
+
+        <h3>My Scheduled Meetings</h3>
+
+        <div class="staff-table-wrapper">
+
+            <table class="staff-table">
+
+                <thead>
+                    <tr>
+                        <th>Meeting</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Venue</th>
+                        <th>Agenda</th>
+                    </tr>
+                </thead>
+
+                <tbody id="staffMeetingsBody">
+                    <tr>
+                        <td colspan="5">Loading meetings...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- MY ASSIGNMENTS -->
+
+    <div class="staff-panel">
+
+        <h3>My Assigned Responsibilities</h3>
+
+        <div class="staff-table-wrapper">
+
+            <table class="staff-table">
+
+                <thead>
+                    <tr>
+                        <th>Assignment</th>
+                        <th>Activity</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Venue</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="staffAssignmentsBody">
+                    <tr>
+                        <td colspan="7">Loading assignments...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ASSIGNMENT DETAILS -->
+
+    <div class="staff-panel">
+
+        <h3>Activity Instructions</h3>
+
+        <div id="staffAssignmentDetails">
+            <p>Select an assignment to view its instructions.</p>
+        </div>
+
+    </div>
+
+</section>
             <!-- HELPDESK -->
 
             <section id="helpdesk" class="section">
@@ -2224,168 +2380,160 @@ document.getElementById("messageForm")
 
 // ==========================================
 // CHANGE STAFF PIN
+// Uses permanent PIN stored in goreale_staff_auth
+// POST /api/staff/change-pin
 // ==========================================
 
-document.getElementById("securityPinForm")
+(function () {
 
-.addEventListener("submit", async function(event) {
+    "use strict";
 
-    event.preventDefault();
+    const securityPinForm =
+        document.getElementById("securityPinForm");
 
+    if (!securityPinForm) return;
 
-    clearNotice("securityPinNotice");
+    securityPinForm.addEventListener("submit", async function (event) {
 
+        event.preventDefault();
 
-    const currentPin =
+        clearNotice("securityPinNotice");
 
-        document.getElementById("currentPin").value;
+        const currentPin =
+            document.getElementById("currentPin").value.trim();
 
+        const newPin =
+            document.getElementById("changedPin").value.trim();
 
-    const newPin =
+        const confirmPin =
+            document.getElementById("confirmChangedPin").value.trim();
 
-        document.getElementById("changedPin").value;
+        // ======================================
+        // VALIDATE CURRENT PIN
+        // ======================================
 
+        if (!/^\d{6}$/.test(currentPin)) {
 
-    const confirmPin =
-
-        document.getElementById("confirmChangedPin").value;
-
-
-    if (!validPin(currentPin)) {
-
-        showNotice(
-
-            "securityPinNotice",
-
-            "Enter your current six-digit PIN."
-
-        );
-
-        return;
-
-    }
-
-
-    if (!validPin(newPin)) {
-
-        showNotice(
-
-            "securityPinNotice",
-
-            "Your new PIN must contain exactly six digits."
-
-        );
-
-        return;
-
-    }
-
-
-    if (newPin !== confirmPin) {
-
-        showNotice(
-
-            "securityPinNotice",
-
-            "The new PINs do not match."
-
-        );
-
-        return;
-
-    }
-
-
-    if (currentPin === newPin) {
-
-        showNotice(
-
-            "securityPinNotice",
-
-            "Your new PIN must be different from your current PIN."
-
-        );
-
-        return;
-
-    }
-
-
-    const button = this.querySelector(
-
-        "button[type='submit']"
-
-    );
-
-
-    button.disabled = true;
-
-    button.textContent = "Updating PIN...";
-
-
-    try {
-
-        const result = await apiRequest(API.changePin, {
-
-            method: "POST",
-
-            body: JSON.stringify({
-
-                currentPin,
-
-                newPin,
-
-                confirmPin
-
-            })
-
-        });
-
-
-        if (result.success === false) {
-
-            throw new Error(
-
-                result.message || "PIN update failed."
-
+            showNotice(
+                "securityPinNotice",
+                "Enter your current six-digit PIN."
             );
+
+            return;
+        }
+
+        // ======================================
+        // VALIDATE NEW PIN
+        // ======================================
+
+        if (!/^\d{6}$/.test(newPin)) {
+
+            showNotice(
+                "securityPinNotice",
+                "Your new PIN must contain exactly six digits."
+            );
+
+            return;
+        }
+
+        // ======================================
+        // CONFIRM NEW PIN
+        // ======================================
+
+        if (newPin !== confirmPin) {
+
+            showNotice(
+                "securityPinNotice",
+                "The new PINs do not match."
+            );
+
+            return;
+        }
+
+        // ======================================
+        // PREVENT REUSING CURRENT PIN
+        // ======================================
+
+        if (currentPin === newPin) {
+
+            showNotice(
+                "securityPinNotice",
+                "Your new PIN must be different from your current PIN."
+            );
+
+            return;
+        }
+
+        const button = this.querySelector(
+            "button[type='submit']"
+        );
+
+        if (!button) return;
+
+        button.disabled = true;
+        button.textContent = "Updating PIN...";
+
+        try {
+
+            // ==================================
+            // SEND REQUEST TO SERVER
+            // ==================================
+
+            const result = await apiRequest(
+                "/api/staff/change-pin",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        currentPin: currentPin,
+                        newPin: newPin,
+                        confirmPin: confirmPin
+                    })
+                }
+            );
+
+            if (!result || result.success !== true) {
+
+                throw new Error(
+                    result?.message || "PIN update failed."
+                );
+
+            }
+
+            // ==================================
+            // SUCCESS
+            // ==================================
+
+            this.reset();
+
+            showNotice(
+                "securityPinNotice",
+                result.message || "Your PIN has been changed successfully.",
+                "success"
+            );
+
+        } catch (error) {
+
+            showNotice(
+                "securityPinNotice",
+                error.message || "Unable to change your PIN."
+            );
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Update PIN";
 
         }
 
+    });
 
-        this.reset();
+})();
 
-
-        showNotice(
-
-            "securityPinNotice",
-
-            "Your PIN has been changed successfully.",
-
-            "success"
-
-        );
-
-
-    } catch (error) {
-
-        showNotice(
-
-            "securityPinNotice",
-
-            error.message
-
-        );
-
-    } finally {
-
-        button.disabled = false;
-
-        button.textContent = "Update PIN";
-
-    }
-
-});
 
 
 // ==========================================
@@ -2454,24 +2602,533 @@ async function checkExistingSession() {
 
 }
 
+/* ==========================================
+   GOREALE STAFF MEETINGS & ASSIGNMENTS
+   STAFF DASHBOARD JAVASCRIPT
+========================================== */
 
+(function () {
+    "use strict";
+
+    const API = {
+        meetings: "/api/staff/meetings",
+        assignments: "/api/staff/assignments"
+    };
+
+    let initialized = false;
+    let assignmentsCache = [];
+
+    // ======================================
+    // HTML ELEMENTS
+    // ======================================
+
+    function getElement(id) {
+        return document.getElementById(id);
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    // ======================================
+    // DATE FORMATTING
+    // ======================================
+
+    function formatDate(value) {
+
+        if (!value) return "—";
+
+        const date = new Date(value + "T00:00:00");
+
+        if (Number.isNaN(date.getTime())) {
+            return escapeHTML(value);
+        }
+
+        return date.toLocaleDateString("en-KE", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function formatTime(value) {
+
+        if (!value) return "—";
+
+        const parts = String(value).split(":");
+
+        if (parts.length < 2) {
+            return escapeHTML(value);
+        }
+
+        let hours = Number(parts[0]);
+        const minutes = parts[1];
+
+        if (!Number.isInteger(hours) || hours < 0 || hours > 23) {
+            return escapeHTML(value);
+        }
+
+        const period = hours >= 12 ? "PM" : "AM";
+
+        hours = hours % 12 || 12;
+
+        return `${hours}:${minutes} ${period}`;
+    }
+
+    // ======================================
+    // STAFF API REQUEST
+    // ======================================
+
+    async function staffAPIRequest(url) {
+
+        const response = await fetch(url, {
+            method: "GET",
+            credentials: "include",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        let result;
+
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error("Invalid server response.");
+        }
+
+        if (response.status === 401 || response.status === 403) {
+
+            window.location.replace(
+                result.redirect || "/staff-login.html"
+            );
+
+            throw new Error("Staff session expired. Please log in again.");
+        }
+
+        if (!response.ok || result.success !== true) {
+            throw new Error(
+                result.message || "Unable to load staff information."
+            );
+        }
+
+        return result;
+    }
+
+    // ======================================
+    // LOAD STAFF MEETINGS
+    // ======================================
+
+    async function loadStaffMeetings() {
+
+        const tbody = getElement("staffMeetingsBody");
+
+        if (!tbody) return;
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5">Loading meetings...</td>
+            </tr>
+        `;
+
+        try {
+
+            const result = await staffAPIRequest(API.meetings);
+
+            const meetings = result.meetings || [];
+
+            if (!meetings.length) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            No scheduled meetings available.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+            tbody.innerHTML = meetings.map(meeting => `
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            ${escapeHTML(meeting.meeting_title)}
+                        </strong>
+                        <br>
+                        <small>
+                            ${escapeHTML(meeting.meeting_type)}
+                        </small>
+                    </td>
+
+                    <td>
+                        ${formatDate(meeting.meeting_date)}
+                    </td>
+
+                    <td>
+                        ${formatTime(meeting.meeting_time)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(meeting.meeting_venue)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(meeting.description || "No agenda provided")}
+                    </td>
+
+                </tr>
+
+            `).join("");
+
+        } catch (error) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
+        }
+    }
+
+    // ======================================
+    // LOAD STAFF ASSIGNMENTS
+    // ======================================
+
+    async function loadStaffAssignments() {
+
+        const tbody = getElement("staffAssignmentsBody");
+
+        if (!tbody) return;
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7">Loading assignments...</td>
+            </tr>
+        `;
+
+        try {
+
+            const result = await staffAPIRequest(API.assignments);
+
+            assignmentsCache = result.assignments || [];
+
+            if (!assignmentsCache.length) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7">
+                            No responsibilities assigned to you yet.
+                        </td>
+                    </tr>
+                `;
+
+                getElement("staffAssignmentDetails").innerHTML = `
+                    <p>No assignment instructions available.</p>
+                `;
+
+                return;
+            }
+
+            tbody.innerHTML = assignmentsCache.map(assignment => `
+
+                <tr
+                    tabindex="0"
+                    role="button"
+                    aria-label="View ${escapeHTML(assignment.assignment_title)}"
+                    data-staff-assignment="${escapeHTML(assignment.id)}"
+                >
+
+                    <td>
+                        <strong>
+                            ${escapeHTML(assignment.assignment_title)}
+                        </strong>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(assignment.assignment_type)}
+                    </td>
+
+                    <td>
+                        ${formatDate(assignment.assignment_date)}
+                    </td>
+
+                    <td>
+                        ${formatTime(assignment.assignment_time)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(assignment.assignment_venue)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(assignment.priority || "Normal")}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            String(assignment.status || "pending")
+                                .replace(/_/g, " ")
+                                .toUpperCase()
+                        )}
+                    </td>
+
+                </tr>
+
+            `).join("");
+
+        } catch (error) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
+        }
+    }
+
+    // ======================================
+    // SHOW ASSIGNMENT DETAILS
+    // ======================================
+
+    function showAssignmentDetails(id) {
+
+        const details = getElement("staffAssignmentDetails");
+
+        if (!details) return;
+
+        const assignment = assignmentsCache.find(item =>
+            String(item.id) === String(id)
+        );
+
+        if (!assignment) {
+
+            details.innerHTML = `
+                <p>Assignment details could not be found.</p>
+            `;
+
+            return;
+        }
+
+        details.innerHTML = `
+
+            <div style="
+                padding:15px;
+                background:#F5F5DC;
+                border-radius:7px;
+                border-left:4px solid #355E3B;
+            ">
+
+                <h4 style="
+                    margin:0 0 12px;
+                    color:#355E3B;
+                ">
+                    ${escapeHTML(assignment.assignment_title)}
+                </h4>
+
+                <p>
+                    <strong>Activity:</strong>
+                    ${escapeHTML(assignment.assignment_type)}
+                </p>
+
+                <p>
+                    <strong>Responsible Position:</strong>
+                    ${escapeHTML(assignment.assigned_position)}
+                </p>
+
+                <p>
+                    <strong>Instructions:</strong>
+                </p>
+
+                <div style="
+                    line-height:1.7;
+                    white-space:pre-wrap;
+                    overflow-wrap:anywhere;
+                ">
+                    ${escapeHTML(
+                        assignment.assignment_description ||
+                        "No additional instructions provided."
+                    )}
+                </div>
+
+                <hr style="
+                    border:0;
+                    border-top:1px solid #ddd;
+                    margin:15px 0;
+                ">
+
+                <p>
+                    <strong>Activity Date:</strong>
+                    ${formatDate(assignment.assignment_date)}
+                </p>
+
+                <p>
+                    <strong>Activity Time:</strong>
+                    ${formatTime(assignment.assignment_time)}
+                </p>
+
+                <p>
+                    <strong>Venue:</strong>
+                    ${escapeHTML(assignment.assignment_venue)}
+                </p>
+
+                <p>
+                    <strong>Completion Deadline:</strong>
+                    ${formatDate(assignment.completion_deadline)}
+                </p>
+
+                <p>
+                    <strong>Priority:</strong>
+                    ${escapeHTML(assignment.priority || "Normal")}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    ${escapeHTML(
+                        String(assignment.status || "pending")
+                            .replace(/_/g, " ")
+                            .toUpperCase()
+                    )}
+                </p>
+
+            </div>
+        `;
+    }
+
+    // ======================================
+    // ASSIGNMENT ROW INTERACTIONS
+    // ======================================
+
+    function handleAssignmentSelection(event) {
+
+        const row = event.target.closest(
+            "[data-staff-assignment]"
+        );
+
+        if (!row) return;
+
+        showAssignmentDetails(
+            row.dataset.staffAssignment
+        );
+
+        document.querySelectorAll(
+            "#staffAssignmentsBody tr[data-staff-assignment]"
+        ).forEach(item => {
+            item.style.background = "";
+        });
+
+        row.style.background = "#f0f5ed";
+    }
+
+    // ======================================
+    // INITIALIZE STAFF ACTIVITIES
+    // ======================================
+
+    function initializeStaffActivities() {
+
+        const section = getElement("staff-activities");
+
+        if (!section || initialized) return;
+
+        const assignmentsBody = getElement("staffAssignmentsBody");
+
+        if (assignmentsBody) {
+
+            assignmentsBody.addEventListener(
+                "click",
+                handleAssignmentSelection
+            );
+
+            assignmentsBody.addEventListener("keydown", event => {
+
+                if (
+                    event.key === "Enter" ||
+                    event.key === " "
+                ) {
+
+                    const row = event.target.closest(
+                        "[data-staff-assignment]"
+                    );
+
+                    if (!row) return;
+
+                    event.preventDefault();
+
+                    showAssignmentDetails(
+                        row.dataset.staffAssignment
+                    );
+                }
+            });
+        }
+
+        initialized = true;
+
+        loadStaffMeetings();
+        loadStaffAssignments();
+    }
+
+    // ======================================
+    // PUBLIC REFRESH FUNCTION
+    // ======================================
+
+    window.initStaffActivities = initializeStaffActivities;
+
+    window.refreshStaffActivities = function () {
+
+        loadStaffMeetings();
+        loadStaffAssignments();
+    };
 // ==========================================
-// INITIALIZE DASHBOARD
+// INITIALIZE STAFF DASHBOARD
 // ==========================================
 
-document.addEventListener("DOMContentLoaded", function() {
+function initializeStaffDashboard() {
 
+    // Hide dashboard until session is verified
     const dashboard = document.getElementById("dashboard");
 
     if (dashboard) {
-
         dashboard.classList.add("hidden");
-
     }
 
+    // Verify existing staff session
     checkExistingSession();
 
-});
+    // Initialize Meetings & Assignments
+    initializeStaffActivities();
+
+}
+
+// ==========================================
+// DOM READY
+// ==========================================
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeStaffDashboard
+    );
+
+} else {
+
+    initializeStaffDashboard();
+
+}
+    
 
 
 
