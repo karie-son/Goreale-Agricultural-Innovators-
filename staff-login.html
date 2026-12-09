@@ -755,200 +755,502 @@ th {
 
 <script>
 
+
+/* ==========================================
+   GOREALE STAFF LOGIN SYSTEM
+   Staff ID + Start Key + PIN Authentication
+========================================== */
+
+// IMPORTANT: Use the actual Render backend URL.
 const API_BASE_URL = "https://goreale-backend.onrender.com";
+
 const API = {
-    setup: `${API_BASE_URL}/api/staff/setup-pin`,
     login: `${API_BASE_URL}/api/staff/login`,
+    setup: `${API_BASE_URL}/api/staff/setup-pin`,
     me: `${API_BASE_URL}/api/staff/me`,
     logout: `${API_BASE_URL}/api/staff/logout`
 };
 
+
+// ==========================================
+// API REQUEST HELPER
+// ==========================================
+
 async function apiRequest(url, options = {}) {
-    const response = await fetch(url, {
-        ...options,
-        credentials: "include",
-        cache: "no-store",
-        headers: {
-            "Content-Type": "application/json",
-            ...(options.headers || {})
-        }
-    });
-    let data = {};
-    try { data = await response.json(); } catch { data = {}; }
-    if (!response.ok) {
-        throw new Error(data.message || data.error || `Request failed (${response.status})`);
+
+    let response;
+
+    try {
+
+        response = await fetch(url, {
+            ...options,
+            credentials: "include",
+            cache: "no-store",
+            headers: {
+                "Content-Type": "application/json",
+                ...(options.headers || {})
+            }
+        });
+
+    } catch (error) {
+
+        console.error("STAFF API NETWORK ERROR:", error);
+
+        throw new Error(
+            "Cannot connect to the GOREALE server. Please try again."
+        );
     }
+
+    let data = {};
+
+    try {
+        data = await response.json();
+    } catch {
+        data = {};
+    }
+
+    console.log("STAFF API RESPONSE:", {
+        endpoint: url,
+        status: response.status,
+        data
+    });
+
+    if (!response.ok) {
+
+        throw new Error(
+            data.message ||
+            data.error ||
+            `Server request failed (${response.status}).`
+        );
+    }
+
     return data;
 }
 
-function validPin(pin) { return /^[0-9]{6}$/.test(pin); }
-function validStaffId(id) { return /^GAI[A-Z1-9]{7}$/.test(id); }
+
+// ==========================================
+// VALIDATION
+// ==========================================
+
+function validStaffId(id) {
+    return /^GAI[A-Z0-9]{7}$/.test(id);
+}
+
+function validPin(pin) {
+    return /^[0-9]{6}$/.test(pin);
+}
+
+
+// ==========================================
+// NOTIFICATIONS
+// ==========================================
 
 function showNotice(id, message, type = "error") {
+
     const element = document.getElementById(id);
+
     if (!element) return;
+
     element.textContent = message;
     element.className = "notice " + type;
 }
+
 function clearNotice(id) {
+
     const element = document.getElementById(id);
+
     if (!element) return;
+
     element.textContent = "";
     element.className = "notice";
 }
 
+
+// ==========================================
+// SCREEN MANAGEMENT
+// ==========================================
+
 function hideAllScreens() {
-    document.getElementById("loginScreen").classList.add("hidden");
-    document.getElementById("changePinScreen").classList.add("hidden");
+
+    document.getElementById("loginScreen")
+        .classList.add("hidden");
+
+    document.getElementById("changePinScreen")
+        .classList.add("hidden");
 }
+
+
 function showLogin() {
+
     hideAllScreens();
-    document.getElementById("loginScreen").classList.remove("hidden");
-    clearNotice("firstPinNotice");
-}
-function showFirstPinScreen(staffId) {
-    hideAllScreens();
-    document.getElementById("changePinScreen").classList.remove("hidden");
-    document.getElementById("changePinStaffId").value = staffId || "";
+
+    document.getElementById("loginScreen")
+        .classList.remove("hidden");
+
     clearNotice("firstPinNotice");
 }
 
-document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+function showFirstPinScreen(staffId) {
+
+    hideAllScreens();
+
+    document.getElementById("changePinScreen")
+        .classList.remove("hidden");
+
+    document.getElementById("changePinStaffId").value =
+        staffId || "";
+
+    document.getElementById("currentActivationCode").value = "";
+
+    document.getElementById("newStaffPin").value = "";
+
+    document.getElementById("confirmStaffPin").value = "";
+
+    clearNotice("firstPinNotice");
+}
+
+
+// ==========================================
+// CHECK AUTHENTICATION RESPONSE
+// ==========================================
+
+function requiresPinChange(result) {
+
+    const staff = result.staff || result;
+
+    return (
+        result.mustChangePin === true ||
+        result.must_change_pin === true ||
+        staff.mustChangePin === true ||
+        staff.must_change_pin === true
+    );
+}
+
+
+// ==========================================
+// STAFF LOGIN
+// ==========================================
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(event) {
+
     event.preventDefault();
+
     clearNotice("loginNotice");
 
-    const staffId = document.getElementById("loginStaffId").value.trim().toUpperCase();
-    const pin = document.getElementById("loginPin").value.trim();
+    const staffId = document.getElementById("loginStaffId")
+        .value.trim().toUpperCase();
+
+    const pin = document.getElementById("loginPin")
+        .value.trim();
+
+    // Validate Staff ID
 
     if (!validStaffId(staffId)) {
-        showNotice("loginNotice", "Enter a valid Staff ID.");
+
+        showNotice(
+            "loginNotice",
+            "Enter a valid GOREALE Staff ID."
+        );
+
         return;
     }
+
+    // Validate six-digit PIN / Start Key
+
     if (!validPin(pin)) {
-        showNotice("loginNotice", "Enter your six-digit PIN or Temporary PIN.");
+
+        showNotice(
+            "loginNotice",
+            "Enter your six-digit Start Key or private PIN."
+        );
+
         return;
     }
 
     const button = document.getElementById("loginButton");
+
     button.disabled = true;
     button.textContent = "Authenticating...";
 
     try {
+
         const result = await apiRequest(API.login, {
+
             method: "POST",
-            body: JSON.stringify({ staffId, pin })
+
+            body: JSON.stringify({
+                staffId,
+                pin
+            })
+
         });
 
-        if (result.mustChangePin === true || result.must_change_pin === true) {
+        if (result.success !== true) {
+
+            throw new Error(
+                result.message || "Staff authentication failed."
+            );
+        }
+
+        // First-time staff must change their PIN.
+
+        if (requiresPinChange(result)) {
+
             showFirstPinScreen(staffId);
-            showNotice("firstPinNotice", "You must replace your Temporary PIN with a new private PIN.");
+
+            showNotice(
+                "firstPinNotice",
+                "Your Start Key has been verified. Create your private six-digit PIN.",
+                "success"
+            );
+
             return;
         }
 
-        window.location.href = "staff-dashboard.html";
+        // Permanent PIN login succeeded.
+
+        window.location.replace("staff-dashboard.html");
+
     } catch (error) {
-        showNotice("loginNotice", error.message);
+
+        console.error("STAFF LOGIN ERROR:", error);
+
+        showNotice(
+            "loginNotice",
+            error.message
+        );
+
     } finally {
+
         button.disabled = false;
+
         button.textContent = "Login to Staff Dashboard";
     }
+
 });
 
-document.getElementById("firstPinForm").addEventListener("submit", async function(event) {
+
+// ==========================================
+// FIRST-TIME PIN SETUP
+// ==========================================
+
+document.getElementById("firstPinForm")
+.addEventListener("submit", async function(event) {
+
     event.preventDefault();
+
     clearNotice("firstPinNotice");
 
-    const staffId = document.getElementById("changePinStaffId").value.trim().toUpperCase();
-const temporaryPin = document.getElementById("currentActivationCode").value.trim();
-const newPin = document.getElementById("newStaffPin").value;
-const confirmPin = document.getElementById("confirmStaffPin").value;
+    const staffId = document.getElementById("changePinStaffId")
+        .value.trim().toUpperCase();
 
-if (!validStaffId(staffId)) {
-    return showNotice("firstPinNotice", "Invalid Staff ID.");
-}
+    const temporaryPin = document.getElementById("currentActivationCode")
+        .value.trim();
 
-if (!validPin(temporaryPin)) {
-    return showNotice("firstPinNotice", "Enter your six-digit Temporary PIN.");
-}
+    const newPin = document.getElementById("newStaffPin")
+        .value.trim();
 
-if (!validPin(newPin)) {
-    return showNotice("firstPinNotice", "Your new PIN must contain exactly six digits.");
-}
+    const confirmPin = document.getElementById("confirmStaffPin")
+        .value.trim();
 
-if (newPin !== confirmPin) {
-    return showNotice("firstPinNotice", "Your new PINs do not match.");
-}
 
-if (temporaryPin === newPin) {
-    return showNotice("firstPinNotice", "Your new PIN must be different from your Temporary PIN.");
-}
+    // Validate Staff ID
 
-    const button = this.querySelector("button[type='submit']");
-button.disabled = true;
-button.textContent = "Changing PIN...";
+    if (!validStaffId(staffId)) {
 
-try {
-    const result = await apiRequest(API.setup, {
-        method: "POST",
-        body: JSON.stringify({
-            staffId,
-            temporaryPin,
-            newPin,
-            confirmPin
-        })
-    });
+        showNotice(
+            "firstPinNotice",
+            "Invalid Staff ID."
+        );
 
-    if (!result.success) {
-        throw new Error(result.message || "PIN setup failed.");
+        return;
     }
 
-    this.reset();
 
-    document.getElementById("loginStaffId").value = staffId;
-    document.getElementById("loginPin").value = "";
+    // Validate Start Key
 
-    showLogin();
+    if (!validPin(temporaryPin)) {
 
-    showNotice(
-        "loginNotice",
-        "Your PIN has been changed successfully. Please log in using your new private PIN.",
-        "success"
+        showNotice(
+            "firstPinNotice",
+            "Enter your six-digit Start Key."
+        );
+
+        return;
+    }
+
+
+    // Validate new PIN
+
+    if (!validPin(newPin)) {
+
+        showNotice(
+            "firstPinNotice",
+            "Your new PIN must contain exactly six digits."
+        );
+
+        return;
+    }
+
+
+    // Confirm new PIN
+
+    if (newPin !== confirmPin) {
+
+        showNotice(
+            "firstPinNotice",
+            "Your new PINs do not match."
+        );
+
+        return;
+    }
+
+
+    // Prevent reuse of temporary Start Key
+
+    if (temporaryPin === newPin) {
+
+        showNotice(
+            "firstPinNotice",
+            "Your new PIN must be different from your Start Key."
+        );
+
+        return;
+    }
+
+
+    const button = this.querySelector(
+        "button[type='submit']"
     );
 
-} catch (error) {
-    showNotice("firstPinNotice", error.message);
+    button.disabled = true;
+    button.textContent = "Setting Up PIN...";
 
-} finally {
-    button.disabled = false;
-    button.textContent = "Change PIN and Continue";
-}
-async function checkLoginSession() {
+
     try {
+
+        const result = await apiRequest(API.setup, {
+
+            method: "POST",
+
+            body: JSON.stringify({
+
+                staffId,
+
+                temporaryPin,
+
+                newPin,
+
+                confirmPin
+
+            })
+
+        });
+
+
+        if (result.success !== true) {
+
+            throw new Error(
+                result.message || "PIN setup failed."
+            );
+        }
+
+
+        // Clear temporary credentials.
+
+        this.reset();
+
+        document.getElementById("loginStaffId").value =
+            staffId;
+
+        document.getElementById("loginPin").value = "";
+
+
+        showLogin();
+
+
+        showNotice(
+            "loginNotice",
+            "Your PIN has been created successfully. Log in using your new private PIN.",
+            "success"
+        );
+
+
+    } catch (error) {
+
+        console.error("STAFF PIN SETUP ERROR:", error);
+
+        showNotice(
+            "firstPinNotice",
+            error.message
+        );
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "Change PIN and Continue";
+    }
+
+});
+
+
+// ==========================================
+// CHECK EXISTING STAFF SESSION
+// ==========================================
+
+async function checkLoginSession() {
+
+    try {
+
         const result = await apiRequest(API.me);
+
+        if (result.success === false) {
+            throw new Error("No active staff session.");
+        }
 
         const staff = result.staff || result;
 
-        const mustChangePin =
-            result.mustChangePin === true ||
-            result.must_change_pin === true ||
-            staff.mustChangePin === true ||
-            staff.must_change_pin === true;
+        if (requiresPinChange(result)) {
 
-        if (mustChangePin) {
             showFirstPinScreen(
-                staff.staffId || staff.staff_id || ""
+                staff.staff_id ||
+                staff.staffId ||
+                ""
             );
+
             return;
         }
 
-        window.location.href = "staff-dashboard.html";
+        // Already authenticated.
+
+        window.location.replace("staff-dashboard.html");
 
     } catch (error) {
+
+        console.log(
+            "No existing staff session:",
+            error.message
+        );
+
         showLogin();
     }
 }
 
-document.addEventListener("DOMContentLoaded", checkLoginSession);
+
+// ==========================================
+// INITIALIZE LOGIN PAGE
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    hideAllScreens();
+
+    checkLoginSession();
+
+});
 
 </script>
 </body>
