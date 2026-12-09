@@ -1241,44 +1241,178 @@ th {
 
     </div>
 </div>
-
 <script>
 
-/* ==========================================
-   GOREALE STAFF DASHBOARD
+/* =====================================================
+   GOREALE AGRICULTURAL INNOVATORS
+   COMPLETE STAFF DASHBOARD JAVASCRIPT
    Authenticated Staff Portal
-========================================== */
+===================================================== */
 
-// IMPORTANT: Must match the login page backend URL.
+"use strict";
+
+// =====================================================
+// 1. BACKEND CONFIGURATION
+// =====================================================
 
 const API_BASE_URL = "https://goreale-backend.onrender.com";
 
+const STAFF_API = {
+    me: "/api/staff/me",
+    logout: "/api/staff/logout",
+    changePin: "/api/staff/change-pin",
 
-const API = {
+    tickets: "/api/staff/helpdesk/tickets",
 
-    me: `${API_BASE_URL}/api/staff/me`,
+    messages: "/api/staff/messages",
+    announcements: "/api/staff/announcements",
 
-    logout: `${API_BASE_URL}/api/staff/logout`,
-
-    changePin: `${API_BASE_URL}/api/staff/change-pin`,
-
-    tickets: `${API_BASE_URL}/api/staff/helpdesk/tickets`,
-
-    messages: `${API_BASE_URL}/api/staff/messages`,
-
-    announcements: `${API_BASE_URL}/api/staff/announcements`
-
+    meetings: "/api/staff/meetings",
+    assignments: "/api/staff/assignments"
 };
 
-
 let currentStaff = null;
+let assignmentsCache = [];
+let dashboardInitialized = false;
+let activitiesInitialized = false;
+let sessionCheckRunning = false;
 
 
-// ==========================================
-// API REQUEST HELPER
-// ==========================================
+// =====================================================
+// 2. GENERAL HELPERS
+// =====================================================
 
-async function apiRequest(url, options = {}) {
+function getElement(id) {
+    return document.getElementById(id);
+}
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+
+}
+
+function validPin(pin) {
+    return /^\d{6}$/.test(pin);
+}
+
+// Accepts the GAIUSIN-1234 format as well as other
+// alphanumeric GAI identifiers.
+function validStaffId(id) {
+
+    return /^GAI[A-Z0-9-]{4,20}$/.test(
+        String(id || "").trim().toUpperCase()
+    );
+
+}
+
+function formatDate(value) {
+
+    if (!value) return "Not available";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Not available";
+    }
+
+    return date.toLocaleString("en-KE");
+
+}
+
+function formatActivityDate(value) {
+
+    if (!value) return "—";
+
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(value))
+        ? new Date(value + "T00:00:00")
+        : new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return escapeHTML(value);
+    }
+
+    return date.toLocaleDateString("en-KE", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+
+}
+
+function formatTime(value) {
+
+    if (!value) return "—";
+
+    const parts = String(value).split(":");
+
+    if (parts.length < 2) {
+        return escapeHTML(value);
+    }
+
+    let hours = Number(parts[0]);
+    const minutes = parts[1];
+
+    if (!Number.isInteger(hours) || hours < 0 || hours > 23) {
+        return escapeHTML(value);
+    }
+
+    const period = hours >= 12 ? "PM" : "AM";
+
+    hours = hours % 12 || 12;
+
+    return `${hours}:${minutes} ${period}`;
+
+}
+
+function showNotice(id, message, type = "error") {
+
+    const element = getElement(id);
+
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = "notice " + type;
+
+}
+
+function clearNotice(id) {
+
+    const element = getElement(id);
+
+    if (!element) return;
+
+    element.textContent = "";
+    element.className = "notice";
+
+}
+
+function setHTML(id, html) {
+
+    const element = getElement(id);
+
+    if (element) {
+        element.innerHTML = html;
+    }
+
+}
+
+
+// =====================================================
+// 3. CENTRAL STAFF API REQUEST HANDLER
+// =====================================================
+
+async function apiRequest(endpoint, options = {}) {
+
+    const url = endpoint.startsWith("http")
+        ? endpoint
+        : API_BASE_URL + endpoint;
 
     let response;
 
@@ -1294,7 +1428,11 @@ async function apiRequest(url, options = {}) {
 
             headers: {
 
-                "Content-Type": "application/json",
+                "Accept": "application/json",
+
+                ...(options.body ? {
+                    "Content-Type": "application/json"
+                } : {}),
 
                 ...(options.headers || {})
 
@@ -1304,140 +1442,71 @@ async function apiRequest(url, options = {}) {
 
     } catch (error) {
 
-        console.error("STAFF API NETWORK ERROR:", error);
+        console.error("STAFF NETWORK ERROR:", error);
 
         throw new Error(
-            "Unable to connect to the GOREALE server."
+            "Unable to connect to the GOREALE server. Check your internet connection."
         );
 
     }
 
-
-    let data = {};
+    let result = {};
 
     try {
 
-        data = await response.json();
+        result = await response.json();
 
     } catch {
 
-        data = {};
+        result = {};
 
     }
 
-
-    console.log("STAFF DASHBOARD API:", {
-
+    console.log("GOREALE STAFF API:", {
         endpoint: url,
-
         status: response.status,
-
-        data
-
+        response: result
     });
 
+    if (response.status === 401 || response.status === 403) {
+
+        if (endpoint !== STAFF_API.logout) {
+
+            currentStaff = null;
+
+            if (!window.location.pathname.includes("staff-login")) {
+
+                window.location.replace("/staff-login.html");
+
+            }
+
+        }
+
+        throw new Error(
+            result.message ||
+            "Your staff session has expired. Please log in again."
+        );
+
+    }
 
     if (!response.ok) {
 
         throw new Error(
-
-            data.message ||
-
-            data.error ||
-
-            `Request failed (${response.status})`
-
+            result.message ||
+            result.error ||
+            `Server request failed (${response.status}).`
         );
 
     }
 
-
-    return data;
-
-}
-
-
-// ==========================================
-// GENERAL HELPERS
-// ==========================================
-
-function validPin(pin) {
-
-    return /^[0-9]{6}$/.test(pin);
+    return result;
 
 }
 
 
-function validStaffId(id) {
-
-    return /^GAI[A-Z0-9]{7}$/.test(id);
-
-}
-
-
-function escapeHTML(value) {
-
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-
-        "&": "&amp;",
-
-        "<": "&lt;",
-
-        ">": "&gt;",
-
-        '"': "&quot;",
-
-        "'": "&#039;"
-
-    })[char]);
-
-}
-
-
-function formatDate(value) {
-
-    if (!value) return "Not available";
-
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime())
-
-        ? "Not available"
-
-        : date.toLocaleString();
-
-}
-
-
-function showNotice(id, message, type = "error") {
-
-    const element = document.getElementById(id);
-
-    if (!element) return;
-
-    element.textContent = message;
-
-    element.className = "notice " + type;
-
-}
-
-
-function clearNotice(id) {
-
-    const element = document.getElementById(id);
-
-    if (!element) return;
-
-    element.textContent = "";
-
-    element.className = "notice";
-
-}
-
-
-// ==========================================
-// AUTHENTICATION RESPONSE HELPERS
-// ==========================================
+// =====================================================
+// 4. AUTHENTICATION HELPERS
+// =====================================================
 
 function requiresPinChange(result) {
 
@@ -1458,57 +1527,60 @@ function requiresPinChange(result) {
 }
 
 
-// ==========================================
-// LOAD STAFF SESSION
-// ==========================================
+// =====================================================
+// 5. VERIFY STAFF SESSION
+// =====================================================
 
 async function loadDashboard() {
 
-    const result = await apiRequest(API.me);
+    const result = await apiRequest(STAFF_API.me);
 
     if (result.success === false) {
 
-        throw new Error("Staff session is invalid.");
-
-    }
-
-
-    currentStaff = result.staff || result;
-
-
-    // Require first-time PIN setup.
-
-    if (requiresPinChange(result)) {
-
-        window.location.replace("staff-login.html");
-
-        return;
-
-    }
-
-
-    // Display dashboard only after verification.
-
-    const dashboard = document.getElementById("dashboard");
-
-    if (!dashboard) {
-
         throw new Error(
-            "Dashboard container was not found."
+            result.message || "Staff authentication failed."
         );
 
     }
 
+    currentStaff = result.staff || result;
+
+    if (requiresPinChange(result)) {
+
+        window.location.replace("/staff-login.html?setup=1");
+
+        return false;
+
+    }
+
+    if (!currentStaff || !(
+        currentStaff.staff_id ||
+        currentStaff.staffId
+    )) {
+
+        throw new Error(
+            "The server did not return a valid staff profile."
+        );
+
+    }
+
+    const dashboard = getElement("dashboard");
+
+    if (!dashboard) {
+
+        throw new Error(
+            "Dashboard container #dashboard was not found."
+        );
+
+    }
 
     dashboard.classList.remove("hidden");
 
-
-    // Populate staff profile.
-
     renderProfile(currentStaff);
 
+    dashboardInitialized = true;
 
-    // Load dashboard data.
+    // Load dashboard information only after authentication.
 
     await Promise.allSettled([
 
@@ -1518,12 +1590,18 @@ async function loadDashboard() {
 
     ]);
 
+    // Initialize meetings and assignments after authentication.
+
+    initializeStaffActivities();
+
+    return true;
+
 }
 
 
-// ==========================================
-// STAFF PROFILE
-// ==========================================
+// =====================================================
+// 6. STAFF PROFILE
+// =====================================================
 
 function renderProfile(staff) {
 
@@ -1533,167 +1611,148 @@ function renderProfile(staff) {
     const fullName =
         staff.full_name || staff.fullName;
 
+    const fields = {
 
-    document.getElementById("welcomeText").textContent =
+        welcomeText:
+            "Welcome, " + (fullName || "Staff Member"),
 
-        "Welcome, " + (fullName || "Staff Member");
+        profileId:
+            staffId || "Not available",
 
+        profileName:
+            fullName || "Not available",
 
-    document.getElementById("profileId").textContent =
+        profileGender:
+            staff.gender || "Not available",
 
-        staffId || "Not available";
+        profileDob:
+            formatDate(staff.dob),
 
+        profileRole:
+            staff.role || "Not available",
 
-    document.getElementById("profileName").textContent =
+        profileStatus:
+            staff.status || "Not available",
 
-        fullName || "Not available";
+        profileCreated:
+            formatDate(staff.created_at)
 
+    };
 
-    document.getElementById("profileGender").textContent =
+    Object.entries(fields).forEach(([id, value]) => {
 
-        staff.gender || "Not available";
+        const element = getElement(id);
 
+        if (element) {
+            element.textContent = value;
+        }
 
-    document.getElementById("profileDob").textContent =
-
-        formatDate(staff.dob);
-
-
-    document.getElementById("profileRole").textContent =
-
-        staff.role || "Not available";
-
-
-    document.getElementById("profileStatus").textContent =
-
-        staff.status || "Not available";
-
-
-    document.getElementById("profileCreated").textContent =
-
-        formatDate(staff.created_at);
+    });
 
 }
 
 
-// ==========================================
-// DASHBOARD NAVIGATION
-// ==========================================
+// =====================================================
+// 7. DASHBOARD NAVIGATION
+// =====================================================
 
 function showSection(sectionId, button) {
 
-    const target = document.getElementById(sectionId);
+    const target = getElement(sectionId);
 
-    if (!target) return;
+    if (!target) {
 
+        console.error(
+            "Dashboard section not found:",
+            sectionId
+        );
 
-    document.querySelectorAll(".section")
+        return;
 
-        .forEach(section => {
+    }
 
-            section.classList.remove("active");
+    document.querySelectorAll(".section").forEach(section => {
 
-        });
+        section.classList.remove("active");
 
+    });
 
-    document.querySelectorAll(".sidebar button")
+    document.querySelectorAll(".sidebar button").forEach(item => {
 
-        .forEach(item => {
+        item.classList.remove("active");
 
-            item.classList.remove("active");
-
-        });
-
+    });
 
     target.classList.add("active");
 
-
     if (button) {
-
         button.classList.add("active");
-
     }
 
+    // Refresh information when a section is opened.
 
     if (sectionId === "helpdesk") {
-
         loadTickets();
-
     }
 
-
     if (sectionId === "communication") {
-
         loadMessages();
+    }
+
+    if (
+        sectionId === "staff-activities" ||
+        sectionId === "meetings" ||
+        sectionId === "assignments"
+    ) {
+
+        refreshStaffActivities();
 
     }
 
 }
 
 
-// ==========================================
-// LOAD HELPDESK TICKETS
-// ==========================================
+// =====================================================
+// 8. HELPDESK - LOAD TICKETS
+// =====================================================
 
 async function loadTickets() {
 
-    const tbody = document.getElementById("ticketTableBody");
+    const tbody = getElement("ticketTableBody");
 
     if (!tbody) return;
 
-
     tbody.innerHTML = `
-
         <tr>
-
-            <td colspan="6" class="empty-state">
-
-                Loading tickets...
-
-            </td>
-
+            <td colspan="6">Loading tickets...</td>
         </tr>
-
     `;
-
 
     try {
 
-        const result = await apiRequest(API.tickets);
-
+        const result = await apiRequest(STAFF_API.tickets);
 
         const tickets = Array.isArray(result)
-
             ? result
-
             : result.tickets || [];
-
 
         if (!tickets.length) {
 
             tbody.innerHTML = `
-
                 <tr>
-
-                    <td colspan="6" class="empty-state">
-
+                    <td colspan="6">
                         No helpdesk tickets available.
-
                     </td>
-
                 </tr>
-
             `;
 
             return;
 
         }
 
-
         tbody.innerHTML = tickets.map(ticket => {
 
             const number = ticket.ticket_number;
-
 
             return `
 
@@ -1708,31 +1767,19 @@ async function loadTickets() {
                     <td>${escapeHTML(ticket.priority)}</td>
 
                     <td>
-
                         <span class="status ${escapeHTML(ticket.status)}">
-
                             ${escapeHTML(ticket.status)}
-
                         </span>
-
                     </td>
 
                     <td>
-
                         <button
-
                             type="button"
-
                             class="small-btn"
-
                             data-ticket="${escapeHTML(number)}"
-
                         >
-
                             View
-
                         </button>
-
                     </td>
 
                 </tr>
@@ -1741,37 +1788,26 @@ async function loadTickets() {
 
         }).join("");
 
+        tbody.querySelectorAll("[data-ticket]").forEach(button => {
 
-        tbody.querySelectorAll("[data-ticket]")
+            button.addEventListener("click", () => {
 
-            .forEach(button => {
-
-                button.addEventListener("click", () => {
-
-                    openTicket(button.dataset.ticket);
-
-                });
+                openTicket(button.dataset.ticket);
 
             });
 
+        });
 
     } catch (error) {
 
-        console.error("TICKET LOADING ERROR:", error);
-
+        console.error("TICKET ERROR:", error);
 
         tbody.innerHTML = `
-
             <tr>
-
-                <td colspan="6" class="empty-state">
-
+                <td colspan="6">
                     ${escapeHTML(error.message)}
-
                 </td>
-
             </tr>
-
         `;
 
     }
@@ -1779,137 +1815,105 @@ async function loadTickets() {
 }
 
 
-// ==========================================
-// OPEN HELPDESK TICKET
-// ==========================================
+// =====================================================
+// 9. HELPDESK - OPEN TICKET
+// =====================================================
 
 async function openTicket(ticketNumber) {
 
-    document.getElementById("ticketModal")
+    const modal = getElement("ticketModal");
 
-        .classList.remove("hidden");
+    const details = getElement("ticketDetails");
 
+    if (!modal || !details) return;
 
-    document.getElementById("ticketDetails").textContent =
+    modal.classList.remove("hidden");
 
-        "Loading ticket details...";
-
+    details.textContent = "Loading ticket details...";
 
     try {
 
         const result = await apiRequest(
 
-            API.tickets + "/" +
-
+            STAFF_API.tickets + "/" +
             encodeURIComponent(ticketNumber)
 
         );
 
-
         const ticket = result.ticket || result;
 
+        const fields = {
 
-        document.getElementById("ticketNumber").value =
+            ticketNumber:
+                ticket.ticket_number || ticketNumber,
 
-            ticket.ticket_number || ticketNumber;
+            ticketStatus:
+                ticket.status || "pending",
 
+            resolutionNote:
+                ticket.resolution_note || "",
 
-        document.getElementById("ticketStatus").value =
+            ticketSolvedBy:
+                currentStaff?.full_name ||
+                currentStaff?.fullName || ""
 
-            ticket.status || "pending";
+        };
 
+        Object.entries(fields).forEach(([id, value]) => {
 
-        document.getElementById("resolutionNote").value =
+            const element = getElement(id);
 
-            ticket.resolution_note || "";
+            if (element) {
+                element.value = value;
+            }
 
+        });
 
-        document.getElementById("ticketSolvedBy").value =
-
-            currentStaff?.full_name ||
-
-            currentStaff?.fullName ||
-
-            "";
-
-
-        document.getElementById("ticketDetails").innerHTML = `
+        details.innerHTML = `
 
             <div class="profile-grid">
 
                 <div class="profile-item">
-
                     <small>Ticket Number</small>
-
                     <strong>${escapeHTML(ticket.ticket_number)}</strong>
-
                 </div>
 
-
                 <div class="profile-item">
-
                     <small>Applicant</small>
-
                     <strong>${escapeHTML(ticket.name)}</strong>
-
                 </div>
 
-
                 <div class="profile-item">
-
                     <small>Email</small>
-
                     <strong>${escapeHTML(ticket.email)}</strong>
-
                 </div>
 
-
                 <div class="profile-item">
-
                     <small>Phone</small>
-
                     <strong>${escapeHTML(ticket.phone)}</strong>
-
                 </div>
 
-
                 <div class="profile-item">
-
                     <small>Category</small>
-
                     <strong>${escapeHTML(ticket.category)}</strong>
-
                 </div>
 
-
                 <div class="profile-item">
-
                     <small>Priority</small>
-
                     <strong>${escapeHTML(ticket.priority)}</strong>
-
                 </div>
 
-
                 <div class="profile-item">
-
                     <small>Submitted</small>
-
                     <strong>${escapeHTML(formatDate(ticket.created_at))}</strong>
-
                 </div>
 
-
                 <div class="profile-item">
-
                     <small>Current Status</small>
-
                     <strong>${escapeHTML(ticket.status)}</strong>
-
                 </div>
 
             </div>
-
 
             <div class="profile-item" style="margin:15px 0">
 
@@ -1919,8 +1923,7 @@ async function openTicket(ticketNumber) {
 
             </div>
 
-
-            <div class="profile-item" style="margin-bottom:15px">
+            <div class="profile-item">
 
                 <small>Description</small>
 
@@ -1930,489 +1933,403 @@ async function openTicket(ticketNumber) {
 
         `;
 
-
     } catch (error) {
 
-        document.getElementById("ticketDetails").textContent =
-
-            error.message;
+        details.textContent = error.message;
 
     }
 
 }
 
 
-// ==========================================
-// CLOSE TICKET MODAL
-// ==========================================
+// =====================================================
+// 10. CLOSE TICKET MODAL
+// =====================================================
 
 function closeTicketModal() {
 
-    document.getElementById("ticketModal")
+    const modal = getElement("ticketModal");
 
-        .classList.add("hidden");
+    if (modal) {
+        modal.classList.add("hidden");
+    }
 
 }
 
 
-// ==========================================
-// UPDATE HELPDESK TICKET
-// ==========================================
+// =====================================================
+// 11. UPDATE HELPDESK TICKET
+// =====================================================
 
-document.getElementById("ticketUpdateForm")
+const ticketUpdateForm = getElement("ticketUpdateForm");
 
-.addEventListener("submit", async function(event) {
+if (ticketUpdateForm) {
 
-    event.preventDefault();
+    ticketUpdateForm.addEventListener("submit", async function(event) {
 
+        event.preventDefault();
 
-    const ticketNumber =
+        const ticketNumber = getElement("ticketNumber")?.value;
 
-        document.getElementById("ticketNumber").value;
+        const status = getElement("ticketStatus")?.value;
 
+        const resolutionNote =
+            getElement("resolutionNote")?.value.trim();
 
-    const status =
+        const button = this.querySelector("button[type='submit']");
 
-        document.getElementById("ticketStatus").value;
+        if (!ticketNumber || !button) return;
 
+        button.disabled = true;
+        button.textContent = "Saving...";
 
-    const resolutionNote =
+        try {
 
-        document.getElementById("resolutionNote").value.trim();
+            await apiRequest(
 
+                STAFF_API.tickets + "/" +
+                encodeURIComponent(ticketNumber),
 
-    const button = this.querySelector(
+                {
 
-        "button[type='submit']"
+                    method: "PATCH",
 
-    );
+                    body: JSON.stringify({
 
+                        status,
 
-    button.disabled = true;
+                        resolutionNote
 
-    button.textContent = "Saving...";
+                    })
 
+                }
 
-    try {
+            );
 
-        await apiRequest(
+            alert("Ticket updated successfully.");
 
-            API.tickets + "/" +
+            closeTicketModal();
 
-            encodeURIComponent(ticketNumber),
+            await loadTickets();
 
-            {
+        } catch (error) {
 
-                method: "PATCH",
+            alert(error.message);
 
-                body: JSON.stringify({
+        } finally {
 
-                    status,
+            button.disabled = false;
+            button.textContent = "Save Ticket Update";
 
-                    resolutionNote
+        }
 
-                })
+    });
 
-            }
-
-        );
-
-
-        alert("Ticket updated successfully.");
-
-
-        closeTicketModal();
-
-
-        await loadTickets();
-
-
-    } catch (error) {
-
-        alert(error.message);
-
-    } finally {
-
-        button.disabled = false;
-
-        button.textContent = "Save Ticket Update";
-
-    }
-
-});
+}
 
 
-// ==========================================
-// LOAD STAFF MESSAGES AND ANNOUNCEMENTS
-// ==========================================
+// =====================================================
+// 12. COMMUNICATION - LOAD MESSAGES
+// =====================================================
 
 async function loadMessages() {
 
-    const messagesBox =
+    const messagesBox = getElement("messages");
 
-        document.getElementById("messages");
-
-
-    const announcementsBox =
-
-        document.getElementById("announcements");
-
+    const announcementsBox = getElement("announcements");
 
     if (!messagesBox || !announcementsBox) return;
 
-
     messagesBox.innerHTML = `
-
         <div class="empty-state">
-
             Loading messages...
-
         </div>
-
     `;
 
+    announcementsBox.innerHTML = `
+        <div class="empty-state">
+            Loading announcements...
+        </div>
+    `;
 
     try {
 
         const [messageResult, announcementResult] =
-
             await Promise.all([
 
-                apiRequest(API.messages),
+                apiRequest(STAFF_API.messages),
 
-                apiRequest(API.announcements)
+                apiRequest(STAFF_API.announcements)
 
             ]);
 
+        const messages = Array.isArray(messageResult)
+            ? messageResult
+            : messageResult.messages || [];
 
-        const messages =
-
-            messageResult.messages || [];
-
-
-        const announcements =
-
-            announcementResult.announcements || [];
-
+        const announcements = Array.isArray(announcementResult)
+            ? announcementResult
+            : announcementResult.announcements || [];
 
         // ANNOUNCEMENTS
 
         if (!announcements.length) {
 
             announcementsBox.innerHTML = `
-
                 <div class="empty-state">
-
                     No announcements yet.
-
                 </div>
-
             `;
 
         } else {
 
-            announcementsBox.innerHTML =
+            announcementsBox.innerHTML = announcements.map(item => `
 
-                announcements.map(item => `
+                <div class="announcement">
 
-                    <div class="announcement">
+                    <strong>
+                        ${escapeHTML(item.title)}
+                    </strong>
 
-                        <strong>
+                    <p style="margin-top:8px">
+                        ${escapeHTML(item.message)}
+                    </p>
 
-                            ${escapeHTML(item.title)}
+                    <small>
+                        ${escapeHTML(
+                            item.author_name || "GOREALE Administration"
+                        )}
+                        •
+                        ${escapeHTML(formatDate(item.created_at))}
+                    </small>
 
-                        </strong>
+                </div>
 
-
-                        <p style="margin-top:8px">
-
-                            ${escapeHTML(item.message)}
-
-                        </p>
-
-
-                        <small>
-
-                            ${escapeHTML(
-
-                                item.author_name ||
-
-                                "GOREALE Administration"
-
-                            )}
-
-                            • ${escapeHTML(formatDate(item.created_at))}
-
-                        </small>
-
-                    </div>
-
-                `).join("");
+            `).join("");
 
         }
-
 
         // STAFF MESSAGES
 
         if (!messages.length) {
 
             messagesBox.innerHTML = `
-
                 <div class="empty-state">
-
                     No staff messages yet.
-
                 </div>
-
             `;
 
         } else {
 
-            messagesBox.innerHTML =
+            messagesBox.innerHTML = messages.map(message => {
 
-                messages.map(message => {
+                const isPrivate =
+                    Boolean(message.recipient_staff_id);
 
-                    const isPrivate =
+                return `
 
-                        Boolean(message.recipient_staff_id);
+                    <div class="message ${isPrivate ? "private" : "group"}">
 
+                        <strong>
+                            ${escapeHTML(
+                                message.sender_name ||
+                                message.sender_staff_id ||
+                                "Staff Member"
+                            )}
+                        </strong>
 
-                    return `
+                        <p style="margin-top:8px">
+                            ${escapeHTML(message.message)}
+                        </p>
 
-                        <div class="message ${
+                        <small>
+                            ${isPrivate ? "Private message" : "Group message"}
+                            •
+                            ${escapeHTML(formatDate(message.created_at))}
+                        </small>
 
-                            isPrivate ? "private" : "group"
+                    </div>
 
-                        }">
+                `;
 
-                            <strong>
-
-                                ${escapeHTML(
-
-                                    message.sender_name ||
-
-                                    message.sender_staff_id ||
-
-                                    "Staff Member"
-
-                                )}
-
-                            </strong>
-
-
-                            <p style="margin-top:8px">
-
-                                ${escapeHTML(message.message)}
-
-                            </p>
-
-
-                            <small>
-
-                                ${isPrivate ? "Private message" : "Group message"}
-
-                                • ${escapeHTML(formatDate(message.created_at))}
-
-                            </small>
-
-                        </div>
-
-                    `;
-
-                }).join("");
+            }).join("");
 
         }
 
-
     } catch (error) {
 
-        console.error("STAFF COMMUNICATION ERROR:", error);
-
+        console.error("COMMUNICATION ERROR:", error);
 
         messagesBox.textContent = error.message;
+
+        announcementsBox.textContent = error.message;
 
     }
 
 }
 
 
-// ==========================================
-// MESSAGE TYPE CONTROL
-// ==========================================
+// =====================================================
+// 13. MESSAGE TYPE CONTROL
+// =====================================================
 
-document.getElementById("messageType")
+const messageType = getElement("messageType");
 
-.addEventListener("change", function() {
+if (messageType) {
 
-    const privateMessage = this.value === "private";
+    messageType.addEventListener("change", function() {
 
+        const privateMessage = this.value === "private";
 
-    document.getElementById("recipientGroup")
+        const recipientGroup = getElement("recipientGroup");
 
-        .classList.toggle(
+        const recipientInput = getElement("recipientStaffId");
 
-            "hidden",
+        if (recipientGroup) {
 
-            !privateMessage
+            recipientGroup.classList.toggle(
+                "hidden",
+                !privateMessage
+            );
 
-        );
+        }
 
+        if (recipientInput) {
 
-    document.getElementById("recipientStaffId").required =
+            recipientInput.required = privateMessage;
 
-        privateMessage;
+        }
 
-});
+    });
 
+}
 
-// ==========================================
-// SEND PRIVATE STAFF MESSAGE
-// ==========================================
 
-document.getElementById("messageForm")
+// =====================================================
+// 14. SEND PRIVATE STAFF MESSAGE
+// =====================================================
 
-.addEventListener("submit", async function(event) {
+const messageForm = getElement("messageForm");
 
-    event.preventDefault();
+if (messageForm) {
 
+    messageForm.addEventListener("submit", async function(event) {
 
-    const message =
+        event.preventDefault();
 
-        document.getElementById("messageText")
+        const message =
+            getElement("messageText")?.value.trim();
 
-            .value.trim();
+        const type =
+            getElement("messageType")?.value;
 
+        const recipientStaffId =
+            getElement("recipientStaffId")?.value
+                .trim()
+                .toUpperCase();
 
-    const type =
+        if (!message) {
 
-        document.getElementById("messageType").value;
+            alert("Enter a message.");
 
+            return;
 
-    const recipientStaffId =
+        }
 
-        document.getElementById("recipientStaffId")
+        if (type === "private" && !validStaffId(recipientStaffId)) {
 
-            .value.trim().toUpperCase();
+            alert("Enter a valid recipient Staff ID.");
 
+            return;
 
-    if (!message) return;
+        }
 
+        if (type !== "private") {
 
-    if (type === "private" && !validStaffId(recipientStaffId)) {
+            alert(
+                "Group messaging is not supported by the current backend route."
+            );
 
-        alert("Enter a valid recipient Staff ID.");
+            return;
 
-        return;
+        }
 
-    }
+        const button = this.querySelector("button[type='submit']");
 
+        if (!button) return;
 
-    if (type !== "private") {
+        button.disabled = true;
+        button.textContent = "Sending...";
 
-        alert(
+        try {
 
-            "Group messaging is not supported by the current frontend request."
+            await apiRequest(STAFF_API.messages, {
 
-        );
+                method: "POST",
 
-        return;
+                body: JSON.stringify({
 
-    }
+                    message,
 
+                    recipientStaffId
 
-    const button = this.querySelector(
+                })
 
-        "button[type='submit']"
+            });
 
-    );
+            this.reset();
 
+            const recipientGroup = getElement("recipientGroup");
 
-    button.disabled = true;
+            if (recipientGroup) {
+                recipientGroup.classList.add("hidden");
+            }
 
-    button.textContent = "Sending...";
+            alert("Message sent successfully.");
 
+            await loadMessages();
 
-    try {
+        } catch (error) {
 
-        await apiRequest(API.messages, {
+            alert(error.message);
 
-            method: "POST",
+        } finally {
 
-            body: JSON.stringify({
+            button.disabled = false;
+            button.textContent = "Send Message";
 
-                message,
+        }
 
-                recipientStaffId
+    });
 
-            })
+}
 
-        });
 
-
-        this.reset();
-
-
-        document.getElementById("recipientGroup")
-
-            .classList.add("hidden");
-
-
-        alert("Message sent successfully.");
-
-
-        await loadMessages();
-
-
-    } catch (error) {
-
-        alert(error.message);
-
-    } finally {
-
-        button.disabled = false;
-
-        button.textContent = "Send Message";
-
-    }
-
-});
-
-
-// ==========================================
-// CHANGE STAFF PIN
-// Uses permanent PIN stored in goreale_staff_auth
+// =====================================================
+// 15. CHANGE STAFF PIN
 // POST /api/staff/change-pin
-// ==========================================
+// =====================================================
 
-(function () {
+const securityPinForm = getElement("securityPinForm");
 
-    "use strict";
+if (securityPinForm) {
 
-    const securityPinForm =
-        document.getElementById("securityPinForm");
-
-    if (!securityPinForm) return;
-
-    securityPinForm.addEventListener("submit", async function (event) {
+    securityPinForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
         clearNotice("securityPinNotice");
 
         const currentPin =
-            document.getElementById("currentPin").value.trim();
+            getElement("currentPin")?.value.trim();
 
         const newPin =
-            document.getElementById("changedPin").value.trim();
+            getElement("changedPin")?.value.trim();
 
         const confirmPin =
-            document.getElementById("confirmChangedPin").value.trim();
+            getElement("confirmChangedPin")?.value.trim();
 
-        // ======================================
-        // VALIDATE CURRENT PIN
-        // ======================================
-
-        if (!/^\d{6}$/.test(currentPin)) {
+        if (!validPin(currentPin)) {
 
             showNotice(
                 "securityPinNotice",
@@ -2420,13 +2337,10 @@ document.getElementById("messageForm")
             );
 
             return;
+
         }
 
-        // ======================================
-        // VALIDATE NEW PIN
-        // ======================================
-
-        if (!/^\d{6}$/.test(newPin)) {
+        if (!validPin(newPin)) {
 
             showNotice(
                 "securityPinNotice",
@@ -2434,11 +2348,8 @@ document.getElementById("messageForm")
             );
 
             return;
-        }
 
-        // ======================================
-        // CONFIRM NEW PIN
-        // ======================================
+        }
 
         if (newPin !== confirmPin) {
 
@@ -2448,11 +2359,8 @@ document.getElementById("messageForm")
             );
 
             return;
-        }
 
-        // ======================================
-        // PREVENT REUSING CURRENT PIN
-        // ======================================
+        }
 
         if (currentPin === newPin) {
 
@@ -2462,11 +2370,10 @@ document.getElementById("messageForm")
             );
 
             return;
+
         }
 
-        const button = this.querySelector(
-            "button[type='submit']"
-        );
+        const button = this.querySelector("button[type='submit']");
 
         if (!button) return;
 
@@ -2475,38 +2382,29 @@ document.getElementById("messageForm")
 
         try {
 
-            // ==================================
-            // SEND REQUEST TO SERVER
-            // ==================================
+            const result = await apiRequest(STAFF_API.changePin, {
 
-            const result = await apiRequest(
-                "/api/staff/change-pin",
-                {
-                    method: "POST",
+                method: "POST",
 
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+                body: JSON.stringify({
 
-                    body: JSON.stringify({
-                        currentPin: currentPin,
-                        newPin: newPin,
-                        confirmPin: confirmPin
-                    })
-                }
-            );
+                    currentPin,
 
-            if (!result || result.success !== true) {
+                    newPin,
+
+                    confirmPin
+
+                })
+
+            });
+
+            if (result.success !== true) {
 
                 throw new Error(
-                    result?.message || "PIN update failed."
+                    result.message || "PIN update failed."
                 );
 
             }
-
-            // ==================================
-            // SUCCESS
-            // ==================================
 
             this.reset();
 
@@ -2532,19 +2430,437 @@ document.getElementById("messageForm")
 
     });
 
-})();
+}
 
 
+// =====================================================
+// 16. MEETINGS - LOAD STAFF MEETINGS
+// =====================================================
 
-// ==========================================
-// STAFF LOGOUT
-// ==========================================
+async function loadStaffMeetings() {
 
-async function logout() {
+    const tbody = getElement("staffMeetingsBody");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="5">Loading meetings...</td>
+        </tr>
+    `;
 
     try {
 
-        await apiRequest(API.logout, {
+        const result = await apiRequest(STAFF_API.meetings);
+
+        const meetings = Array.isArray(result)
+            ? result
+            : result.meetings || [];
+
+        if (!meetings.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        No scheduled meetings available.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+        tbody.innerHTML = meetings.map(meeting => `
+
+            <tr>
+
+                <td>
+
+                    <strong>
+                        ${escapeHTML(meeting.meeting_title)}
+                    </strong>
+
+                    <br>
+
+                    <small>
+                        ${escapeHTML(meeting.meeting_type)}
+                    </small>
+
+                </td>
+
+                <td>
+                    ${formatActivityDate(meeting.meeting_date)}
+                </td>
+
+                <td>
+                    ${formatTime(meeting.meeting_time)}
+                </td>
+
+                <td>
+                    ${escapeHTML(meeting.meeting_venue)}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        meeting.description || "No agenda provided"
+                    )}
+                </td>
+
+            </tr>
+
+        `).join("");
+
+    } catch (error) {
+
+        console.error("MEETINGS ERROR:", error);
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+
+// =====================================================
+// 17. ASSIGNMENTS - LOAD STAFF ASSIGNMENTS
+// =====================================================
+
+async function loadStaffAssignments() {
+
+    const tbody = getElement("staffAssignmentsBody");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="7">Loading assignments...</td>
+        </tr>
+    `;
+
+    try {
+
+        const result = await apiRequest(STAFF_API.assignments);
+
+        assignmentsCache = Array.isArray(result)
+            ? result
+            : result.assignments || [];
+
+        if (!assignmentsCache.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7">
+                        No responsibilities assigned to you yet.
+                    </td>
+                </tr>
+            `;
+
+            setHTML(
+                "staffAssignmentDetails",
+                "<p>No assignment instructions available.</p>"
+            );
+
+            return;
+
+        }
+
+        tbody.innerHTML = assignmentsCache.map(assignment => `
+
+            <tr
+                tabindex="0"
+                role="button"
+                aria-label="View ${escapeHTML(assignment.assignment_title)}"
+                data-staff-assignment="${escapeHTML(assignment.id)}"
+            >
+
+                <td>
+                    <strong>
+                        ${escapeHTML(assignment.assignment_title)}
+                    </strong>
+                </td>
+
+                <td>
+                    ${escapeHTML(assignment.assignment_type)}
+                </td>
+
+                <td>
+                    ${formatActivityDate(assignment.assignment_date)}
+                </td>
+
+                <td>
+                    ${formatTime(assignment.assignment_time)}
+                </td>
+
+                <td>
+                    ${escapeHTML(assignment.assignment_venue)}
+                </td>
+
+                <td>
+                    ${escapeHTML(assignment.priority || "Normal")}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        String(assignment.status || "pending")
+                            .replace(/_/g, " ")
+                            .toUpperCase()
+                    )}
+                </td>
+
+            </tr>
+
+        `).join("");
+
+        tbody.querySelectorAll("[data-staff-assignment]")
+            .forEach(row => {
+
+                row.addEventListener("click", () => {
+
+                    showAssignmentDetails(
+                        row.dataset.staffAssignment
+                    );
+
+                    selectAssignmentRow(row);
+
+                });
+
+                row.addEventListener("keydown", event => {
+
+                    if (
+                        event.key === "Enter" ||
+                        event.key === " "
+                    ) {
+
+                        event.preventDefault();
+
+                        showAssignmentDetails(
+                            row.dataset.staffAssignment
+                        );
+
+                        selectAssignmentRow(row);
+
+                    }
+
+                });
+
+            });
+
+    } catch (error) {
+
+        console.error("ASSIGNMENTS ERROR:", error);
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7">
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+
+// =====================================================
+// 18. DISPLAY ASSIGNMENT DETAILS
+// =====================================================
+
+function showAssignmentDetails(id) {
+
+    const details = getElement("staffAssignmentDetails");
+
+    if (!details) return;
+
+    const assignment = assignmentsCache.find(item =>
+        String(item.id) === String(id)
+    );
+
+    if (!assignment) {
+
+        details.innerHTML = `
+            <p>Assignment details could not be found.</p>
+        `;
+
+        return;
+
+    }
+
+    details.innerHTML = `
+
+        <div style="
+            padding:15px;
+            background:#F5F5DC;
+            border-radius:7px;
+            border-left:4px solid #355E3B;
+        ">
+
+            <h4 style="
+                margin:0 0 12px;
+                color:#355E3B;
+            ">
+                ${escapeHTML(assignment.assignment_title)}
+            </h4>
+
+            <p>
+                <strong>Activity:</strong>
+                ${escapeHTML(assignment.assignment_type)}
+            </p>
+
+            <p>
+                <strong>Responsible Position:</strong>
+                ${escapeHTML(assignment.assigned_position)}
+            </p>
+
+            <p>
+                <strong>Instructions:</strong>
+            </p>
+
+            <div style="
+                line-height:1.7;
+                white-space:pre-wrap;
+                overflow-wrap:anywhere;
+            ">
+                ${escapeHTML(
+                    assignment.assignment_description ||
+                    "No additional instructions provided."
+                )}
+            </div>
+
+            <hr style="
+                border:0;
+                border-top:1px solid #ddd;
+                margin:15px 0;
+            ">
+
+            <p>
+                <strong>Activity Date:</strong>
+                ${formatActivityDate(assignment.assignment_date)}
+            </p>
+
+            <p>
+                <strong>Activity Time:</strong>
+                ${formatTime(assignment.assignment_time)}
+            </p>
+
+            <p>
+                <strong>Venue:</strong>
+                ${escapeHTML(assignment.assignment_venue)}
+            </p>
+
+            <p>
+                <strong>Completion Deadline:</strong>
+                ${formatActivityDate(assignment.completion_deadline)}
+            </p>
+
+            <p>
+                <strong>Priority:</strong>
+                ${escapeHTML(assignment.priority || "Normal")}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                ${escapeHTML(
+                    String(assignment.status || "pending")
+                        .replace(/_/g, " ")
+                        .toUpperCase()
+                )}
+            </p>
+
+        </div>
+
+    `;
+
+}
+
+
+// =====================================================
+// 19. ASSIGNMENT ROW SELECTION
+// =====================================================
+
+function selectAssignmentRow(row) {
+
+    document.querySelectorAll(
+        "#staffAssignmentsBody tr[data-staff-assignment]"
+    ).forEach(item => {
+
+        item.style.background = "";
+
+    });
+
+    row.style.background = "#f0f5ed";
+
+}
+
+
+// =====================================================
+// 20. INITIALIZE MEETINGS AND ASSIGNMENTS
+// =====================================================
+
+function initializeStaffActivities() {
+
+    if (!dashboardInitialized || activitiesInitialized) {
+        return;
+    }
+
+    const section = getElement("staff-activities");
+
+    if (!section) {
+
+        console.warn(
+            "Staff activities section not found."
+        );
+
+        return;
+
+    }
+
+    activitiesInitialized = true;
+
+    loadStaffMeetings();
+
+    loadStaffAssignments();
+
+}
+
+
+// =====================================================
+// 21. REFRESH STAFF ACTIVITIES
+// =====================================================
+
+function refreshStaffActivities() {
+
+    if (!dashboardInitialized) return;
+
+    Promise.allSettled([
+
+        loadStaffMeetings(),
+
+        loadStaffAssignments()
+
+    ]);
+
+}
+
+
+// =====================================================
+// 22. STAFF LOGOUT
+// =====================================================
+
+async function logout() {
+
+    const dashboard = getElement("dashboard");
+
+    try {
+
+        await apiRequest(STAFF_API.logout, {
 
             method: "POST",
 
@@ -2558,25 +2874,36 @@ async function logout() {
 
     }
 
-
     currentStaff = null;
 
+    dashboardInitialized = false;
 
-    document.getElementById("dashboard")
+    activitiesInitialized = false;
 
-        .classList.add("hidden");
+    if (dashboard) {
+        dashboard.classList.add("hidden");
+    }
 
-
-    window.location.replace("staff-login.html");
+    window.location.replace("/staff-login.html");
 
 }
 
 
-// ==========================================
-// CHECK EXISTING STAFF SESSION
-// ==========================================
+// =====================================================
+// 23. CHECK EXISTING STAFF SESSION
+// =====================================================
 
 async function checkExistingSession() {
+
+    if (sessionCheckRunning) return;
+
+    sessionCheckRunning = true;
+
+    const dashboard = getElement("dashboard");
+
+    if (dashboard) {
+        dashboard.classList.add("hidden");
+    }
 
     try {
 
@@ -2585,542 +2912,56 @@ async function checkExistingSession() {
     } catch (error) {
 
         console.error(
-
             "STAFF SESSION VERIFICATION FAILED:",
-
             error
-
         );
-
 
         currentStaff = null;
 
+        if (dashboard) {
+            dashboard.classList.add("hidden");
+        }
 
-        window.location.replace("staff-login.html");
+        if (!window.location.pathname.includes("staff-login")) {
+
+            window.location.replace("/staff-login.html");
+
+        }
+
+    } finally {
+
+        sessionCheckRunning = false;
 
     }
 
 }
 
-/* ==========================================
-   GOREALE STAFF MEETINGS & ASSIGNMENTS
-   STAFF DASHBOARD JAVASCRIPT
-========================================== */
 
-(function () {
-    "use strict";
-
-    const API = {
-        meetings: "/api/staff/meetings",
-        assignments: "/api/staff/assignments"
-    };
-
-    let initialized = false;
-    let assignmentsCache = [];
-
-    // ======================================
-    // HTML ELEMENTS
-    // ======================================
-
-    function getElement(id) {
-        return document.getElementById(id);
-    }
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[char]);
-    }
-
-    // ======================================
-    // DATE FORMATTING
-    // ======================================
-
-    function formatDate(value) {
-
-        if (!value) return "—";
-
-        const date = new Date(value + "T00:00:00");
-
-        if (Number.isNaN(date.getTime())) {
-            return escapeHTML(value);
-        }
-
-        return date.toLocaleDateString("en-KE", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-        });
-    }
-
-    function formatTime(value) {
-
-        if (!value) return "—";
-
-        const parts = String(value).split(":");
-
-        if (parts.length < 2) {
-            return escapeHTML(value);
-        }
-
-        let hours = Number(parts[0]);
-        const minutes = parts[1];
-
-        if (!Number.isInteger(hours) || hours < 0 || hours > 23) {
-            return escapeHTML(value);
-        }
-
-        const period = hours >= 12 ? "PM" : "AM";
-
-        hours = hours % 12 || 12;
-
-        return `${hours}:${minutes} ${period}`;
-    }
-
-    // ======================================
-    // STAFF API REQUEST
-    // ======================================
-
-    async function staffAPIRequest(url) {
-
-        const response = await fetch(url, {
-            method: "GET",
-            credentials: "include",
-            headers: {
-                "Accept": "application/json"
-            }
-        });
-
-        let result;
-
-        try {
-            result = await response.json();
-        } catch {
-            throw new Error("Invalid server response.");
-        }
-
-        if (response.status === 401 || response.status === 403) {
-
-            window.location.replace(
-                result.redirect || "/staff-login.html"
-            );
-
-            throw new Error("Staff session expired. Please log in again.");
-        }
-
-        if (!response.ok || result.success !== true) {
-            throw new Error(
-                result.message || "Unable to load staff information."
-            );
-        }
-
-        return result;
-    }
-
-    // ======================================
-    // LOAD STAFF MEETINGS
-    // ======================================
-
-    async function loadStaffMeetings() {
-
-        const tbody = getElement("staffMeetingsBody");
-
-        if (!tbody) return;
-
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="5">Loading meetings...</td>
-            </tr>
-        `;
-
-        try {
-
-            const result = await staffAPIRequest(API.meetings);
-
-            const meetings = result.meetings || [];
-
-            if (!meetings.length) {
-
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="5">
-                            No scheduled meetings available.
-                        </td>
-                    </tr>
-                `;
-
-                return;
-            }
-
-            tbody.innerHTML = meetings.map(meeting => `
-
-                <tr>
-
-                    <td>
-                        <strong>
-                            ${escapeHTML(meeting.meeting_title)}
-                        </strong>
-                        <br>
-                        <small>
-                            ${escapeHTML(meeting.meeting_type)}
-                        </small>
-                    </td>
-
-                    <td>
-                        ${formatDate(meeting.meeting_date)}
-                    </td>
-
-                    <td>
-                        ${formatTime(meeting.meeting_time)}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(meeting.meeting_venue)}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(meeting.description || "No agenda provided")}
-                    </td>
-
-                </tr>
-
-            `).join("");
-
-        } catch (error) {
-
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="5">
-                        ${escapeHTML(error.message)}
-                    </td>
-                </tr>
-            `;
-        }
-    }
-
-    // ======================================
-    // LOAD STAFF ASSIGNMENTS
-    // ======================================
-
-    async function loadStaffAssignments() {
-
-        const tbody = getElement("staffAssignmentsBody");
-
-        if (!tbody) return;
-
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="7">Loading assignments...</td>
-            </tr>
-        `;
-
-        try {
-
-            const result = await staffAPIRequest(API.assignments);
-
-            assignmentsCache = result.assignments || [];
-
-            if (!assignmentsCache.length) {
-
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="7">
-                            No responsibilities assigned to you yet.
-                        </td>
-                    </tr>
-                `;
-
-                getElement("staffAssignmentDetails").innerHTML = `
-                    <p>No assignment instructions available.</p>
-                `;
-
-                return;
-            }
-
-            tbody.innerHTML = assignmentsCache.map(assignment => `
-
-                <tr
-                    tabindex="0"
-                    role="button"
-                    aria-label="View ${escapeHTML(assignment.assignment_title)}"
-                    data-staff-assignment="${escapeHTML(assignment.id)}"
-                >
-
-                    <td>
-                        <strong>
-                            ${escapeHTML(assignment.assignment_title)}
-                        </strong>
-                    </td>
-
-                    <td>
-                        ${escapeHTML(assignment.assignment_type)}
-                    </td>
-
-                    <td>
-                        ${formatDate(assignment.assignment_date)}
-                    </td>
-
-                    <td>
-                        ${formatTime(assignment.assignment_time)}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(assignment.assignment_venue)}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(assignment.priority || "Normal")}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(
-                            String(assignment.status || "pending")
-                                .replace(/_/g, " ")
-                                .toUpperCase()
-                        )}
-                    </td>
-
-                </tr>
-
-            `).join("");
-
-        } catch (error) {
-
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="7">
-                        ${escapeHTML(error.message)}
-                    </td>
-                </tr>
-            `;
-        }
-    }
-
-    // ======================================
-    // SHOW ASSIGNMENT DETAILS
-    // ======================================
-
-    function showAssignmentDetails(id) {
-
-        const details = getElement("staffAssignmentDetails");
-
-        if (!details) return;
-
-        const assignment = assignmentsCache.find(item =>
-            String(item.id) === String(id)
-        );
-
-        if (!assignment) {
-
-            details.innerHTML = `
-                <p>Assignment details could not be found.</p>
-            `;
-
-            return;
-        }
-
-        details.innerHTML = `
-
-            <div style="
-                padding:15px;
-                background:#F5F5DC;
-                border-radius:7px;
-                border-left:4px solid #355E3B;
-            ">
-
-                <h4 style="
-                    margin:0 0 12px;
-                    color:#355E3B;
-                ">
-                    ${escapeHTML(assignment.assignment_title)}
-                </h4>
-
-                <p>
-                    <strong>Activity:</strong>
-                    ${escapeHTML(assignment.assignment_type)}
-                </p>
-
-                <p>
-                    <strong>Responsible Position:</strong>
-                    ${escapeHTML(assignment.assigned_position)}
-                </p>
-
-                <p>
-                    <strong>Instructions:</strong>
-                </p>
-
-                <div style="
-                    line-height:1.7;
-                    white-space:pre-wrap;
-                    overflow-wrap:anywhere;
-                ">
-                    ${escapeHTML(
-                        assignment.assignment_description ||
-                        "No additional instructions provided."
-                    )}
-                </div>
-
-                <hr style="
-                    border:0;
-                    border-top:1px solid #ddd;
-                    margin:15px 0;
-                ">
-
-                <p>
-                    <strong>Activity Date:</strong>
-                    ${formatDate(assignment.assignment_date)}
-                </p>
-
-                <p>
-                    <strong>Activity Time:</strong>
-                    ${formatTime(assignment.assignment_time)}
-                </p>
-
-                <p>
-                    <strong>Venue:</strong>
-                    ${escapeHTML(assignment.assignment_venue)}
-                </p>
-
-                <p>
-                    <strong>Completion Deadline:</strong>
-                    ${formatDate(assignment.completion_deadline)}
-                </p>
-
-                <p>
-                    <strong>Priority:</strong>
-                    ${escapeHTML(assignment.priority || "Normal")}
-                </p>
-
-                <p>
-                    <strong>Status:</strong>
-                    ${escapeHTML(
-                        String(assignment.status || "pending")
-                            .replace(/_/g, " ")
-                            .toUpperCase()
-                    )}
-                </p>
-
-            </div>
-        `;
-    }
-
-    // ======================================
-    // ASSIGNMENT ROW INTERACTIONS
-    // ======================================
-
-    function handleAssignmentSelection(event) {
-
-        const row = event.target.closest(
-            "[data-staff-assignment]"
-        );
-
-        if (!row) return;
-
-        showAssignmentDetails(
-            row.dataset.staffAssignment
-        );
-
-        document.querySelectorAll(
-            "#staffAssignmentsBody tr[data-staff-assignment]"
-        ).forEach(item => {
-            item.style.background = "";
-        });
-
-        row.style.background = "#f0f5ed";
-    }
-
-    // ======================================
-    // INITIALIZE STAFF ACTIVITIES
-    // ======================================
-
-    function initializeStaffActivities() {
-
-        const section = getElement("staff-activities");
-
-        if (!section || initialized) return;
-
-        const assignmentsBody = getElement("staffAssignmentsBody");
-
-        if (assignmentsBody) {
-
-            assignmentsBody.addEventListener(
-                "click",
-                handleAssignmentSelection
-            );
-
-            assignmentsBody.addEventListener("keydown", event => {
-
-                if (
-                    event.key === "Enter" ||
-                    event.key === " "
-                ) {
-
-                    const row = event.target.closest(
-                        "[data-staff-assignment]"
-                    );
-
-                    if (!row) return;
-
-                    event.preventDefault();
-
-                    showAssignmentDetails(
-                        row.dataset.staffAssignment
-                    );
-                }
-            });
-        }
-
-        initialized = true;
-
-        loadStaffMeetings();
-        loadStaffAssignments();
-    }
-
-    // ======================================
-    // PUBLIC REFRESH FUNCTION
-    // ======================================
-
-    window.initStaffActivities = initializeStaffActivities;
-
-    window.refreshStaffActivities = function () {
-
-        loadStaffMeetings();
-        loadStaffAssignments();
-    };
-// ==========================================
-// INITIALIZE STAFF DASHBOARD
-// ==========================================
+// =====================================================
+// 24. INITIALIZE COMPLETE STAFF DASHBOARD
+// =====================================================
 
 function initializeStaffDashboard() {
 
-    // Hide dashboard until session is verified
-    const dashboard = document.getElementById("dashboard");
+    console.log(
+        "GOREALE STAFF DASHBOARD INITIALIZING..."
+    );
 
-    if (dashboard) {
-        dashboard.classList.add("hidden");
-    }
-
-    // Verify existing staff session
     checkExistingSession();
-
-    // Initialize Meetings & Assignments
-    initializeStaffActivities();
 
 }
 
-// ==========================================
-// DOM READY
-// ==========================================
+
+// =====================================================
+// 25. DOM READY
+// =====================================================
 
 if (document.readyState === "loading") {
 
     document.addEventListener(
         "DOMContentLoaded",
-        initializeStaffDashboard
+        initializeStaffDashboard,
+        { once: true }
     );
 
 } else {
@@ -3128,8 +2969,35 @@ if (document.readyState === "loading") {
     initializeStaffDashboard();
 
 }
-    
 
+
+// =====================================================
+// 26. EXPOSE FUNCTIONS FOR HTML NAVIGATION
+// =====================================================
+
+window.showSection = showSection;
+
+window.logout = logout;
+
+window.closeTicketModal = closeTicketModal;
+
+window.openTicket = openTicket;
+
+window.loadTickets = loadTickets;
+
+window.loadMessages = loadMessages;
+
+window.loadStaffMeetings = loadStaffMeetings;
+
+window.loadStaffAssignments = loadStaffAssignments;
+
+window.refreshStaffActivities = refreshStaffActivities;
+
+window.initStaffActivities = initializeStaffActivities;
+
+console.log(
+    "GOREALE STAFF DASHBOARD JAVASCRIPT LOADED."
+);
 
 
 </script>
