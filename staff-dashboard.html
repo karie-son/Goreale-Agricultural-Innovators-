@@ -1583,39 +1583,129 @@ async function loadDashboard() {
 
 
 
-// =====================================================
-// 6. STAFF PROFILE
-// =====================================================
+
+ // =====================================================
+ // 6. STAFF PROFILE
+ // =====================================================
 
 function renderProfile(staff) {
 
     if (!staff) {
-        throw new Error("Staff profile data is missing.");
+        console.error("Staff profile data is missing.");
+        return;
     }
 
     const staffId = staff.staff_id || staff.staffId;
     const fullName = staff.full_name || staff.fullName;
 
     const fields = {
+
         welcomeText: "Welcome, " + (fullName || "Staff Member"),
+
         profileId: staffId || "Not available",
+
         profileName: fullName || "Not available",
+
         profileGender: staff.gender || "Not available",
+
         profileDob: formatDate(staff.dob),
+
         profileRole: staff.role || "Not available",
+
         profileStatus: staff.status || "Not available",
-        profileCreated: formatDate(staff.created_at || staff.createdAt)
+
+        profileCreated: formatDate(
+            staff.created_at || staff.createdAt
+        )
+
     };
 
     Object.entries(fields).forEach(([id, value]) => {
+
         const element = getElement(id);
 
         if (element) {
             element.textContent = value;
         }
+
     });
 
 }
+
+// =====================================================
+// LOAD LOGGED-IN STAFF FROM DATABASE
+// GET /api/staff/me
+// =====================================================
+
+async function loadStaffProfile() {
+
+    try {
+
+        const response = await fetch(
+            "/api/staff/me",
+            {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+
+            window.location.href = "/staff-login.html";
+            return;
+
+        }
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.message || "Unable to retrieve staff profile."
+            );
+
+        }
+
+        // Populate staff profile
+        renderProfile(data.staff);
+
+        // Check whether permanent PIN change is required
+        if (data.mustChangePin === true) {
+
+            window.location.href = "/change-pin.html";
+            return;
+
+        }
+
+        console.log("Staff profile successfully populated.");
+
+    } catch (error) {
+
+        console.error("Staff profile loading failed:", error);
+
+        const welcome = getElement("welcomeText");
+
+        if (welcome) {
+            welcome.textContent = "Unable to load staff profile.";
+        }
+
+    }
+
+}
+
+// =====================================================
+// INITIALIZE STAFF PROFILE
+// =====================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    loadStaffProfile();
+
+});
+
 
 
 // =====================================================
