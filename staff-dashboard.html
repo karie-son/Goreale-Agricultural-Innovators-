@@ -1293,189 +1293,180 @@ footer a:hover,
         
 </main>
 
-
-
-
 <script>
 "use strict";
 
-/* =====================================================
+/* =========================================================
    GOREALE AGRICULTURAL INNOVATORS
    COMPLETE STAFF DASHBOARD JAVASCRIPT
-   Authenticated Staff Portal
-===================================================== */
+   Staff Profile | Helpdesk | Communication | PIN Security
+   Meetings | Assignments | Session Management
+========================================================= */
 
 
-// =====================================================
-// 1. BACKEND CONFIGURATION
-// =====================================================
+/* =========================================================
+   1. BACKEND CONFIGURATION
+========================================================= */
 
 const API_BASE_URL = "https://goreale-backend.onrender.com";
 
 const STAFF_API = {
-
-    // STAFF AUTHENTICATION
     me: "/api/staff/me",
     logout: "/api/staff/logout",
     changePin: "/api/staff/change-pin",
 
-    // HELPDESK
     tickets: "/api/staff/helpdesk/tickets",
 
-    // STAFF COMMUNICATION
     messages: "/api/staff/messages",
     announcements: "/api/staff/announcements",
 
-    // STAFF ACTIVITIES
     meetings: "/api/staff/meetings",
     assignments: "/api/staff/assignments"
-
 };
 
 
-// =====================================================
-// 2. GLOBAL DASHBOARD STATE
-// =====================================================
+/* =========================================================
+   2. GLOBAL STATE
+========================================================= */
 
 let currentStaff = null;
 
 let assignmentsCache = [];
+let meetingsCache = [];
+let helpdeskTickets = [];
 
 let dashboardInitialized = false;
-
 let activitiesInitialized = false;
-
 let sessionCheckRunning = false;
 
 let currentTicket = null;
 
 
-// =====================================================
-// 3. GENERAL HELPERS
-// =====================================================
+/* =========================================================
+   3. GENERAL HELPERS
+========================================================= */
 
 function getElement(id) {
-
     return document.getElementById(id);
-
 }
 
 
 function escapeHTML(value) {
 
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
+    return String(value ?? "").replace(/[&<>"']/g, character => {
 
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
 
-    })[char]);
-
+        return entities[character];
+    });
 }
 
 
-// Validate exactly six numeric digits.
+function setHTML(id, html) {
+
+    const element = getElement(id);
+
+    if (element) {
+        element.innerHTML = html;
+    }
+}
+
+
+function setText(id, value) {
+
+    const element = getElement(id);
+
+    if (element) {
+        element.textContent = value ?? "";
+    }
+}
+
 
 function validPin(pin) {
-
-    return /^[0-9]{6}$/.test(String(pin || ""));
-
+    return /^\d{6}$/.test(String(pin || ""));
 }
 
 
-// Accept GAIUSIN-1234 and other alphanumeric GAI identifiers.
-
-function validStaffId(id) {
-
-    return /^GAI[A-Z0-9-]{4,20}$/.test(
-
-        String(id || "").trim().toUpperCase()
-
-    );
-
+function validStaffId(staffId) {
+    return /^GAI[A-Z0-9-]{4,20}$/i.test(String(staffId || "").trim());
 }
 
 
 function formatDate(value) {
 
-    if (!value) return "Not available";
+    if (!value) return "Not provided";
 
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) {
-
-        return "Not available";
-
+        return String(value);
     }
 
-    return date.toLocaleString("en-KE");
-
+    return date.toLocaleDateString("en-KE", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
 }
 
 
 function formatActivityDate(value) {
 
-    if (!value) return "—";
+    if (!value) return "Not provided";
 
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(value))
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value));
 
-        ? new Date(value + "T00:00:00")
+    if (dateOnly) {
 
-        : new Date(value);
+        const parts = value.split("-");
 
-    if (Number.isNaN(date.getTime())) {
+        const date = new Date(
+            Number(parts[0]),
+            Number(parts[1]) - 1,
+            Number(parts[2])
+        );
 
-        return escapeHTML(value);
-
+        return date.toLocaleDateString("en-KE", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
     }
 
-    return date.toLocaleDateString("en-KE", {
+    return formatDate(value);
+}
 
-        day: "2-digit",
 
-        month: "short",
-
-        year: "numeric"
-
-    });
-
+function formatStaffDate(value) {
+    return formatActivityDate(value);
 }
 
 
 function formatTime(value) {
 
-    if (!value) return "—";
+    if (!value) return "Not provided";
 
-    const parts = String(value).split(":");
+    const date = new Date(value);
 
-    if (parts.length < 2) {
+    if (!Number.isNaN(date.getTime())) {
 
-        return escapeHTML(value);
-
+        return date.toLocaleTimeString("en-KE", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
     }
 
-    let hours = Number(parts[0]);
-
-    const minutes = parts[1];
-
-    if (!Number.isInteger(hours) || hours < 0 || hours > 23) {
-
-        return escapeHTML(value);
-
-    }
-
-    const period = hours >= 12 ? "PM" : "AM";
-
-    hours = hours % 12 || 12;
-
-    return `${hours}:${minutes} ${period}`;
-
+    return String(value);
 }
 
 
-function showNotice(id, message, type = "error") {
+function showNotice(id, message, type = "success") {
 
     const element = getElement(id);
 
@@ -1485,6 +1476,7 @@ function showNotice(id, message, type = "error") {
 
     element.className = "notice " + type;
 
+    element.style.display = "block";
 }
 
 
@@ -1495,271 +1487,182 @@ function clearNotice(id) {
     if (!element) return;
 
     element.textContent = "";
-
-    element.className = "notice";
-
+    element.style.display = "none";
 }
 
 
-function setHTML(id, html) {
+function normalizeArray(result, property) {
 
-    const element = getElement(id);
-
-    if (element) {
-
-        element.innerHTML = html;
-
+    if (Array.isArray(result)) {
+        return result;
     }
 
+    if (Array.isArray(result?.[property])) {
+        return result[property];
+    }
+
+    if (Array.isArray(result?.data?.[property])) {
+        return result.data[property];
+    }
+
+    if (Array.isArray(result?.data)) {
+        return result.data;
+    }
+
+    return [];
 }
 
 
+function normalizeStatus(status) {
 
-// =====================================================
-// 4. CENTRAL STAFF API REQUEST HANDLER
-// =====================================================
+    return String(status || "pending")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "_");
+}
+
+
+/* =========================================================
+   4. CENTRAL API REQUEST FUNCTION
+========================================================= */
 
 async function apiRequest(endpoint, options = {}) {
 
-    const url = endpoint.startsWith("http")
+    const url = API_BASE_URL + endpoint;
 
-        ? endpoint
+    const requestOptions = {
+        method: options.method || "GET",
 
-        : API_BASE_URL + endpoint;
+        credentials: "include",
 
-    let response;
+        cache: "no-store",
+
+        headers: {
+            "Accept": "application/json",
+            ...(options.body ? {
+                "Content-Type": "application/json"
+            } : {}),
+            ...(options.headers || {})
+        },
+
+        ...options
+    };
 
     try {
 
-        response = await fetch(url, {
+        const response = await fetch(url, requestOptions);
 
-            ...options,
+        const contentType =
+            response.headers.get("content-type") || "";
 
-            credentials: "include",
+        let result = {};
 
-            cache: "no-store",
+        if (contentType.includes("application/json")) {
 
-            headers: {
+            result = await response.json();
 
-                "Accept": "application/json",
+        } else {
 
-                ...(options.body ? {
+            const text = await response.text();
 
-                    "Content-Type": "application/json"
+            result = {
+                success: response.ok,
+                message: text
+            };
+        }
 
-                } : {}),
+        if (!response.ok) {
 
-                ...(options.headers || {})
+            const error = new Error(
+                result.message ||
+                result.error ||
+                `Request failed (${response.status})`
+            );
 
-            }
+            error.status = response.status;
+            error.data = result;
 
-        });
+            throw error;
+        }
+
+        return result;
 
     } catch (error) {
 
-        console.error("STAFF NETWORK ERROR:", error);
-
-        throw new Error(
-
-            "Unable to connect to the GOREALE server. Check your internet connection."
-
+        console.error(
+            "Staff API request failed:",
+            endpoint,
+            error
         );
 
+        throw error;
     }
-
-    let result = {};
-
-    try {
-
-        result = await response.json();
-
-    } catch {
-
-        result = {};
-
-    }
-
-    console.log("GOREALE STAFF API:", {
-
-        endpoint: url,
-
-        status: response.status,
-        response: result
-
-    });
-
-    if (response.status === 401 || response.status === 403) {
-
-        currentStaff = null;
-
-        throw new Error(
-
-            result.message ||
-
-            "Your staff session is not active. Please log in."
-
-        );
-
-    }
-
-    if (!response.ok) {
-
-        throw new Error(
-
-            result.message ||
-
-            result.error ||
-
-            `Server request failed (${response.status}).`
-
-        );
-
-    }
-
-    return result;
-
 }
 
 
-// =====================================================
-// GOREALE STAFF PROFILE MANAGEMENT
-// SINGLE PROFILE LOADING SYSTEM
-// =====================================================
-
-
-// =====================================================
-// 1. CHECK FIRST-TIME PIN CHANGE
-// =====================================================
+/* =========================================================
+   5. STAFF PROFILE
+========================================================= */
 
 function requiresPinChange(result) {
 
-    const staff = result.staff || result;
-
-    return (
-        result.mustChangePin === true ||
-        result.must_change_pin === true ||
-        staff.mustChangePin === true ||
-        staff.must_change_pin === true
+    return Boolean(
+        result?.mustChangePin ||
+        result?.must_change_pin ||
+        result?.staff?.mustChangePin ||
+        result?.staff?.must_change_pin ||
+        result?.staff?.requires_pin_change
     );
 }
 
-
-// =====================================================
-// 2. FORMAT STAFF PROFILE DATES
-// =====================================================
-
-function formatStaffDate(value) {
-
-    if (!value) {
-        return "Not provided";
-    }
-
-    // Handle PostgreSQL DATE values without
-    // accidentally shifting the calendar date.
-    const dateString = String(value);
-
-    const dateOnly = dateString.match(
-        /^(\d{4})-(\d{2})-(\d{2})/
-    );
-
-    if (dateOnly) {
-
-        return new Date(
-            Number(dateOnly[1]),
-            Number(dateOnly[2]) - 1,
-            Number(dateOnly[3])
-        ).toLocaleDateString("en-KE", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric"
-        });
-
-    }
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-        return "Not provided";
-    }
-
-    return date.toLocaleDateString("en-KE", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric"
-    });
-}
-
-
-// =====================================================
-// 3. RENDER LOGGED-IN STAFF PROFILE
-// =====================================================
 
 function renderProfile(staff) {
 
-    if (!staff) {
-        console.error("Staff profile is missing.");
-        return;
-    }
-
-    const staffId =
-        staff.staff_id || staff.staffId;
-
-    const fullName =
-        staff.full_name || staff.fullName;
-
-    const fields = {
-
-        welcomeText:
-            `Welcome, ${fullName || "Staff Member"}`,
-
-        profileId:
-            staffId || "Not provided",
-
-        profileName:
-            fullName || "Not provided",
-
-        profileGender:
-            staff.gender || "Not provided",
-
-        profileDob:
-            formatStaffDate(staff.dob),
-
-        profileRole:
-            staff.role || "Not provided",
-
-        profileStatus:
-            staff.status || "Not provided",
-
-        profileCreated:
-            formatStaffDate(
-                staff.created_at || staff.createdAt
-            )
-
-    };
-
-    Object.entries(fields).forEach(([id, value]) => {
-
-        const element = getElement(id);
-
-        if (element) {
-            element.textContent = value;
-        }
-
-    });
+    if (!staff) return;
 
     currentStaff = staff;
 
-    window.currentStaff = staff;
-    window.loggedInStaff = staff;
+    setText(
+        "welcomeText",
+        "Welcome, " + (staff.full_name || staff.name || "Staff Member")
+    );
 
-    console.log("Staff profile populated successfully.");
+    setText(
+        "profileId",
+        staff.staff_id || staff.staffId || "Not provided"
+    );
+
+    setText(
+        "profileName",
+        staff.full_name || staff.name || "Not provided"
+    );
+
+    setText(
+        "profileGender",
+        staff.gender || "Not provided"
+    );
+
+    setText(
+        "profileDob",
+        formatStaffDate(staff.date_of_birth || staff.dob)
+    );
+
+    setText(
+        "profileRole",
+        staff.position || staff.role || "Staff Member"
+    );
+
+    setText(
+        "profileStatus",
+        staff.status || "Active"
+    );
+
+    setText(
+        "profileCreated",
+        formatStaffDate(staff.created_at || staff.createdAt)
+    );
 }
 
-
-// =====================================================
-// 4. LOAD STAFF PROFILE FROM SERVER
-// GET /api/staff/me
-// =====================================================
 
 async function loadStaffProfile() {
 
@@ -1767,58 +1670,40 @@ async function loadStaffProfile() {
 
         const result = await apiRequest(STAFF_API.me);
 
-        if (!result || result.success !== true) {
+        if (result.success === false) {
 
             throw new Error(
-                result?.message ||
-                "Unable to retrieve staff profile."
+                result.message || "Unable to retrieve staff profile."
             );
-
         }
 
-        const staff = result.staff;
+        const staff = result.staff || result.data?.staff || result.data;
 
-        if (!staff || !(
-            staff.staff_id ||
-            staff.staffId
-        )) {
-
-            throw new Error(
-                "The server returned an incomplete staff profile."
-            );
-
+        if (!staff) {
+            throw new Error("Staff profile was not returned by the server.");
         }
-
-        // -----------------------------------------
-        // CHECK FIRST-TIME PIN CHANGE
-        // -----------------------------------------
 
         if (requiresPinChange(result)) {
 
-            window.location.replace(
-                "/staff-login.html?setup=1"
-            );
+            window.location.href = "/staff-login.html?setup=1";
 
             return null;
         }
 
-        // -----------------------------------------
-        // VERIFY EMPLOYMENT STATUS
-        // -----------------------------------------
-
         if (
-            String(staff.status || "").toLowerCase() !== "active"
+            staff.status &&
+            String(staff.status).toLowerCase() !== "active"
         ) {
 
             throw new Error(
-                "Your staff account is not active."
+                "Your staff account is not currently active. Contact the organisation."
             );
-
         }
 
-        // -----------------------------------------
-        // SAVE AND RENDER PROFILE
-        // -----------------------------------------
+        if (!staff.staff_id && !staff.id) {
+
+            throw new Error("The staff profile is missing its identification.");
+        }
 
         renderProfile(staff);
 
@@ -1826,408 +1711,296 @@ async function loadStaffProfile() {
 
     } catch (error) {
 
-        console.error(
-            "STAFF PROFILE LOADING ERROR:",
-            error
-        );
-
-        const profileElements = [
-            "profileId",
-            "profileName",
-            "profileGender",
-            "profileDob",
-            "profileRole",
-            "profileStatus",
-            "profileCreated",
-            "welcomeText"
-        ];
-
-        profileElements.forEach(id => {
-
-            const element = getElement(id);
-
-            if (element) {
-                element.textContent = "Unable to load";
-            }
-
-        });
+        console.error("Staff profile error:", error);
 
         throw error;
     }
 }
 
 
-// =====================================================
-// 5. VERIFY STAFF SESSION AND INITIALIZE DASHBOARD
-// =====================================================
+/* =========================================================
+   6. DASHBOARD INITIALIZATION
+========================================================= */
 
 async function loadDashboard() {
 
     try {
 
-        // Load profile only once.
         const staff = await loadStaffProfile();
 
-        if (!staff) {
-            return false;
-        }
-
-        // -----------------------------------------
-        // DISPLAY DASHBOARD
-        // -----------------------------------------
+        if (!staff) return false;
 
         const dashboard = getElement("dashboard");
 
-        if (!dashboard) {
-
-            throw new Error(
-                "Dashboard container #dashboard was not found."
-            );
-
+        if (dashboard) {
+            dashboard.style.display = "block";
         }
 
-        dashboard.classList.remove("hidden");
-
         dashboardInitialized = true;
-
-        // -----------------------------------------
-        // LOAD DASHBOARD INFORMATION
-        // -----------------------------------------
 
         await Promise.allSettled([
 
             loadTickets(),
 
-            loadMessages()
+            loadMessages(),
+
+            loadStaffMeetings(),
+
+            loadStaffAssignments()
 
         ]);
 
-        // -----------------------------------------
-        // INITIALIZE STAFF ACTIVITIES
-        // -----------------------------------------
-
-        initializeStaffActivities();
+        activitiesInitialized = true;
 
         return true;
 
     } catch (error) {
 
-        console.error(
-            "STAFF DASHBOARD INITIALIZATION ERROR:",
-            error
-        );
+        console.error("Dashboard loading failed:", error);
 
         dashboardInitialized = false;
 
+        const dashboard = getElement("dashboard");
+
+        if (dashboard) {
+            dashboard.style.display = "none";
+        }
+
+        // Do not automatically redirect or log out staff.
         return false;
     }
 }
 
 
-
-// =====================================================
-// 9. DASHBOARD NAVIGATION
-// =====================================================
+/* =========================================================
+   7. DASHBOARD NAVIGATION
+========================================================= */
 
 function showSection(sectionId, button) {
 
-    const target = getElement(sectionId);
-
-    if (!target) {
-
-        console.error(
-            "Dashboard section not found:",
-            sectionId
-        );
-
-        return;
-
-    }
-
     document.querySelectorAll(".section").forEach(section => {
 
-        section.classList.remove("active");
+        section.style.display = "none";
 
+        section.classList.remove("active");
     });
+
+    const selectedSection = getElement(sectionId);
+
+    if (selectedSection) {
+
+        selectedSection.style.display = "block";
+
+        selectedSection.classList.add("active");
+    }
 
     document.querySelectorAll(".sidebar button").forEach(item => {
 
         item.classList.remove("active");
-
     });
 
-    target.classList.add("active");
-
     if (button) {
-
         button.classList.add("active");
-
-    } else {
-
-        const matchingButton = document.querySelector(
-            `.sidebar button[onclick*="${sectionId}"]`
-        );
-
-        if (matchingButton) {
-
-            matchingButton.classList.add("active");
-
-        }
-
     }
-
-    // Refresh helpdesk when opened.
 
     if (sectionId === "helpdesk") {
-
         loadTickets();
-
     }
-
-    // Refresh communication when opened.
 
     if (sectionId === "communication") {
-
         loadMessages();
-
     }
 
-    // Refresh activities when opened.
-
     if (
-
         sectionId === "staff-activities" ||
-
         sectionId === "meetings" ||
-
         sectionId === "assignments"
-
     ) {
 
         refreshStaffActivities();
-
     }
-
 }
 
 
-
-/* =====================================================
-   STAFF HELPDESK MANAGEMENT
-   Matches the Community Helpdesk HTML
-===================================================== */
-
-// Keep this declaration only once in your main script.
-let helpdeskTickets = [];
-
-
-// =====================================================
-// 10. LOAD AND DISPLAY HELPDESK TICKETS
-// =====================================================
+/* =========================================================
+   8. HELPDESK - LOAD TICKETS
+========================================================= */
 
 async function loadTickets() {
 
-    const tbody = getElement("ticketTableBody");
+    const tableBody = getElement("ticketTableBody");
 
-    if (!tbody) return;
-
-    tbody.innerHTML = `
-        <tr>
-            <td colspan="7">Loading community Helpdesk tickets...</td>
-        </tr>
-    `;
+    if (tableBody) {
+        tableBody.innerHTML =
+            '<tr><td colspan="7">Loading Helpdesk tickets...</td></tr>';
+    }
 
     try {
 
         const result = await apiRequest(STAFF_API.tickets);
 
-        if (result?.success === false) {
-            throw new Error(
-                result.message || "Unable to load Helpdesk tickets."
-            );
-        }
-
-        const tickets = Array.isArray(result)
-            ? result
-            : Array.isArray(result?.tickets)
-                ? result.tickets
-                : Array.isArray(result?.data)
-                    ? result.data
-                    : [];
-
-        helpdeskTickets = tickets;
+        helpdeskTickets = normalizeArray(result, "tickets");
 
         updateHelpdeskSummary();
 
         renderHelpdeskTickets();
 
+        return helpdeskTickets;
+
     } catch (error) {
 
-        console.error("HELPDESK TICKET LOADING ERROR:", error);
+        console.error("Helpdesk loading error:", error);
 
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="7">
-                    ${escapeHTML(error.message || "Unable to load tickets.")}
-                </td>
-            </tr>
-        `;
+        if (tableBody) {
 
+            tableBody.innerHTML =
+                `<tr><td colspan="7">${escapeHTML(error.message)}</td></tr>`;
+        }
+
+        helpdeskTickets = [];
+
+        updateHelpdeskSummary();
+
+        return [];
     }
-
 }
 
 
-// =====================================================
-// 11. UPDATE HELPDESK SUMMARY COUNTERS
-// =====================================================
+function loadHelpdeskTickets() {
+    return loadTickets();
+}
+
+
+/* =========================================================
+   9. HELPDESK SUMMARY COUNTERS
+========================================================= */
 
 function updateHelpdeskSummary() {
 
     const total = helpdeskTickets.length;
 
-    const pending = helpdeskTickets.filter(ticket =>
-        String(ticket.status).toLowerCase() === "pending"
-    ).length;
+    const pending = helpdeskTickets.filter(ticket => {
 
-    const inProgress = helpdeskTickets.filter(ticket =>
-        String(ticket.status).toLowerCase() === "in_progress"
-    ).length;
+        return normalizeStatus(ticket.status) === "pending";
 
-    const resolved = helpdeskTickets.filter(ticket =>
-        String(ticket.status).toLowerCase() === "resolved"
-    ).length;
+    }).length;
 
-    const counters = {
-        totalHelpdeskTickets: total,
-        pendingHelpdeskTickets: pending,
-        progressHelpdeskTickets: inProgress,
-        resolvedHelpdeskTickets: resolved
-    };
+    const inProgress = helpdeskTickets.filter(ticket => {
 
-    Object.entries(counters).forEach(([id, value]) => {
+        return [
+            "under_review",
+            "in_progress"
+        ].includes(normalizeStatus(ticket.status));
 
-        const element = getElement(id);
+    }).length;
 
-        if (element) {
-            element.textContent = value;
-        }
+    const resolved = helpdeskTickets.filter(ticket => {
 
-    });
+        return [
+            "resolved",
+            "closed"
+        ].includes(normalizeStatus(ticket.status));
 
+    }).length;
+
+    setText("totalHelpdeskTickets", total);
+
+    setText("pendingHelpdeskTickets", pending);
+
+    setText("progressHelpdeskTickets", inProgress);
+
+    setText("resolvedHelpdeskTickets", resolved);
 }
 
 
-// =====================================================
-// 12. RENDER AND FILTER HELPDESK TICKETS
-// =====================================================
+/* =========================================================
+   10. HELPDESK TICKET TABLE
+========================================================= */
 
 function renderHelpdeskTickets() {
 
-    const tbody = getElement("ticketTableBody");
+    const tableBody = getElement("ticketTableBody");
 
-    if (!tbody) return;
+    if (!tableBody) return;
 
-    const searchTerm = (
+    const search = (
         getElement("ticketSearch")?.value || ""
     ).trim().toLowerCase();
 
-    const selectedStatus = (
-        getElement("ticketStatusFilter")?.value || ""
-    ).toLowerCase();
+    const statusFilter = normalizeStatus(
+        getElement("ticketStatusFilter")?.value || "all"
+    );
 
-    const filteredTickets = helpdeskTickets.filter(ticket => {
+    let filteredTickets = helpdeskTickets.filter(ticket => {
 
-        const searchableText = [
+        const searchable = [
 
             ticket.ticket_number,
             ticket.name,
             ticket.email,
-            ticket.phone,
             ticket.subject,
             ticket.category,
-            ticket.priority
+            ticket.status
 
         ].join(" ").toLowerCase();
 
-        const matchesSearch =
-            !searchTerm || searchableText.includes(searchTerm);
+        const matchesSearch = searchable.includes(search);
 
         const matchesStatus =
-            !selectedStatus ||
-            String(ticket.status || "").toLowerCase() === selectedStatus;
+            statusFilter === "all" ||
+            !statusFilter ||
+            normalizeStatus(ticket.status) === statusFilter;
 
         return matchesSearch && matchesStatus;
-
     });
 
-    if (!filteredTickets.length) {
+    if (filteredTickets.length === 0) {
 
-        tbody.innerHTML = `
+        tableBody.innerHTML = `
             <tr>
-                <td colspan="7">
-                    No matching Helpdesk tickets found.
-                </td>
+                <td colspan="7">No Helpdesk tickets found.</td>
             </tr>
         `;
 
         return;
-
     }
 
-    tbody.innerHTML = filteredTickets.map(ticket => {
+    tableBody.innerHTML = filteredTickets.map(ticket => {
 
-        const number = String(ticket.ticket_number || "");
+        const ticketNumber = escapeHTML(ticket.ticket_number || "");
 
-        const status = String(
-            ticket.status || "pending"
-        ).toLowerCase();
+        const priority = escapeHTML(ticket.priority || "Normal");
 
-        const priority = String(
-            ticket.priority || "normal"
-        );
+        const status = normalizeStatus(ticket.status);
 
         return `
             <tr>
 
-                <td>
-                    ${escapeHTML(number)}
-                </td>
+                <td>${ticketNumber}</td>
 
-                <td>
-                    ${escapeHTML(ticket.name || "Not provided")}
-                </td>
+                <td>${escapeHTML(ticket.name || "Not provided")}</td>
 
-                <td>
-                    ${escapeHTML(ticket.subject || "No subject")}
-                </td>
+                <td>${escapeHTML(ticket.subject || "No subject")}</td>
 
-                <td>
-                    ${escapeHTML(priority)}
-                </td>
+                <td>${priority}</td>
 
                 <td>
                     <span class="status ${escapeHTML(status)}">
-                        ${escapeHTML(
-                            status.replace(/_/g, " ").toUpperCase()
-                        )}
+                        ${escapeHTML(ticket.status || "Pending")}
                     </span>
                 </td>
 
                 <td>
                     ${escapeHTML(
-                        typeof formatDate === "function"
-                            ? formatDate(ticket.created_at)
-                            : ticket.created_at || "Not provided"
+                        formatDate(ticket.created_at || ticket.createdAt)
                     )}
                 </td>
 
                 <td>
                     <button
                         type="button"
-                        class="small-btn"
-                        data-ticket="${escapeHTML(number)}"
-                    >
+                        class="view-ticket-btn"
+                        data-ticket="${ticketNumber}">
                         View
                     </button>
                 </td>
@@ -2237,808 +2010,567 @@ function renderHelpdeskTickets() {
 
     }).join("");
 
-    tbody.querySelectorAll("[data-ticket]").forEach(button => {
+    tableBody.querySelectorAll(".view-ticket-btn").forEach(button => {
 
         button.addEventListener("click", () => {
 
             openTicket(button.dataset.ticket);
 
         });
-
     });
-
 }
 
 
-// =====================================================
-// 13. HTML REFRESH BUTTON COMPATIBILITY
-// =====================================================
+/* =========================================================
+   11. HELPDESK SEARCH AND FILTER CONTROLS
+========================================================= */
 
-async function loadHelpdeskTickets() {
+function initializeHelpdeskControls() {
 
-    await loadTickets();
+    const search = getElement("ticketSearch");
 
+    const filter = getElement("ticketStatusFilter");
+
+    if (search && !search.dataset.initialized) {
+
+        search.addEventListener("input", renderHelpdeskTickets);
+
+        search.dataset.initialized = "true";
+    }
+
+    if (filter && !filter.dataset.initialized) {
+
+        filter.addEventListener("change", renderHelpdeskTickets);
+
+        filter.dataset.initialized = "true";
+    }
 }
 
 
-// =====================================================
-// 14. OPEN SINGLE HELPDESK TICKET
-// =====================================================
+/* =========================================================
+   12. OPEN HELPDESK TICKET
+========================================================= */
 
 async function openTicket(ticketNumber) {
 
-    const modal = getElement("ticketModal");
-
-    const details = getElement("ticketDetails");
-
-    if (!modal || !details || !ticketNumber) return;
-
-    modal.classList.remove("hidden");
-
-    details.textContent = "Loading ticket information...";
-
-    currentTicket = null;
-
-    const form = getElement("ticketUpdateForm");
-
-    if (form) {
-        form.reset();
-    }
-
-    const message = getElement("ticketUpdateMessage");
-
-    if (message) {
-        message.textContent = "";
-    }
+    if (!ticketNumber) return;
 
     try {
 
         const result = await apiRequest(
-            STAFF_API.tickets + "/" +
-            encodeURIComponent(ticketNumber)
+            STAFF_API.tickets + "/" + encodeURIComponent(ticketNumber)
         );
 
-        if (result?.success === false) {
-
-            throw new Error(
-                result.message || "Unable to retrieve ticket."
-            );
-
-        }
-
         const ticket =
-            result?.ticket ||
-            result?.data?.ticket ||
-            result?.data ||
-            result;
+            result.ticket ||
+            result.data?.ticket ||
+            result.data;
 
-        if (!ticket || !ticket.ticket_number) {
-
-            throw new Error(
-                "Ticket information is incomplete."
-            );
-
+        if (!ticket) {
+            throw new Error("Ticket details were not returned.");
         }
 
         currentTicket = ticket;
 
-        // -------------------------------------
-        // POPULATE FORM FIELDS
-        // -------------------------------------
+        setText("ticketNumber", ticket.ticket_number || ticketNumber);
 
-        const fields = {
+        setText("ticketSolvedBy", ticket.handled_by_name || ticket.handled_by_staff_id || "");
 
-            ticketNumber: ticket.ticket_number,
+        const status = getElement("ticketStatus");
 
-            ticketStatus: ticket.status || "pending",
+        if (status) {
+            status.value = normalizeStatus(ticket.status);
+        }
 
-            staffReply: ticket.staff_reply || "",
+        const reply = getElement("staffReply");
 
-            resolutionNote: ticket.resolution_note || "",
+        if (reply) {
+            reply.value = ticket.staff_reply || "";
+        }
 
-            ticketSolvedBy:
-                ticket.handled_by_name ||
-                ticket.handled_by_staff_id ||
-                "Not yet handled"
+        const note = getElement("resolutionNote");
 
-        };
+        if (note) {
+            note.value = ticket.resolution_note || "";
+        }
 
-        Object.entries(fields).forEach(([id, value]) => {
+        const details = getElement("ticketDetails");
 
-            const element = getElement(id);
+        if (details) {
 
-            if (element) {
-                element.value = value;
-            }
+            details.innerHTML = `
 
-        });
+                <div class="ticket-information">
 
-        // -------------------------------------
-        // DISPLAY TICKET INFORMATION
-        // -------------------------------------
+                    <p><strong>Ticket:</strong>
+                        ${escapeHTML(ticket.ticket_number || "")}
+                    </p>
 
-        details.innerHTML = `
+                    <p><strong>Applicant:</strong>
+                        ${escapeHTML(ticket.name || "")}
+                    </p>
 
-            <div class="profile-grid">
+                    <p><strong>Email:</strong>
+                        ${escapeHTML(ticket.email || "")}
+                    </p>
 
-                <div class="profile-item">
-                    <small>Ticket Number</small>
-                    <strong>
-                        ${escapeHTML(ticket.ticket_number)}
-                    </strong>
-                </div>
-
-                <div class="profile-item">
-                    <small>Applicant</small>
-                    <strong>
-                        ${escapeHTML(ticket.name || "Not provided")}
-                    </strong>
-                </div>
-
-                <div class="profile-item">
-                    <small>Email</small>
-                    <strong>
-                        ${escapeHTML(ticket.email || "Not provided")}
-                    </strong>
-                </div>
-
-                <div class="profile-item">
-                    <small>Phone</small>
-                    <strong>
+                    <p><strong>Telephone:</strong>
                         ${escapeHTML(ticket.phone || "Not provided")}
-                    </strong>
+                    </p>
+
+                    <p><strong>Category:</strong>
+                        ${escapeHTML(ticket.category || "Not provided")}
+                    </p>
+
+                    <p><strong>Subject:</strong>
+                        ${escapeHTML(ticket.subject || "")}
+                    </p>
+
+                    <p><strong>Priority:</strong>
+                        ${escapeHTML(ticket.priority || "Normal")}
+                    </p>
+
+                    <p><strong>Description:</strong></p>
+
+                    <p>${escapeHTML(ticket.description || "")}</p>
+
+                    <p><strong>Date Submitted:</strong>
+                        ${escapeHTML(formatDate(ticket.created_at))}
+                    </p>
+
                 </div>
 
-                <div class="profile-item">
-                    <small>Category</small>
-                    <strong>
-                        ${escapeHTML(ticket.category || "Not specified")}
-                    </strong>
-                </div>
+            `;
+        }
 
-                <div class="profile-item">
-                    <small>Priority</small>
-                    <strong>
-                        ${escapeHTML(ticket.priority || "normal")}
-                    </strong>
-                </div>
+        clearNotice("ticketUpdateMessage");
 
-                <div class="profile-item">
-                    <small>Date Submitted</small>
-                    <strong>
-                        ${escapeHTML(
-                            typeof formatDate === "function"
-                                ? formatDate(ticket.created_at)
-                                : ticket.created_at || "Not provided"
-                        )}
-                    </strong>
-                </div>
+        const modal = getElement("ticketModal");
 
-                <div class="profile-item">
-                    <small>Current Status</small>
-                    <strong>
-                        ${escapeHTML(
-                            String(ticket.status || "pending")
-                                .replace(/_/g, " ")
-                                .toUpperCase()
-                        )}
-                    </strong>
-                </div>
-
-                <div class="profile-item">
-                    <small>Previously Handled By</small>
-                    <strong>
-                        ${escapeHTML(
-                            ticket.handled_by_name ||
-                            ticket.handled_by_staff_id ||
-                            "Not yet handled"
-                        )}
-                    </strong>
-                </div>
-
-            </div>
-
-            <div class="profile-item" style="margin:15px 0">
-
-                <small>Subject</small>
-
-                <strong>
-                    ${escapeHTML(ticket.subject || "No subject")}
-                </strong>
-
-            </div>
-
-            <div class="profile-item">
-
-                <small>Description</small>
-
-                <p style="
-                    white-space:pre-wrap;
-                    overflow-wrap:anywhere;
-                ">
-                    ${escapeHTML(ticket.description || "No description")}
-                </p>
-
-            </div>
-
-            ${
-                ticket.staff_reply
-                ? `
-                    <div class="profile-item">
-
-                        <small>Previous Staff Response</small>
-
-                        <p style="white-space:pre-wrap;overflow-wrap:anywhere;">
-                            ${escapeHTML(ticket.staff_reply)}
-                        </p>
-
-                    </div>
-                `
-                : ""
-            }
-
-            ${
-                ticket.resolution_note
-                ? `
-                    <div class="profile-item">
-
-                        <small>Previous Handling Notes</small>
-
-                        <p style="white-space:pre-wrap;overflow-wrap:anywhere;">
-                            ${escapeHTML(ticket.resolution_note)}
-                        </p>
-
-                    </div>
-                `
-                : ""
-            }
-
-        `;
+        if (modal) {
+            modal.style.display = "flex";
+        }
 
     } catch (error) {
 
-        console.error("OPEN TICKET ERROR:", error);
+        console.error("Ticket details error:", error);
 
-        details.textContent =
-            error.message || "Unable to open ticket.";
-
+        alert("Unable to open ticket: " + error.message);
     }
-
 }
 
 
-// =====================================================
-// 15. CLOSE HELPDESK TICKET MODAL
-// =====================================================
+/* =========================================================
+   13. CLOSE HELPDESK MODAL
+========================================================= */
 
 function closeTicketModal() {
 
     const modal = getElement("ticketModal");
 
     if (modal) {
-        modal.classList.add("hidden");
+        modal.style.display = "none";
     }
 
     currentTicket = null;
-
 }
 
 
-// =====================================================
-// 16. SAVE STAFF HELPDESK RESPONSE
-// =====================================================
+/* =========================================================
+   14. UPDATE HELPDESK TICKET
+========================================================= */
 
 function initializeTicketUpdateForm() {
 
     const form = getElement("ticketUpdateForm");
 
-    if (!form || form.dataset.initialized === "true") {
-        return;
-    }
+    if (!form || form.dataset.initialized) return;
 
-    form.dataset.initialized = "true";
-
-    form.addEventListener("submit", async function(event) {
+    form.addEventListener("submit", async event => {
 
         event.preventDefault();
 
-        const ticketNumber =
-            getElement("ticketNumber")?.value.trim();
+        const ticketNumber = getElement("ticketNumber")?.value;
 
-        const status =
-            getElement("ticketStatus")?.value;
+        const status = getElement("ticketStatus")?.value;
 
-        const staffReply =
-            getElement("staffReply")?.value.trim() || "";
+        const staffReply = getElement("staffReply")?.value.trim() || "";
 
         const resolutionNote =
             getElement("resolutionNote")?.value.trim() || "";
 
-        const button = getElement("saveTicketUpdateBtn");
+        if (!ticketNumber) {
 
-        const message = getElement("ticketUpdateMessage");
-
-        if (!ticketNumber || !button) {
-
-            if (message) {
-                message.textContent = "Please open a valid ticket first.";
-            }
+            showNotice(
+                "ticketUpdateMessage",
+                "Ticket number is missing.",
+                "error"
+            );
 
             return;
-
         }
 
-        const originalText = button.textContent;
+        const saveButton = getElement("saveTicketUpdateBtn");
 
-        button.disabled = true;
-
-        button.textContent = "Saving...";
-
-        if (message) {
-            message.textContent = "Saving staff update...";
+        if (saveButton) {
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
         }
 
         try {
 
             const result = await apiRequest(
-
-                STAFF_API.tickets + "/" +
-                encodeURIComponent(ticketNumber),
-
+                STAFF_API.tickets + "/" + encodeURIComponent(ticketNumber),
                 {
-
                     method: "PATCH",
 
                     body: JSON.stringify({
 
-                        status: status,
-
-                        staffReply: staffReply,
-
-                        resolutionNote: resolutionNote
+                        status,
+                        staffReply,
+                        resolutionNote
 
                     })
-
                 }
-
             );
 
-            if (!result || result.success !== true) {
+            if (result.success === false) {
 
                 throw new Error(
-                    result?.message || "Unable to update ticket."
+                    result.message || "Unable to save ticket update."
                 );
-
             }
 
-            if (message) {
-                message.textContent = "Staff update saved successfully.";
-            }
+            showNotice(
+                "ticketUpdateMessage",
+                result.message || "Staff update saved successfully.",
+                "success"
+            );
 
-            // Refresh ticket list and summary counters.
             await loadTickets();
 
-            // Reopen the updated ticket to show saved information.
             await openTicket(ticketNumber);
 
-            const updatedMessage = getElement("ticketUpdateMessage");
-
-            if (updatedMessage) {
-                updatedMessage.textContent =
-                    "Staff update saved successfully.";
-            }
+            showNotice(
+                "ticketUpdateMessage",
+                "Staff update saved successfully.",
+                "success"
+            );
 
         } catch (error) {
 
-            console.error("TICKET UPDATE ERROR:", error);
+            console.error("Ticket update error:", error);
 
-            if (message) {
-                message.textContent =
-                    error.message || "Unable to save staff update.";
-            }
+            showNotice(
+                "ticketUpdateMessage",
+                error.message || "Unable to save ticket update.",
+                "error"
+            );
 
         } finally {
 
-            button.disabled = false;
+            if (saveButton) {
 
-            button.textContent = originalText;
+                saveButton.disabled = false;
 
+                saveButton.textContent = "Save Update";
+            }
         }
-
     });
 
+    form.dataset.initialized = "true";
 }
 
-
-// =====================================================
-// 17. INITIALIZE HELPDESK SEARCH AND FILTERS
-// =====================================================
-
-function initializeHelpdeskControls() {
-
-    const search = getElement("ticketSearch");
-
-    const statusFilter = getElement("ticketStatusFilter");
-
-    if (search && search.dataset.initialized !== "true") {
-
-        search.dataset.initialized = "true";
-
-        search.addEventListener("input", renderHelpdeskTickets);
-
-    }
-
-    if (
-        statusFilter &&
-        statusFilter.dataset.initialized !== "true"
-    ) {
-
-        statusFilter.dataset.initialized = "true";
-
-        statusFilter.addEventListener(
-            "change",
-            renderHelpdeskTickets
-        );
-
-    }
-
-}
-
-
-// =====================================================
-// 18. INITIALIZE ALL HELPDESK FUNCTIONS
-// =====================================================
 
 function initializeStaffHelpdesk() {
 
     initializeTicketUpdateForm();
 
     initializeHelpdeskControls();
-
 }
 
 
-
-// =====================================================
-// 14. STAFF COMMUNICATION
-// LOAD MESSAGES AND ANNOUNCEMENTS
-// =====================================================
+/* =========================================================
+   15. STAFF COMMUNICATION - LOAD MESSAGES
+========================================================= */
 
 async function loadMessages() {
 
-    const messagesBox = getElement("messages");
+    const messagesContainer = getElement("messages");
 
-    const announcementsBox = getElement("announcements");
+    const announcementsContainer = getElement("announcements");
 
-    if (!messagesBox || !announcementsBox) return;
+    if (messagesContainer) {
+        messagesContainer.innerHTML = "<p>Loading messages...</p>";
+    }
 
-    messagesBox.innerHTML = `
+    if (announcementsContainer) {
+        announcementsContainer.innerHTML = "<p>Loading announcements...</p>";
+    }
 
-        <div class="empty-state">
-            Loading messages...
-        </div>
+    const results = await Promise.allSettled([
 
-    `;
+        apiRequest(STAFF_API.messages),
 
-    announcementsBox.innerHTML = `
+        apiRequest(STAFF_API.announcements)
 
-        <div class="empty-state">
-            Loading announcements...
-        </div>
+    ]);
 
-    `;
+    /* -----------------------------------------------
+       PRIVATE MESSAGES
+    ----------------------------------------------- */
 
-    try {
+    if (messagesContainer) {
 
-        const [
-            messageResult,
-            announcementResult
-        ] = await Promise.all([
+        const messageResult = results[0];
 
-            apiRequest(STAFF_API.messages),
+        if (messageResult.status === "fulfilled") {
 
-            apiRequest(STAFF_API.announcements)
+            const messages = normalizeArray(
+                messageResult.value,
+                "messages"
+            );
 
-        ]);
+            renderStaffMessages(messages);
 
-        // -------------------------------------
-        // NORMALIZE API RESPONSES
-        // -------------------------------------
+        } else {
 
-        const messages = Array.isArray(messageResult)
+            console.error(
+                "Messages loading error:",
+                messageResult.reason
+            );
 
-            ? messageResult
+            messagesContainer.innerHTML =
+                "<p>Unable to load staff messages.</p>";
+        }
+    }
 
-            : Array.isArray(messageResult?.messages)
+    /* -----------------------------------------------
+       ANNOUNCEMENTS
+    ----------------------------------------------- */
 
-                ? messageResult.messages
+    if (announcementsContainer) {
 
-                : [];
+        const announcementResult = results[1];
 
-        const announcements = Array.isArray(announcementResult)
+        if (announcementResult.status === "fulfilled") {
 
-            ? announcementResult
+            const announcements = normalizeArray(
+                announcementResult.value,
+                "announcements"
+            );
 
-            : Array.isArray(announcementResult?.announcements)
+            renderStaffAnnouncements(announcements);
 
-                ? announcementResult.announcements
+        } else {
 
-                : [];
+            console.error(
+                "Announcements loading error:",
+                announcementResult.reason
+            );
 
-        // -------------------------------------
-        // DISPLAY ANNOUNCEMENTS
-        // -------------------------------------
+            announcementsContainer.innerHTML =
+                "<p>Unable to load announcements.</p>";
+        }
+    }
+}
 
-        announcementsBox.innerHTML = announcements.length
 
-            ? announcements.map(item => `
+/* =========================================================
+   16. RENDER STAFF MESSAGES
+========================================================= */
 
-                <div class="announcement">
+function renderStaffMessages(messages) {
 
-                    <strong>
+    const container = getElement("messages");
 
-                        ${escapeHTML(
-                            item.title || "Announcement"
-                        )}
+    if (!container) return;
 
-                    </strong>
+    if (!messages.length) {
 
-                    <p style="
-                        margin-top:8px;
-                        white-space:pre-wrap;
-                        overflow-wrap:anywhere;
-                    ">
+        container.innerHTML = "<p>No staff messages available.</p>";
 
-                        ${escapeHTML(item.message || "")}
+        return;
+    }
 
-                    </p>
+    container.innerHTML = messages.map(message => {
+
+        const sentByMe =
+            message.sent_by_me === true ||
+            (
+                currentStaff &&
+                String(message.sender_staff_id) ===
+                String(currentStaff.staff_id)
+            );
+
+        const sender = sentByMe
+            ? "You"
+            : message.sender_name ||
+              message.sender_staff_id ||
+              "Staff Member";
+
+        const recipient = message.recipient_name ||
+                          message.recipient_staff_id ||
+                          "";
+
+        return `
+
+            <div class="message-card">
+
+                <div class="message-header">
+
+                    <strong>${escapeHTML(sender)}</strong>
 
                     <small>
-
                         ${escapeHTML(
-                            item.author_name ||
-                            item.created_by_name ||
-                            "GOREALE Administration"
+                            formatDate(message.created_at)
                         )}
-
-                        •
-
-                        ${escapeHTML(
-                            formatDate(item.created_at)
-                        )}
-
                     </small>
 
                 </div>
 
-            `).join("")
+                ${recipient ? `
+                    <p>
+                        <strong>To:</strong>
+                        ${escapeHTML(recipient)}
+                    </p>
+                ` : ""}
 
-            : `
+                <p>${escapeHTML(message.message || "")}</p>
 
-                <div class="empty-state">
-                    No announcements yet.
-                </div>
+                <small>
+                    ${sentByMe ? "Sent message" : "Received message"}
+                </small>
 
-            `;
+            </div>
 
+        `;
 
-        // -------------------------------------
-        // DISPLAY PRIVATE MESSAGES
-        // -------------------------------------
-
-        const myStaffId = String(
-
-            currentStaff?.staff_id ||
-
-            currentStaff?.staffId ||
-
-            ""
-
-        );
-
-        messagesBox.innerHTML = messages.length
-
-            ? messages.map(message => {
-
-                const sentByMe =
-
-                    typeof message.sent_by_me === "boolean"
-
-                        ? message.sent_by_me
-
-                        : String(message.sender_staff_id || "") ===
-                          myStaffId;
-
-                return `
-
-                    <div class="message private">
-
-                        <strong>
-
-                            ${escapeHTML(
-                                sentByMe
-                                    ? "Sent Message"
-                                    : "Received Message"
-                            )}
-
-                        </strong>
-
-                        <p style="
-                            margin-top:8px;
-                            white-space:pre-wrap;
-                            overflow-wrap:anywhere;
-                        ">
-
-                            ${escapeHTML(message.message || "")}
-
-                        </p>
-
-                        <small>
-
-                            ${
-                                sentByMe
-
-                                    ? "To: " + escapeHTML(
-                                        message.recipient_name ||
-                                        message.recipient_staff_id ||
-                                        "Staff Member"
-                                    )
-
-                                    : "From: " + escapeHTML(
-                                        message.sender_name ||
-                                        message.sender_staff_id ||
-                                        "Staff Member"
-                                    )
-                            }
-
-                            •
-
-                            ${escapeHTML(
-                                formatDate(message.created_at)
-                            )}
-
-                        </small>
-
-                    </div>
-
-                `;
-
-            }).join("")
-
-            : `
-
-                <div class="empty-state">
-                    No staff messages yet.
-                </div>
-
-            `;
-
-    } catch (error) {
-
-        console.error("COMMUNICATION ERROR:", error);
-
-        messagesBox.textContent =
-            "Unable to load messages: " + error.message;
-
-        announcementsBox.textContent =
-            "Unable to load announcements: " + error.message;
-
-    }
-
+    }).join("");
 }
 
 
+/* =========================================================
+   17. RENDER STAFF ANNOUNCEMENTS
+========================================================= */
 
-// =====================================================
-// 15. STAFF COMMUNICATION MESSAGE TYPE CONTROL
-// =====================================================
+function renderStaffAnnouncements(announcements) {
+
+    const container = getElement("announcements");
+
+    if (!container) return;
+
+    if (!announcements.length) {
+
+        container.innerHTML = "<p>No announcements available.</p>";
+
+        return;
+    }
+
+    container.innerHTML = announcements.map(item => {
+
+        return `
+
+            <div class="announcement-card">
+
+                <h4>
+                    ${escapeHTML(item.title || "Staff Announcement")}
+                </h4>
+
+                <p>${escapeHTML(item.message || item.content || "")}</p>
+
+                <small>
+                    ${escapeHTML(
+                        item.created_by_name ||
+                        item.author ||
+                        "Organisation"
+                    )}
+                    |
+                    ${escapeHTML(formatDate(item.created_at))}
+                </small>
+
+            </div>
+
+        `;
+
+    }).join("");
+}
+
+
+/* =========================================================
+   18. MESSAGE TYPE CONTROL
+========================================================= */
 
 function initializeMessageTypeControl() {
 
     const messageType = getElement("messageType");
 
-    if (
-
-        !messageType ||
-
-        messageType.dataset.initialized === "true"
-
-    ) {
-
-        return;
-
-    }
-
-    messageType.dataset.initialized = "true";
-
     const recipientGroup = getElement("recipientGroup");
 
-    const recipientInput = getElement("recipientStaffId");
-
+    if (!messageType || !recipientGroup) return;
 
     function updateRecipientVisibility() {
 
-        const privateMessage =
-            messageType.value === "private";
-
-        if (recipientGroup) {
-
-            recipientGroup.classList.toggle(
-                "hidden",
-                !privateMessage
-            );
-
-        }
-
-        if (recipientInput) {
-
-            recipientInput.required = privateMessage;
-
-            if (!privateMessage) {
-
-                recipientInput.value = "";
-
-            }
-
-        }
-
+        recipientGroup.style.display =
+            messageType.value === "private" ? "block" : "none";
     }
 
+    if (!messageType.dataset.initialized) {
 
-    messageType.addEventListener(
-        "change",
-        updateRecipientVisibility
-    );
+        messageType.addEventListener(
+            "change",
+            updateRecipientVisibility
+        );
+
+        messageType.dataset.initialized = "true";
+    }
 
     updateRecipientVisibility();
-
 }
 
 
-
-// =====================================================
-// 16. SEND PRIVATE STAFF MESSAGE
-// =====================================================
+/* =========================================================
+   19. SEND PRIVATE STAFF MESSAGE
+========================================================= */
 
 function initializeMessageForm() {
 
     const form = getElement("messageForm");
 
-    if (!form || form.dataset.initialized === "true") {
+    if (!form || form.dataset.initialized) return;
 
-        return;
-
-    }
-
-    form.dataset.initialized = "true";
-
-    form.addEventListener("submit", async function(event) {
+    form.addEventListener("submit", async event => {
 
         event.preventDefault();
 
-        const messageInput = getElement("messageText");
-
-        const recipientInput = getElement("recipientStaffId");
-
-        const messageType = getElement("messageType");
-
-        const message = messageInput?.value.trim() || "";
+        const messageType =
+            getElement("messageType")?.value || "private";
 
         const recipientStaffId =
+            getElement("recipientStaffId")?.value.trim() || "";
 
-            recipientInput?.value.trim().toUpperCase() || "";
+        const message =
+            getElement("messageText")?.value.trim() || "";
 
+        if (messageType !== "private") {
 
-        // -------------------------------------
-        // VALIDATE MESSAGE
-        // -------------------------------------
+            alert("Only private staff messages are supported here.");
+
+            return;
+        }
+
+        if (!validStaffId(recipientStaffId)) {
+
+            alert("Enter a valid staff identification number.");
+
+            return;
+        }
 
         if (!message) {
 
             alert("Please enter your message.");
 
             return;
-
         }
 
         if (message.length > 5000) {
@@ -3046,64 +2578,22 @@ function initializeMessageForm() {
             alert("Your message cannot exceed 5,000 characters.");
 
             return;
-
         }
 
-
-        // -------------------------------------
-        // VALIDATE MESSAGE TYPE
-        // -------------------------------------
-
-        if (
-
-            !messageType ||
-
-            messageType.value !== "private"
-
-        ) {
-
-            alert(
-                "Only private staff messages are currently supported."
-            );
-
-            return;
-
-        }
-
-
-        // -------------------------------------
-        // VALIDATE RECIPIENT
-        // -------------------------------------
-
-        if (!validStaffId(recipientStaffId)) {
-
-            alert("Enter a valid GOREALE staff ID.");
-
-            return;
-
-        }
-
-
-        const button = form.querySelector(
-            "button[type='submit']"
+        const submitButton = form.querySelector(
+            'button[type="submit"]'
         );
 
-        if (!button) return;
-
-        const originalText = button.textContent;
-
-        button.disabled = true;
-
-        button.textContent = "Sending...";
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Sending...";
+        }
 
         try {
 
             const result = await apiRequest(
-
                 STAFF_API.messages,
-
                 {
-
                     method: "POST",
 
                     body: JSON.stringify({
@@ -3113,84 +2603,44 @@ function initializeMessageForm() {
                         recipientStaffId
 
                     })
-
                 }
-
             );
 
-            if (result.success !== true) {
+            if (result.success === false) {
 
                 throw new Error(
-
-                    result.message || "Unable to send message."
-
+                    result.message || "Message could not be sent."
                 );
-
             }
-
-            // ---------------------------------
-            // CLEAR FORM
-            // ---------------------------------
 
             form.reset();
 
-            // Restore recipient visibility.
-
-            const recipientGroup =
-                getElement("recipientGroup");
-
-            const recipientField =
-                getElement("recipientStaffId");
-
-            if (recipientGroup) {
-
-                recipientGroup.classList.remove("hidden");
-
-            }
-
-            if (recipientField) {
-
-                recipientField.required = true;
-
-            }
-
-            alert(
-
-                result.message ||
-
-                "Private message sent successfully."
-
-            );
-
-            // ---------------------------------
-            // REFRESH COMMUNICATION
-            // ---------------------------------
+            initializeMessageTypeControl();
 
             await loadMessages();
 
+            alert("Your private message has been sent successfully.");
+
         } catch (error) {
 
-            console.error("MESSAGE SEND ERROR:", error);
+            console.error("Message sending error:", error);
 
-            alert(error.message);
+            alert(error.message || "Unable to send message.");
 
         } finally {
 
-            button.disabled = false;
+            if (submitButton) {
 
-            button.textContent = originalText;
+                submitButton.disabled = false;
 
+                submitButton.textContent = "Send Message";
+            }
         }
-
     });
 
+    form.dataset.initialized = "true";
 }
 
-
-
-// =====================================================
-// 17. INITIALIZE STAFF COMMUNICATION
-// =====================================================
 
 function initializeStaffCommunication() {
 
@@ -3199,33 +2649,22 @@ function initializeStaffCommunication() {
     initializeMessageForm();
 
     return loadMessages();
-
 }
 
 
-
-// =====================================================
-// 18. STAFF ACCOUNT SECURITY - CHANGE PIN
-// POST /api/staff/change-pin
-// =====================================================
+/* =========================================================
+   20. STAFF PIN SECURITY
+========================================================= */
 
 function initializeSecurityPinForm() {
 
     const form = getElement("securityPinForm");
 
-    if (!form || form.dataset.initialized === "true") {
+    if (!form || form.dataset.initialized) return;
 
-        return;
-
-    }
-
-    form.dataset.initialized = "true";
-
-    form.addEventListener("submit", async function(event) {
+    form.addEventListener("submit", async event => {
 
         event.preventDefault();
-
-        clearNotice("securityPinNotice");
 
         const currentPin =
             getElement("currentPin")?.value.trim() || "";
@@ -3236,103 +2675,55 @@ function initializeSecurityPinForm() {
         const confirmPin =
             getElement("confirmChangedPin")?.value.trim() || "";
 
-
-        // -------------------------------------
-        // VALIDATE CURRENT PIN
-        // -------------------------------------
-
         if (!validPin(currentPin)) {
 
             showNotice(
-
                 "securityPinNotice",
-
-                "Enter your current six-digit PIN."
-
+                "Enter your current six-digit PIN.",
+                "error"
             );
 
             return;
-
         }
-
-
-        // -------------------------------------
-        // VALIDATE NEW PIN
-        // -------------------------------------
 
         if (!validPin(newPin)) {
 
             showNotice(
-
                 "securityPinNotice",
-
-                "Your new PIN must contain exactly six digits."
-
+                "Your new PIN must contain exactly six digits.",
+                "error"
             );
 
             return;
-
         }
-
-
-        // -------------------------------------
-        // CONFIRM NEW PIN
-        // -------------------------------------
 
         if (newPin !== confirmPin) {
 
             showNotice(
-
                 "securityPinNotice",
-
-                "The new PINs do not match."
-
+                "The new PIN and confirmation do not match.",
+                "error"
             );
 
             return;
-
         }
-
-
-        // -------------------------------------
-        // PREVENT REUSING CURRENT PIN
-        // -------------------------------------
 
         if (currentPin === newPin) {
 
             showNotice(
-
                 "securityPinNotice",
-
-                "Your new PIN must be different from your current PIN."
-
+                "Your new PIN must be different from your current PIN.",
+                "error"
             );
 
             return;
-
         }
-
-
-        const button = form.querySelector(
-            "button[type='submit']"
-        );
-
-        if (!button) return;
-
-        const originalText = button.textContent;
-
-        button.disabled = true;
-
-        button.textContent = "Updating PIN...";
 
         try {
 
             const result = await apiRequest(
-
                 STAFF_API.changePin,
-
                 {
-
                     method: "POST",
 
                     body: JSON.stringify({
@@ -3344,570 +2735,430 @@ function initializeSecurityPinForm() {
                         confirmPin
 
                     })
-
                 }
-
             );
 
-            if (!result || result.success !== true) {
+            if (result.success === false) {
 
                 throw new Error(
-
-                    result?.message || "PIN update failed."
-
+                    result.message || "PIN update failed."
                 );
-
             }
-
-            // ---------------------------------
-            // CLEAR FORM
-            // ---------------------------------
 
             form.reset();
 
-            // ---------------------------------
-            // SUCCESS NOTICE
-            // ---------------------------------
-
             showNotice(
-
                 "securityPinNotice",
-
-                result.message ||
-
-                "Your PIN has been changed successfully.",
-
+                result.message || "Your PIN has been changed successfully.",
                 "success"
-
             );
 
         } catch (error) {
 
-            console.error("PIN CHANGE ERROR:", error);
+            console.error("PIN update error:", error);
 
             showNotice(
-
                 "securityPinNotice",
-
-                error.message ||
-
-                "Unable to change your PIN. Please try again."
-
+                error.message || "Unable to change PIN.",
+                "error"
             );
-
-        } finally {
-
-            button.disabled = false;
-
-            button.textContent = originalText;
-
         }
-
     });
 
+    form.dataset.initialized = "true";
 }
 
 
-
-// =====================================================
-// 19. MEETINGS - LOAD STAFF MEETINGS
-// =====================================================
+/* =========================================================
+   21. STAFF MEETINGS
+========================================================= */
 
 async function loadStaffMeetings() {
 
-    const tbody = getElement("staffMeetingsBody");
+    const tableBody = getElement("staffMeetingsBody");
 
-    if (!tbody) return;
-
-    tbody.innerHTML = `
-
-        <tr>
-            <td colspan="5">Loading meetings...</td>
-        </tr>
-
-    `;
+    if (tableBody) {
+        tableBody.innerHTML =
+            '<tr><td colspan="5">Loading meetings...</td></tr>';
+    }
 
     try {
 
         const result = await apiRequest(STAFF_API.meetings);
 
-        const meetings = Array.isArray(result)
+        meetingsCache = normalizeArray(result, "meetings");
 
-            ? result
+        renderStaffMeetings();
 
-            : Array.isArray(result?.meetings)
+        return meetingsCache;
 
-                ? result.meetings
+    } catch (error) {
 
-                : [];
+        console.error("Meetings loading error:", error);
 
-        if (!meetings.length) {
+        if (tableBody) {
 
-            tbody.innerHTML = `
-
+            tableBody.innerHTML = `
                 <tr>
-
                     <td colspan="5">
-                        No scheduled meetings available.
+                        ${escapeHTML(error.message)}
                     </td>
-
                 </tr>
-
             `;
-
-            return;
-
         }
 
-        tbody.innerHTML = meetings.map(meeting => `
+        meetingsCache = [];
+
+        return [];
+    }
+}
+
+
+function renderStaffMeetings() {
+
+    const tableBody = getElement("staffMeetingsBody");
+
+    if (!tableBody) return;
+
+    if (!meetingsCache.length) {
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">No meetings have been scheduled.</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tableBody.innerHTML = meetingsCache.map(meeting => {
+
+        return `
 
             <tr>
 
                 <td>
-
-                    <strong>
-                        ${escapeHTML(meeting.meeting_title)}
-                    </strong>
-
-                    <br>
-
-                    <small>
-                        ${escapeHTML(meeting.meeting_type)}
-                    </small>
-
+                    ${escapeHTML(meeting.title || meeting.meeting_title || "Meeting")}
                 </td>
 
                 <td>
-                    ${formatActivityDate(meeting.meeting_date)}
-                </td>
-
-                <td>
-                    ${formatTime(meeting.meeting_time)}
-                </td>
-
-                <td>
-                    ${escapeHTML(meeting.meeting_venue)}
+                    ${escapeHTML(meeting.description || "Not provided")}
                 </td>
 
                 <td>
                     ${escapeHTML(
-                        meeting.description ||
-                        "No agenda provided"
+                        formatActivityDate(
+                            meeting.meeting_date || meeting.date
+                        )
                     )}
                 </td>
 
-            </tr>
+                <td>
+                    ${escapeHTML(
+                        meeting.meeting_time ||
+                        meeting.time ||
+                        "Not provided"
+                    )}
+                </td>
 
-        `).join("");
-
-    } catch (error) {
-
-        console.error("MEETINGS ERROR:", error);
-
-        tbody.innerHTML = `
-
-            <tr>
-
-                <td colspan="5">
-                    ${escapeHTML(error.message)}
+                <td>
+                    ${escapeHTML(
+                        meeting.venue ||
+                        meeting.location ||
+                        "Not provided"
+                    )}
                 </td>
 
             </tr>
 
         `;
 
-    }
-
+    }).join("");
 }
 
 
-
-// =====================================================
-// 20. ASSIGNMENTS - LOAD STAFF ASSIGNMENTS
-// =====================================================
+/* =========================================================
+   22. STAFF ASSIGNMENTS
+========================================================= */
 
 async function loadStaffAssignments() {
 
-    const tbody = getElement("staffAssignmentsBody");
+    const tableBody = getElement("staffAssignmentsBody");
 
-    if (!tbody) return;
-
-    tbody.innerHTML = `
-
-        <tr>
-            <td colspan="7">Loading assignments...</td>
-        </tr>
-
-    `;
+    if (tableBody) {
+        tableBody.innerHTML =
+            '<tr><td colspan="7">Loading assignments...</td></tr>';
+    }
 
     try {
 
         const result = await apiRequest(STAFF_API.assignments);
 
-        assignmentsCache = Array.isArray(result)
+        assignmentsCache = normalizeArray(result, "assignments");
 
-            ? result
+        renderStaffAssignments();
 
-            : Array.isArray(result?.assignments)
-
-                ? result.assignments
-
-                : [];
-
-        if (!assignmentsCache.length) {
-
-            tbody.innerHTML = `
-
-                <tr>
-
-                    <td colspan="7">
-                        No responsibilities assigned to you yet.
-                    </td>
-
-                </tr>
-
-            `;
-
-            setHTML(
-
-                "staffAssignmentDetails",
-
-                "<p>No assignment instructions available.</p>"
-
-            );
-
-            return;
-
-        }
-
-        tbody.innerHTML = assignmentsCache.map(assignment => `
-
-            <tr
-
-                tabindex="0"
-
-                role="button"
-
-                data-staff-assignment="${escapeHTML(assignment.id)}"
-
-            >
-
-                <td>
-
-                    <strong>
-                        ${escapeHTML(assignment.assignment_title)}
-                    </strong>
-
-                </td>
-
-                <td>
-                    ${escapeHTML(assignment.assignment_type)}
-                </td>
-
-                <td>
-                    ${formatActivityDate(assignment.assignment_date)}
-                </td>
-
-                <td>
-                    ${formatTime(assignment.assignment_time)}
-                </td>
-
-                <td>
-                    ${escapeHTML(assignment.assignment_venue)}
-                </td>
-
-                <td>
-                    ${escapeHTML(assignment.priority || "Normal")}
-                </td>
-
-                <td>
-
-                    ${escapeHTML(
-
-                        String(assignment.status || "pending")
-
-                            .replace(/_/g, " ")
-
-                            .toUpperCase()
-
-                    )}
-
-                </td>
-
-            </tr>
-
-        `).join("");
-
-        tbody.querySelectorAll(
-            "[data-staff-assignment]"
-        ).forEach(row => {
-
-            const selectRow = () => {
-
-                showAssignmentDetails(
-                    row.dataset.staffAssignment
-                );
-
-                selectAssignmentRow(row);
-
-            };
-
-            row.addEventListener("click", selectRow);
-
-            row.addEventListener("keydown", event => {
-
-                if (
-
-                    event.key === "Enter" ||
-
-                    event.key === " "
-
-                ) {
-
-                    event.preventDefault();
-
-                    selectRow();
-
-                }
-
-            });
-
-        });
+        return assignmentsCache;
 
     } catch (error) {
 
-        console.error("ASSIGNMENTS ERROR:", error);
+        console.error("Assignments loading error:", error);
 
-        tbody.innerHTML = `
+        if (tableBody) {
 
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
+        }
+
+        assignmentsCache = [];
+
+        return [];
+    }
+}
+
+
+/* =========================================================
+   23. RENDER STAFF ASSIGNMENTS
+========================================================= */
+
+function renderStaffAssignments() {
+
+    const tableBody = getElement("staffAssignmentsBody");
+
+    if (!tableBody) return;
+
+    if (!assignmentsCache.length) {
+
+        tableBody.innerHTML = `
             <tr>
+                <td colspan="7">No assignments have been allocated.</td>
+            </tr>
+        `;
 
-                <td colspan="7">
-                    ${escapeHTML(error.message)}
+        return;
+    }
+
+    tableBody.innerHTML = assignmentsCache.map(assignment => {
+
+        const id = escapeHTML(
+            assignment.id ||
+            assignment.assignment_id ||
+            ""
+        );
+
+        return `
+
+            <tr
+                class="assignment-row"
+                data-assignment="${id}"
+                style="cursor:pointer;"
+            >
+
+                <td>
+                    ${escapeHTML(
+                        assignment.title ||
+                        assignment.assignment_title ||
+                        "Assignment"
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        assignment.activity ||
+                        assignment.description ||
+                        "Not provided"
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        formatActivityDate(
+                            assignment.assignment_date ||
+                            assignment.date
+                        )
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        assignment.time || "Not provided"
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        assignment.venue ||
+                        assignment.location ||
+                        "Not provided"
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        assignment.priority || "Normal"
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        assignment.status || "Assigned"
+                    )}
                 </td>
 
             </tr>
 
         `;
 
-    }
+    }).join("");
 
+    tableBody.querySelectorAll(".assignment-row").forEach(row => {
+
+        row.addEventListener("click", () => {
+
+            showAssignmentDetails(row.dataset.assignment);
+
+        });
+    });
 }
 
 
-
-// =====================================================
-// 21. DISPLAY ASSIGNMENT DETAILS
-// =====================================================
+/* =========================================================
+   24. ASSIGNMENT DETAILS
+========================================================= */
 
 function showAssignmentDetails(id) {
 
-    const details = getElement("staffAssignmentDetails");
-
-    if (!details) return;
-
-    const assignment = assignmentsCache.find(item =>
-
-        String(item.id) === String(id)
-
-    );
-
-    if (!assignment) {
-
-        details.textContent =
-            "Assignment details could not be found.";
-
-        return;
-
-    }
-
-    details.innerHTML = `
-
-        <div style="
-
-            padding:15px;
-
-            background:#F5F5DC;
-
-            border-radius:7px;
-
-            border-left:4px solid #355E3B;
-
-        ">
-
-            <h4 style="margin:0 0 12px;color:#355E3B;">
-
-                ${escapeHTML(assignment.assignment_title)}
-
-            </h4>
-
-            <p>
-
-                <strong>Activity:</strong>
-
-                ${escapeHTML(assignment.assignment_type)}
-
-            </p>
-
-            <p>
-
-                <strong>Responsible Position:</strong>
-
-                ${escapeHTML(assignment.assigned_position)}
-
-            </p>
-
-            <p>
-                <strong>Instructions:</strong>
-            </p>
-
-            <div style="
-                line-height:1.7;
-                white-space:pre-wrap;
-                overflow-wrap:anywhere;
-            ">
-
-                ${escapeHTML(
-
-                    assignment.assignment_description ||
-
-                    "No additional instructions provided."
-
-                )}
-
-            </div>
-
-            <hr style="
-                border:0;
-                border-top:1px solid #ddd;
-                margin:15px 0;
-            ">
-
-            <p>
-
-                <strong>Activity Date:</strong>
-
-                ${formatActivityDate(assignment.assignment_date)}
-
-            </p>
-
-            <p>
-
-                <strong>Activity Time:</strong>
-
-                ${formatTime(assignment.assignment_time)}
-
-            </p>
-
-            <p>
-
-                <strong>Venue:</strong>
-
-                ${escapeHTML(assignment.assignment_venue)}
-
-            </p>
-
-            <p>
-
-                <strong>Completion Deadline:</strong>
-
-                ${formatActivityDate(assignment.completion_deadline)}
-
-            </p>
-
-            <p>
-
-                <strong>Priority:</strong>
-
-                ${escapeHTML(assignment.priority || "Normal")}
-
-            </p>
-
-            <p>
-
-                <strong>Status:</strong>
-
-                ${escapeHTML(
-
-                    String(assignment.status || "pending")
-
-                        .replace(/_/g, " ")
-
-                        .toUpperCase()
-
-                )}
-
-            </p>
-
-        </div>
-
-    `;
-
-}
-
-
-
-// =====================================================
-// 22. ASSIGNMENT ROW SELECTION
-// =====================================================
-
-function selectAssignmentRow(row) {
-
-    document.querySelectorAll(
-
-        "#staffAssignmentsBody tr[data-staff-assignment]"
-
-    ).forEach(item => {
-
-        item.style.background = "";
+    const assignment = assignmentsCache.find(item => {
+
+        return String(
+            item.id || item.assignment_id
+        ) === String(id);
 
     });
 
-    row.style.background = "#f0f5ed";
+    if (!assignment) return;
 
+    const details = getElement("assignmentDetails");
+
+    if (details) {
+
+        details.innerHTML = `
+
+            <div class="assignment-information">
+
+                <h3>
+                    ${escapeHTML(
+                        assignment.title ||
+                        assignment.assignment_title ||
+                        "Assignment Details"
+                    )}
+                </h3>
+
+                <p>
+                    <strong>Type:</strong>
+                    ${escapeHTML(assignment.type || "Not provided")}
+                </p>
+
+                <p>
+                    <strong>Position:</strong>
+                    ${escapeHTML(assignment.position || "Not provided")}
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    ${escapeHTML(
+                        assignment.description ||
+                        assignment.activity ||
+                        "Not provided"
+                    )}
+                </p>
+
+                <p>
+                    <strong>Date:</strong>
+                    ${escapeHTML(
+                        formatActivityDate(
+                            assignment.assignment_date ||
+                            assignment.date
+                        )
+                    )}
+                </p>
+
+                <p>
+                    <strong>Time:</strong>
+                    ${escapeHTML(assignment.time || "Not provided")}
+                </p>
+
+                <p>
+                    <strong>Venue:</strong>
+                    ${escapeHTML(
+                        assignment.venue ||
+                        assignment.location ||
+                        "Not provided"
+                    )}
+                </p>
+
+                <p>
+                    <strong>Deadline:</strong>
+                    ${escapeHTML(
+                        formatActivityDate(assignment.deadline)
+                    )}
+                </p>
+
+                <p>
+                    <strong>Priority:</strong>
+                    ${escapeHTML(assignment.priority || "Normal")}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    ${escapeHTML(assignment.status || "Assigned")}
+                </p>
+
+            </div>
+
+        `;
+    }
+
+    const modal = getElement("assignmentDetailsModal");
+
+    if (modal) {
+        modal.style.display = "flex";
+    }
 }
 
 
+function closeAssignmentDetails() {
 
-// =====================================================
-// 23. INITIALIZE MEETINGS AND ASSIGNMENTS
-// =====================================================
+    const modal = getElement("assignmentDetailsModal");
 
-function initializeStaffActivities() {
+    if (modal) {
+        modal.style.display = "none";
+    }
+}
+
+
+/* =========================================================
+   25. STAFF ACTIVITIES INITIALIZATION
+========================================================= */
+
+async function initializeStaffActivities() {
 
     if (activitiesInitialized) return;
 
-    const section = getElement("staff-activities");
+    const activitiesSection = getElement("staff-activities");
 
-    if (!section) {
+    if (!activitiesSection) {
 
-        console.warn(
-            "Staff activities section not found."
-        );
-
+        // Meetings and assignments are also loaded by loadDashboard().
         return;
-
     }
 
-    activitiesInitialized = true;
-
-    loadStaffMeetings();
-
-    loadStaffAssignments();
-
-}
-
-
-
-// =====================================================
-// 24. REFRESH STAFF ACTIVITIES
-// =====================================================
-
-function refreshStaffActivities() {
-
-    if (!dashboardInitialized) return;
-
-    Promise.allSettled([
+    await Promise.allSettled([
 
         loadStaffMeetings(),
 
@@ -3915,203 +3166,201 @@ function refreshStaffActivities() {
 
     ]);
 
+    activitiesInitialized = true;
 }
 
 
+async function refreshStaffActivities() {
 
-// =====================================================
-// 25. STAFF LOGOUT
-// =====================================================
+    if (!dashboardInitialized) return;
+
+    await Promise.allSettled([
+
+        loadStaffMeetings(),
+
+        loadStaffAssignments()
+
+    ]);
+}
+
+
+/* =========================================================
+   26. REFRESH DASHBOARD DATA
+========================================================= */
+
+async function refreshStaffDashboard() {
+
+    if (!dashboardInitialized) return;
+
+    await Promise.allSettled([
+
+        loadStaffProfile(),
+
+        loadTickets(),
+
+        loadMessages(),
+
+        loadStaffMeetings(),
+
+        loadStaffAssignments()
+
+    ]);
+}
+
+
+/* =========================================================
+   27. STAFF LOGOUT
+========================================================= */
 
 async function logout() {
 
-    const dashboard = getElement("dashboard");
+    const confirmed = window.confirm(
+        "Are you sure you want to log out?"
+    );
+
+    if (!confirmed) return;
 
     try {
 
         await apiRequest(
-
             STAFF_API.logout,
-
             {
-
-                method: "POST",
-
-                body: JSON.stringify({})
-
+                method: "POST"
             }
-
         );
 
     } catch (error) {
 
-        console.error("STAFF LOGOUT ERROR:", error);
+        console.error("Logout request error:", error);
 
+    } finally {
+
+        currentStaff = null;
+
+        dashboardInitialized = false;
+
+        activitiesInitialized = false;
+
+        assignmentsCache = [];
+
+        meetingsCache = [];
+
+        helpdeskTickets = [];
+
+        window.location.href = "/staff-login.html";
     }
-
-    currentStaff = null;
-
-    dashboardInitialized = false;
-
-    activitiesInitialized = false;
-
-    assignmentsCache = [];
-
-    if (dashboard) {
-
-        dashboard.classList.add("hidden");
-
-    }
-
-    window.location.replace("/staff-login.html");
-
 }
 
 
-
-// =====================================================
-// 26. CHECK EXISTING STAFF SESSION
-// =====================================================
+/* =========================================================
+   28. EXISTING SESSION CHECK
+========================================================= */
 
 async function checkExistingSession() {
 
-    if (sessionCheckRunning) return;
+    if (sessionCheckRunning) return false;
+
+    if (dashboardInitialized) return true;
 
     sessionCheckRunning = true;
 
     const dashboard = getElement("dashboard");
 
     if (dashboard) {
-
-        dashboard.classList.add("hidden");
-
+        dashboard.style.display = "none";
     }
 
     try {
 
-        await loadDashboard();
+        const result = await loadDashboard();
+
+        if (!result) {
+
+            console.warn(
+                "No active staff session could be loaded."
+            );
+
+            // Do not automatically redirect to login.
+            // The login page remains available for manual navigation.
+        }
+
+        return result;
 
     } catch (error) {
 
-        console.error(
-
-            "STAFF SESSION VERIFICATION FAILED:",
-
-            error
-
-        );
+        console.error("Session check failed:", error);
 
         currentStaff = null;
 
         dashboardInitialized = false;
 
-        if (dashboard) {
-
-            dashboard.classList.add("hidden");
-
-        }
-
-        console.warn(
-
-            "Staff session could not be verified:",
-
-            error.message
-
-        );
+        return false;
 
     } finally {
 
         sessionCheckRunning = false;
-
     }
-
 }
 
 
-
-// =====================================================
-// 27. INITIALIZE ALL STAFF FORMS - ONCE
-// =====================================================
+/* =========================================================
+   29. INITIALIZE ALL STAFF FORMS
+========================================================= */
 
 function initializeStaffForms() {
 
     initializeTicketUpdateForm();
+
+    initializeHelpdeskControls();
 
     initializeMessageTypeControl();
 
     initializeMessageForm();
 
     initializeSecurityPinForm();
-
 }
 
 
+/* =========================================================
+   30. CENTRAL DASHBOARD INITIALIZER
+========================================================= */
 
-// =====================================================
-// 28. CENTRAL STAFF DASHBOARD INITIALIZER
-// =====================================================
-
-function initializeStaffDashboard() {
-
-    console.log(
-
-        "GOREALE STAFF DASHBOARD INITIALIZING..."
-
-    );
-
-    // Initialize forms once.
+async function initializeStaffDashboard() {
 
     initializeStaffForms();
 
-    // Verify staff session and load dashboard.
-
-    checkExistingSession();
-
+    await checkExistingSession();
 }
 
 
-
-// =====================================================
-// 29. SINGLE DOM READY INITIALIZATION
-// =====================================================
-
-if (document.readyState === "loading") {
-
-    document.addEventListener(
-
-        "DOMContentLoaded",
-
-        initializeStaffDashboard,
-
-        { once: true }
-
-    );
-
-} else {
-
-    initializeStaffDashboard();
-
-}
-
-
-
-// =====================================================
-// 30. EXPOSE FUNCTIONS FOR HTML NAVIGATION
-// =====================================================
+/* =========================================================
+   31. GLOBAL FUNCTION EXPORTS
+   Required by HTML onclick attributes and other controls.
+========================================================= */
 
 window.showSection = showSection;
 
-window.logout = logout;
+window.loadDashboard = loadDashboard;
 
-window.closeTicketModal = closeTicketModal;
+window.loadStaffProfile = loadStaffProfile;
 
-window.openTicket = openTicket;
+window.refreshStaffDashboard = refreshStaffDashboard;
 
 window.loadTickets = loadTickets;
 
+window.loadHelpdeskTickets = loadHelpdeskTickets;
+
+window.renderHelpdeskTickets = renderHelpdeskTickets;
+
+window.openTicket = openTicket;
+
+window.closeTicketModal = closeTicketModal;
+
+window.initializeStaffHelpdesk = initializeStaffHelpdesk;
+
 window.loadMessages = loadMessages;
 
-window.loadStaffProfile = loadStaffProfile;
+window.initializeStaffCommunication = initializeStaffCommunication;
 
 window.loadStaffMeetings = loadStaffMeetings;
 
@@ -4119,20 +3368,32 @@ window.loadStaffAssignments = loadStaffAssignments;
 
 window.showAssignmentDetails = showAssignmentDetails;
 
+window.closeAssignmentDetails = closeAssignmentDetails;
+
 window.refreshStaffActivities = refreshStaffActivities;
 
-window.initStaffActivities = initializeStaffActivities;
+window.logout = logout;
 
-window.initializeStaffCommunication = initializeStaffCommunication;
+window.checkExistingSession = checkExistingSession;
 
 
-console.log(
+/* =========================================================
+   32. START DASHBOARD
+========================================================= */
 
-    "GOREALE STAFF DASHBOARD JAVASCRIPT LOADED SUCCESSFULLY."
+if (document.readyState === "loading") {
 
-);
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeStaffDashboard,
+        { once: true }
+    );
 
-</script>
+} else {
+
+    initializeStaffDashboard();
+}
+
 
 
 
