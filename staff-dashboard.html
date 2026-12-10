@@ -1698,217 +1698,73 @@ function renderProfile(staff) {
 }
 
 
-// =====================================================
-// RENDER LOGGED-IN STAFF PROFILE
-// Maps database information to dashboard HTML
-// =====================================================
-
-function renderProfile(staff) {
-
-    if (!staff) {
-        console.error("Staff profile data is missing.");
-        return;
-    }
-
-    // ======================================
-    // GET HTML ELEMENT SAFELY
-    // ======================================
-
-    const setText = (id, value) => {
-
-        const element = getElement(id);
-
-        if (element) {
-            element.textContent =
-                value !== null &&
-                value !== undefined &&
-                value !== ""
-                    ? value
-                    : "Not provided";
-        }
-    };
-
-    // ======================================
-    // FORMAT DATE VALUES
-    // ======================================
-
-    function formatStaffDate(value) {
-
-        if (!value) {
-            return "Not provided";
-        }
-
-        const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Not provided";
-        }
-
-        return date.toLocaleDateString("en-KE", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-            timeZone: "UTC"
-        });
-    }
-
-    // ======================================
-    // POPULATE STAFF PROFILE
-    // ======================================
-
-    setText("profileId", staff.staff_id);
-
-    setText("profileName", staff.full_name);
-
-    setText("profileGender", staff.gender);
-
-    setText("profileDob", formatStaffDate(staff.dob));
-
-    setText("profileRole", staff.role);
-
-    setText("profileStatus", staff.status);
-
-    setText(
-        "profileCreated",
-        formatStaffDate(staff.created_at)
-    );
-
-    // ======================================
-    // POPULATE WELCOME MESSAGE
-    // ======================================
-
-    setText(
-        "welcomeText",
-        `Welcome, ${staff.full_name || "Staff Member"}`
-    );
-
-    // ======================================
-    // SAVE CURRENT STAFF PROFILE
-    // ======================================
-
-    currentStaff = staff;
-
-    window.currentStaff = staff;
-
-    console.log("Staff profile rendered successfully.", staff);
-
-}
-
-
 
 // =====================================================
-// AUTOMATIC STAFF PROFILE POPULATION
-// Fetches the logged-in staff member's database record
+// 8. LOAD LOGGED-IN STAFF PROFILE
+// GET /api/staff/me
+//
+// Retained for manual profile refresh.
+// The central dashboard initializer uses loadDashboard().
 // =====================================================
 
 async function loadStaffProfile() {
+
     try {
-        const response = await fetch(
-            `${API_BASE_URL}/api/staff/me`,
-            {
-                method: "GET",
-                credentials: "include",
-                headers: {
-                    "Accept": "application/json"
-                }
-            }
+
+        const data = await apiRequest(STAFF_API.me);
+
+        if (!data.success) {
+
+            throw new Error(
+
+                data.message || "Unable to retrieve staff profile."
+
+            );
+
+        }
+
+        currentStaff = data.staff || data;
+
+        renderProfile(currentStaff);
+
+        if (requiresPinChange(data)) {
+
+            window.location.replace(
+                "/staff-login.html?setup=1"
+            );
+
+            return;
+
+        }
+
+        console.log(
+            "Staff profile successfully populated."
         );
 
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.message || "Unable to retrieve staff profile."
-            );
-        }
-
-        const staff = data.staff;
-
-        // ======================================
-        // FORMAT DATABASE VALUES
-        // ======================================
-
-        function formatDate(value) {
-            if (!value) return "Not provided";
-
-            const date = new Date(value);
-
-            if (Number.isNaN(date.getTime())) {
-                return "Not provided";
-            }
-
-            return date.toLocaleDateString("en-KE", {
-                day: "2-digit",
-                month: "long",
-                year: "numeric",
-                timeZone: "UTC"
-            });
-        }
-
-        // ======================================
-        // MAP DATABASE PROFILE TO DASHBOARD
-        // ======================================
-
-        const profile = {
-            staff_id: staff.staff_id,
-            full_name: staff.full_name,
-            gender: staff.gender,
-            dob: formatDate(staff.dob),
-            role: staff.role,
-            status: staff.status,
-            created_at: formatDate(staff.created_at),
-            deregistered_at: formatDate(staff.deregistered_at)
-        };
-
-        // ======================================
-        // POPULATE ALL MATCHING HTML ELEMENTS
-        // ======================================
-
-        Object.entries(profile).forEach(([field, value]) => {
-            document.querySelectorAll(
-                `[data-staff-field="${field}"]`
-            ).forEach(element => {
-                element.textContent = value || "Not provided";
-            });
-        });
-
-        // ======================================
-        // HANDLE FIRST LOGIN PIN CHANGE
-        // ======================================
-
-        if (data.mustChangePin === true) {
-            const pinNotice = document.getElementById(
-                "staffPinChangeNotice"
-            );
-
-            if (pinNotice) {
-                pinNotice.hidden = false;
-            }
-        }
-
-        // Make the profile available to other dashboard functions
-        window.loggedInStaff = staff;
-
-        return staff;
+        return currentStaff;
 
     } catch (error) {
-        console.error("STAFF PROFILE LOADING ERROR:", error);
 
-        document.querySelectorAll("[data-staff-field]").forEach(element => {
-            element.textContent = "Unable to load";
-        });
+        console.error(
+            "Staff profile loading failed:",
+            error
+        );
 
-        return null;
+        const welcome = getElement("welcomeText");
+
+        if (welcome) {
+
+            welcome.textContent =
+                "Unable to load staff profile.";
+
+        }
+
+        throw error;
+
     }
+
 }
 
-// ==========================================
-// LOAD PROFILE WHEN DASHBOARD IS READY
-// ==========================================
-
-document.addEventListener("DOMContentLoaded", () => {
-    loadStaffProfile();
-});
 
 
 // =====================================================
