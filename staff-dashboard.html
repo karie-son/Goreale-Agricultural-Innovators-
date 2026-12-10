@@ -627,7 +627,7 @@ footer a:hover,
      GOREALE STAFF PROFILE
 ========================================== -->
 
-<section id="profile" class="section active">
+<section id="profile" class="section">
 
     <div class="section-header">
 
@@ -683,6 +683,8 @@ footer a:hover,
     </div>
 
 </section>
+
+
 
 <!-- ==========================================
      STAFF MEETINGS & ASSIGNMENTS
@@ -901,19 +903,78 @@ footer a:hover,
 </section>
 
 <!-- ==========================================
-     GOREALE STAFF HELPDESK
+     GOREALE STAFF COMMUNITY HELPDESK
+     STAFF MANAGEMENT ONLY
 ========================================== -->
 
 <section id="helpdesk" class="section">
 
     <div class="staff-panel">
 
-        <h3>Community Helpdesk Tickets</h3>
+        <h3>Community Helpdesk Management</h3>
 
         <p>
-            Review community enquiries, handle submitted requests,
-            and update ticket progress.
+            Review community enquiries, manage submitted requests,
+            communicate with applicants and monitor ticket progress.
         </p>
+
+        <!-- HELPDESK SUMMARY -->
+
+        <div class="helpdesk-summary">
+
+            <div class="helpdesk-stat">
+                <span>Total Tickets</span>
+                <strong id="totalHelpdeskTickets">0</strong>
+            </div>
+
+            <div class="helpdesk-stat">
+                <span>Pending</span>
+                <strong id="pendingHelpdeskTickets">0</strong>
+            </div>
+
+            <div class="helpdesk-stat">
+                <span>In Progress</span>
+                <strong id="progressHelpdeskTickets">0</strong>
+            </div>
+
+            <div class="helpdesk-stat">
+                <span>Resolved</span>
+                <strong id="resolvedHelpdeskTickets">0</strong>
+            </div>
+
+        </div>
+
+        <!-- HELPDESK FILTERS -->
+
+        <div class="helpdesk-controls">
+
+            <input
+                type="search"
+                id="ticketSearch"
+                placeholder="Search ticket number, applicant or subject..."
+                aria-label="Search Helpdesk tickets"
+            >
+
+            <select id="ticketStatusFilter">
+                <option value="">All Ticket Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="under_review">Under Review</option>
+                <option value="in_progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+                <option value="rejected">Rejected</option>
+            </select>
+
+            <button
+                type="button"
+                class="primary-btn"
+                onclick="loadHelpdeskTickets()"
+            >
+                Refresh Tickets
+            </button>
+
+        </div>
+
+        <!-- TICKET TABLE -->
 
         <div class="staff-table-wrapper">
 
@@ -926,6 +987,7 @@ footer a:hover,
                         <th>Subject</th>
                         <th>Priority</th>
                         <th>Status</th>
+                        <th>Date Submitted</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -933,8 +995,8 @@ footer a:hover,
                 <tbody id="ticketTableBody">
 
                     <tr>
-                        <td colspan="6">
-                            Loading tickets...
+                        <td colspan="7">
+                            Loading community Helpdesk tickets...
                         </td>
                     </tr>
 
@@ -948,7 +1010,7 @@ footer a:hover,
 
 
     <!-- ======================================
-         TICKET DETAILS MODAL
+         STAFF TICKET DETAILS MODAL
     ======================================= -->
 
     <div
@@ -959,12 +1021,14 @@ footer a:hover,
         aria-labelledby="ticketModalTitle"
     >
 
-        <div class="modal-content">
+        <div class="modal-content helpdesk-modal">
+
+            <!-- MODAL HEADER -->
 
             <div class="modal-header">
 
                 <h2 id="ticketModalTitle">
-                    Ticket Details
+                    Community Ticket Details
                 </h2>
 
                 <button
@@ -978,7 +1042,6 @@ footer a:hover,
 
             </div>
 
-
             <!-- TICKET INFORMATION -->
 
             <div id="ticketDetails">
@@ -988,7 +1051,7 @@ footer a:hover,
             </div>
 
 
-            <!-- TICKET UPDATE FORM -->
+            <!-- STAFF TICKET MANAGEMENT FORM -->
 
             <form id="ticketUpdateForm">
 
@@ -997,11 +1060,12 @@ footer a:hover,
                     id="ticketNumber"
                 >
 
+                <!-- STATUS -->
 
                 <div class="form-group">
 
                     <label for="ticketStatus">
-                        Update Ticket Status
+                        Ticket Status
                     </label>
 
                     <select
@@ -1034,6 +1098,26 @@ footer a:hover,
                 </div>
 
 
+                <!-- STAFF RESPONSE -->
+
+                <div class="form-group">
+
+                    <label for="staffReply">
+                        Staff Response to Applicant
+                    </label>
+
+                    <textarea
+                        id="staffReply"
+                        rows="5"
+                        maxlength="10000"
+                        placeholder="Write an official response to the community applicant..."
+                    ></textarea>
+
+                </div>
+
+
+                <!-- INTERNAL RESOLUTION NOTES -->
+
                 <div class="form-group">
 
                     <label for="resolutionNote">
@@ -1044,33 +1128,57 @@ footer a:hover,
                         id="resolutionNote"
                         rows="4"
                         maxlength="10000"
-                        placeholder="Write your response or resolution notes..."
+                        placeholder="Record handling actions, findings and resolution details..."
                     ></textarea>
 
                 </div>
 
 
+                <!-- STAFF HANDLING HISTORY -->
+
                 <div class="form-group">
 
                     <label for="ticketSolvedBy">
-                        Previously Handled By
+                        Previously Handled By Staff
                     </label>
 
                     <input
                         type="text"
                         id="ticketSolvedBy"
                         readonly
+                        placeholder="No previous staff handler"
                     >
 
                 </div>
 
 
-                <button
-                    class="primary-btn"
-                    type="submit"
-                >
-                    Save Ticket Update
-                </button>
+                <!-- TICKET ACTIONS -->
+
+                <div class="helpdesk-modal-actions">
+
+                    <button
+                        type="submit"
+                        class="primary-btn"
+                        id="saveTicketUpdateBtn"
+                    >
+                        Save Staff Update
+                    </button>
+
+                    <button
+                        type="button"
+                        class="secondary-btn"
+                        onclick="closeTicketModal()"
+                    >
+                        Close
+                    </button>
+
+                </div>
+
+                <p
+                    id="ticketUpdateMessage"
+                    role="status"
+                    aria-live="polite"
+                ></p>
 
             </form>
 
@@ -1079,7 +1187,8 @@ footer a:hover,
     </div>
 
 </section>
-            
+
+
 <!-- SECURITY -->
 
 <section id="security" class="section">
@@ -1512,9 +1621,14 @@ async function apiRequest(endpoint, options = {}) {
 }
 
 
+// =====================================================
+// GOREALE STAFF PROFILE MANAGEMENT
+// SINGLE PROFILE LOADING SYSTEM
+// =====================================================
+
 
 // =====================================================
-// 5. AUTHENTICATION HELPERS
+// 1. CHECK FIRST-TIME PIN CHANGE
 // =====================================================
 
 function requiresPinChange(result) {
@@ -1522,164 +1636,104 @@ function requiresPinChange(result) {
     const staff = result.staff || result;
 
     return (
-
         result.mustChangePin === true ||
-
         result.must_change_pin === true ||
-
         staff.mustChangePin === true ||
-
         staff.must_change_pin === true
+    );
+}
 
+
+// =====================================================
+// 2. FORMAT STAFF PROFILE DATES
+// =====================================================
+
+function formatStaffDate(value) {
+
+    if (!value) {
+        return "Not provided";
+    }
+
+    // Handle PostgreSQL DATE values without
+    // accidentally shifting the calendar date.
+    const dateString = String(value);
+
+    const dateOnly = dateString.match(
+        /^(\d{4})-(\d{2})-(\d{2})/
     );
 
+    if (dateOnly) {
+
+        return new Date(
+            Number(dateOnly[1]),
+            Number(dateOnly[2]) - 1,
+            Number(dateOnly[3])
+        ).toLocaleDateString("en-KE", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric"
+        });
+
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Not provided";
+    }
+
+    return date.toLocaleDateString("en-KE", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
 }
 
 
-
 // =====================================================
-// 6. VERIFY STAFF SESSION AND LOAD DASHBOARD
-// =====================================================
-
-async function loadDashboard() {
-
-    const result = await apiRequest(STAFF_API.me);
-
-    if (result.success === false) {
-
-        throw new Error(
-
-            result.message || "Staff authentication failed."
-
-        );
-
-    }
-
-    currentStaff = result.staff || result;
-
-    // -----------------------------------------
-    // CHECK FIRST-TIME PIN CHANGE REQUIREMENT
-    // -----------------------------------------
-
-    if (requiresPinChange(result)) {
-
-        window.location.replace(
-
-            "/staff-login.html?setup=1"
-
-        );
-
-        return false;
-
-    }
-
-    // -----------------------------------------
-    // VERIFY STAFF PROFILE
-    // -----------------------------------------
-
-    if (!currentStaff || !(
-
-        currentStaff.staff_id ||
-
-        currentStaff.staffId
-
-    )) {
-
-        throw new Error(
-
-            "The server did not return a valid staff profile."
-
-        );
-
-    }
-
-    // -----------------------------------------
-    // DISPLAY DASHBOARD
-    // -----------------------------------------
-
-    const dashboard = getElement("dashboard");
-
-    if (!dashboard) {
-
-        throw new Error(
-
-            "Dashboard container #dashboard was not found."
-
-        );
-
-    }
-
-    dashboard.classList.remove("hidden");
-
-    // -----------------------------------------
-    // RENDER STAFF PROFILE
-    // -----------------------------------------
-
-    renderProfile(currentStaff);
-
-    dashboardInitialized = true;
-
-    // -----------------------------------------
-    // LOAD DASHBOARD INFORMATION
-    // -----------------------------------------
-
-    await Promise.allSettled([
-
-        loadTickets(),
-
-        loadMessages()
-
-    ]);
-
-    // -----------------------------------------
-    // INITIALIZE MEETINGS AND ASSIGNMENTS
-    // -----------------------------------------
-
-    initializeStaffActivities();
-
-    return true;
-
-}
-
-
-
-// =====================================================
-// 7. STAFF PROFILE
+// 3. RENDER LOGGED-IN STAFF PROFILE
 // =====================================================
 
 function renderProfile(staff) {
 
     if (!staff) {
-
-        console.error("Staff profile data is missing.");
-
+        console.error("Staff profile is missing.");
         return;
-
     }
 
-    const staffId = staff.staff_id || staff.staffId;
+    const staffId =
+        staff.staff_id || staff.staffId;
 
-    const fullName = staff.full_name || staff.fullName;
+    const fullName =
+        staff.full_name || staff.fullName;
 
     const fields = {
 
-        welcomeText: "Welcome, " + (fullName || "Staff Member"),
+        welcomeText:
+            `Welcome, ${fullName || "Staff Member"}`,
 
-        profileId: staffId || "Not available",
+        profileId:
+            staffId || "Not provided",
 
-        profileName: fullName || "Not available",
+        profileName:
+            fullName || "Not provided",
 
-        profileGender: staff.gender || "Not available",
+        profileGender:
+            staff.gender || "Not provided",
 
-        profileDob: formatDate(staff.dob),
+        profileDob:
+            formatStaffDate(staff.dob),
 
-        profileRole: staff.role || "Not available",
+        profileRole:
+            staff.role || "Not provided",
 
-        profileStatus: staff.status || "Not available",
+        profileStatus:
+            staff.status || "Not provided",
 
-        profileCreated: formatDate(
-            staff.created_at || staff.createdAt
-        )
+        profileCreated:
+            formatStaffDate(
+                staff.created_at || staff.createdAt
+            )
 
     };
 
@@ -1688,81 +1742,185 @@ function renderProfile(staff) {
         const element = getElement(id);
 
         if (element) {
-
             element.textContent = value;
-
         }
 
     });
 
+    currentStaff = staff;
+
+    window.currentStaff = staff;
+    window.loggedInStaff = staff;
+
+    console.log("Staff profile populated successfully.");
 }
 
 
-
 // =====================================================
-// 8. LOAD LOGGED-IN STAFF PROFILE
+// 4. LOAD STAFF PROFILE FROM SERVER
 // GET /api/staff/me
-//
-// Retained for manual profile refresh.
-// The central dashboard initializer uses loadDashboard().
 // =====================================================
 
 async function loadStaffProfile() {
 
     try {
 
-        const data = await apiRequest(STAFF_API.me);
+        const result = await apiRequest(STAFF_API.me);
 
-        if (!data.success) {
+        if (!result || result.success !== true) {
 
             throw new Error(
-
-                data.message || "Unable to retrieve staff profile."
-
+                result?.message ||
+                "Unable to retrieve staff profile."
             );
 
         }
 
-        currentStaff = data.staff || data;
+        const staff = result.staff;
 
-        renderProfile(currentStaff);
+        if (!staff || !(
+            staff.staff_id ||
+            staff.staffId
+        )) {
 
-        if (requiresPinChange(data)) {
+            throw new Error(
+                "The server returned an incomplete staff profile."
+            );
+
+        }
+
+        // -----------------------------------------
+        // CHECK FIRST-TIME PIN CHANGE
+        // -----------------------------------------
+
+        if (requiresPinChange(result)) {
 
             window.location.replace(
                 "/staff-login.html?setup=1"
             );
 
-            return;
+            return null;
+        }
+
+        // -----------------------------------------
+        // VERIFY EMPLOYMENT STATUS
+        // -----------------------------------------
+
+        if (
+            String(staff.status || "").toLowerCase() !== "active"
+        ) {
+
+            throw new Error(
+                "Your staff account is not active."
+            );
 
         }
 
-        console.log(
-            "Staff profile successfully populated."
-        );
+        // -----------------------------------------
+        // SAVE AND RENDER PROFILE
+        // -----------------------------------------
 
-        return currentStaff;
+        renderProfile(staff);
+
+        return staff;
 
     } catch (error) {
 
         console.error(
-            "Staff profile loading failed:",
+            "STAFF PROFILE LOADING ERROR:",
             error
         );
 
-        const welcome = getElement("welcomeText");
+        const profileElements = [
+            "profileId",
+            "profileName",
+            "profileGender",
+            "profileDob",
+            "profileRole",
+            "profileStatus",
+            "profileCreated",
+            "welcomeText"
+        ];
 
-        if (welcome) {
+        profileElements.forEach(id => {
 
-            welcome.textContent =
-                "Unable to load staff profile.";
+            const element = getElement(id);
+
+            if (element) {
+                element.textContent = "Unable to load";
+            }
+
+        });
+
+        throw error;
+    }
+}
+
+
+// =====================================================
+// 5. VERIFY STAFF SESSION AND INITIALIZE DASHBOARD
+// =====================================================
+
+async function loadDashboard() {
+
+    try {
+
+        // Load profile only once.
+        const staff = await loadStaffProfile();
+
+        if (!staff) {
+            return false;
+        }
+
+        // -----------------------------------------
+        // DISPLAY DASHBOARD
+        // -----------------------------------------
+
+        const dashboard = getElement("dashboard");
+
+        if (!dashboard) {
+
+            throw new Error(
+                "Dashboard container #dashboard was not found."
+            );
 
         }
 
-        throw error;
+        dashboard.classList.remove("hidden");
 
+        dashboardInitialized = true;
+
+        // -----------------------------------------
+        // LOAD DASHBOARD INFORMATION
+        // -----------------------------------------
+
+        await Promise.allSettled([
+
+            loadTickets(),
+
+            loadMessages()
+
+        ]);
+
+        // -----------------------------------------
+        // INITIALIZE STAFF ACTIVITIES
+        // -----------------------------------------
+
+        initializeStaffActivities();
+
+        return true;
+
+    } catch (error) {
+
+        console.error(
+            "STAFF DASHBOARD INITIALIZATION ERROR:",
+            error
+        );
+
+        dashboardInitialized = false;
+
+        return false;
     }
-
 }
 
 
@@ -1854,8 +2012,17 @@ function showSection(sectionId, button) {
 
 
 
+/* =====================================================
+   STAFF HELPDESK MANAGEMENT
+   Matches the Community Helpdesk HTML
+===================================================== */
+
+// Keep this declaration only once in your main script.
+let helpdeskTickets = [];
+
+
 // =====================================================
-// 10. STAFF HELPDESK - LOAD TICKETS
+// 10. LOAD AND DISPLAY HELPDESK TICKETS
 // =====================================================
 
 async function loadTickets() {
@@ -1865,130 +2032,45 @@ async function loadTickets() {
     if (!tbody) return;
 
     tbody.innerHTML = `
-
         <tr>
-            <td colspan="6">Loading tickets...</td>
+            <td colspan="7">Loading community Helpdesk tickets...</td>
         </tr>
-
     `;
 
     try {
 
         const result = await apiRequest(STAFF_API.tickets);
 
-        const tickets = Array.isArray(result)
-
-            ? result
-
-            : Array.isArray(result?.tickets)
-
-                ? result.tickets
-
-                : [];
-
-        if (!tickets.length) {
-
-            tbody.innerHTML = `
-
-                <tr>
-                    <td colspan="6">
-                        No helpdesk tickets available.
-                    </td>
-                </tr>
-
-            `;
-
-            return;
-
+        if (result?.success === false) {
+            throw new Error(
+                result.message || "Unable to load Helpdesk tickets."
+            );
         }
 
-        tbody.innerHTML = tickets.map(ticket => {
+        const tickets = Array.isArray(result)
+            ? result
+            : Array.isArray(result?.tickets)
+                ? result.tickets
+                : Array.isArray(result?.data)
+                    ? result.data
+                    : [];
 
-            const number = ticket.ticket_number || "";
+        helpdeskTickets = tickets;
 
-            const status = String(
-                ticket.status || "pending"
-            );
+        updateHelpdeskSummary();
 
-            return `
-
-                <tr>
-
-                    <td>
-                        ${escapeHTML(number)}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(
-                            ticket.name || "Not provided"
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(
-                            ticket.subject || "No subject"
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHTML(
-                            ticket.priority || "normal"
-                        )}
-                    </td>
-
-                    <td>
-
-                        <span class="status ${escapeHTML(status)}">
-
-                            ${escapeHTML(
-                                status.replace(/_/g, " ").toUpperCase()
-                            )}
-
-                        </span>
-
-                    </td>
-
-                    <td>
-
-                        <button
-                            type="button"
-                            class="small-btn"
-                            data-ticket="${escapeHTML(number)}">
-
-                            View
-
-                        </button>
-
-                    </td>
-
-                </tr>
-
-            `;
-
-        }).join("");
-
-        tbody.querySelectorAll("[data-ticket]").forEach(button => {
-
-            button.addEventListener("click", () => {
-
-                openTicket(button.dataset.ticket);
-
-            });
-
-        });
+        renderHelpdeskTickets();
 
     } catch (error) {
 
-        console.error("TICKET LOADING ERROR:", error);
+        console.error("HELPDESK TICKET LOADING ERROR:", error);
 
         tbody.innerHTML = `
-
             <tr>
-                <td colspan="6">
-                    ${escapeHTML(error.message)}
+                <td colspan="7">
+                    ${escapeHTML(error.message || "Unable to load tickets.")}
                 </td>
             </tr>
-
         `;
 
     }
@@ -1996,9 +2078,191 @@ async function loadTickets() {
 }
 
 
+// =====================================================
+// 11. UPDATE HELPDESK SUMMARY COUNTERS
+// =====================================================
+
+function updateHelpdeskSummary() {
+
+    const total = helpdeskTickets.length;
+
+    const pending = helpdeskTickets.filter(ticket =>
+        String(ticket.status).toLowerCase() === "pending"
+    ).length;
+
+    const inProgress = helpdeskTickets.filter(ticket =>
+        String(ticket.status).toLowerCase() === "in_progress"
+    ).length;
+
+    const resolved = helpdeskTickets.filter(ticket =>
+        String(ticket.status).toLowerCase() === "resolved"
+    ).length;
+
+    const counters = {
+        totalHelpdeskTickets: total,
+        pendingHelpdeskTickets: pending,
+        progressHelpdeskTickets: inProgress,
+        resolvedHelpdeskTickets: resolved
+    };
+
+    Object.entries(counters).forEach(([id, value]) => {
+
+        const element = getElement(id);
+
+        if (element) {
+            element.textContent = value;
+        }
+
+    });
+
+}
+
 
 // =====================================================
-// 11. OPEN SINGLE HELPDESK TICKET
+// 12. RENDER AND FILTER HELPDESK TICKETS
+// =====================================================
+
+function renderHelpdeskTickets() {
+
+    const tbody = getElement("ticketTableBody");
+
+    if (!tbody) return;
+
+    const searchTerm = (
+        getElement("ticketSearch")?.value || ""
+    ).trim().toLowerCase();
+
+    const selectedStatus = (
+        getElement("ticketStatusFilter")?.value || ""
+    ).toLowerCase();
+
+    const filteredTickets = helpdeskTickets.filter(ticket => {
+
+        const searchableText = [
+
+            ticket.ticket_number,
+            ticket.name,
+            ticket.email,
+            ticket.phone,
+            ticket.subject,
+            ticket.category,
+            ticket.priority
+
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+            !searchTerm || searchableText.includes(searchTerm);
+
+        const matchesStatus =
+            !selectedStatus ||
+            String(ticket.status || "").toLowerCase() === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+
+    });
+
+    if (!filteredTickets.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7">
+                    No matching Helpdesk tickets found.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    tbody.innerHTML = filteredTickets.map(ticket => {
+
+        const number = String(ticket.ticket_number || "");
+
+        const status = String(
+            ticket.status || "pending"
+        ).toLowerCase();
+
+        const priority = String(
+            ticket.priority || "normal"
+        );
+
+        return `
+            <tr>
+
+                <td>
+                    ${escapeHTML(number)}
+                </td>
+
+                <td>
+                    ${escapeHTML(ticket.name || "Not provided")}
+                </td>
+
+                <td>
+                    ${escapeHTML(ticket.subject || "No subject")}
+                </td>
+
+                <td>
+                    ${escapeHTML(priority)}
+                </td>
+
+                <td>
+                    <span class="status ${escapeHTML(status)}">
+                        ${escapeHTML(
+                            status.replace(/_/g, " ").toUpperCase()
+                        )}
+                    </span>
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        typeof formatDate === "function"
+                            ? formatDate(ticket.created_at)
+                            : ticket.created_at || "Not provided"
+                    )}
+                </td>
+
+                <td>
+                    <button
+                        type="button"
+                        class="small-btn"
+                        data-ticket="${escapeHTML(number)}"
+                    >
+                        View
+                    </button>
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+    tbody.querySelectorAll("[data-ticket]").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            openTicket(button.dataset.ticket);
+
+        });
+
+    });
+
+}
+
+
+// =====================================================
+// 13. HTML REFRESH BUTTON COMPATIBILITY
+// =====================================================
+
+async function loadHelpdeskTickets() {
+
+    await loadTickets();
+
+}
+
+
+// =====================================================
+// 14. OPEN SINGLE HELPDESK TICKET
 // =====================================================
 
 async function openTicket(ticketNumber) {
@@ -2011,28 +2275,42 @@ async function openTicket(ticketNumber) {
 
     modal.classList.remove("hidden");
 
-    details.textContent = "Loading ticket details...";
+    details.textContent = "Loading ticket information...";
 
     currentTicket = null;
 
     const form = getElement("ticketUpdateForm");
 
     if (form) {
-
         form.reset();
+    }
 
+    const message = getElement("ticketUpdateMessage");
+
+    if (message) {
+        message.textContent = "";
     }
 
     try {
 
         const result = await apiRequest(
-
             STAFF_API.tickets + "/" +
             encodeURIComponent(ticketNumber)
-
         );
 
-        const ticket = result.ticket || result.data || result;
+        if (result?.success === false) {
+
+            throw new Error(
+                result.message || "Unable to retrieve ticket."
+            );
+
+        }
+
+        const ticket =
+            result?.ticket ||
+            result?.data?.ticket ||
+            result?.data ||
+            result;
 
         if (!ticket || !ticket.ticket_number) {
 
@@ -2045,7 +2323,7 @@ async function openTicket(ticketNumber) {
         currentTicket = ticket;
 
         // -------------------------------------
-        // POPULATE TICKET UPDATE FORM
+        // POPULATE FORM FIELDS
         // -------------------------------------
 
         const fields = {
@@ -2054,19 +2332,14 @@ async function openTicket(ticketNumber) {
 
             ticketStatus: ticket.status || "pending",
 
+            staffReply: ticket.staff_reply || "",
+
             resolutionNote: ticket.resolution_note || "",
 
             ticketSolvedBy:
-
                 ticket.handled_by_name ||
-
                 ticket.handled_by_staff_id ||
-
-                currentStaff?.full_name ||
-
-                currentStaff?.fullName ||
-
-                "Not yet assigned"
+                "Not yet handled"
 
         };
 
@@ -2075,15 +2348,13 @@ async function openTicket(ticketNumber) {
             const element = getElement(id);
 
             if (element) {
-
                 element.value = value;
-
             }
 
         });
 
         // -------------------------------------
-        // DISPLAY TICKET DETAILS
+        // DISPLAY TICKET INFORMATION
         // -------------------------------------
 
         details.innerHTML = `
@@ -2091,105 +2362,78 @@ async function openTicket(ticketNumber) {
             <div class="profile-grid">
 
                 <div class="profile-item">
-
                     <small>Ticket Number</small>
-
                     <strong>
                         ${escapeHTML(ticket.ticket_number)}
                     </strong>
-
                 </div>
 
                 <div class="profile-item">
-
                     <small>Applicant</small>
-
                     <strong>
                         ${escapeHTML(ticket.name || "Not provided")}
                     </strong>
-
                 </div>
 
                 <div class="profile-item">
-
                     <small>Email</small>
-
                     <strong>
                         ${escapeHTML(ticket.email || "Not provided")}
                     </strong>
-
                 </div>
 
                 <div class="profile-item">
-
                     <small>Phone</small>
-
                     <strong>
                         ${escapeHTML(ticket.phone || "Not provided")}
                     </strong>
-
                 </div>
 
                 <div class="profile-item">
-
                     <small>Category</small>
-
                     <strong>
                         ${escapeHTML(ticket.category || "Not specified")}
                     </strong>
-
                 </div>
 
                 <div class="profile-item">
-
                     <small>Priority</small>
-
                     <strong>
                         ${escapeHTML(ticket.priority || "normal")}
                     </strong>
-
                 </div>
 
                 <div class="profile-item">
-
-                    <small>Submitted</small>
-
+                    <small>Date Submitted</small>
                     <strong>
-                        ${escapeHTML(formatDate(ticket.created_at))}
+                        ${escapeHTML(
+                            typeof formatDate === "function"
+                                ? formatDate(ticket.created_at)
+                                : ticket.created_at || "Not provided"
+                        )}
                     </strong>
-
                 </div>
 
                 <div class="profile-item">
-
                     <small>Current Status</small>
-
                     <strong>
-
                         ${escapeHTML(
                             String(ticket.status || "pending")
                                 .replace(/_/g, " ")
                                 .toUpperCase()
                         )}
-
                     </strong>
-
                 </div>
 
                 <div class="profile-item">
-
                     <small>Previously Handled By</small>
-
                     <strong>
-
                         ${escapeHTML(
                             ticket.handled_by_name ||
                             ticket.handled_by_staff_id ||
                             "Not yet handled"
                         )}
-
                     </strong>
-
                 </div>
 
             </div>
@@ -2212,27 +2456,39 @@ async function openTicket(ticketNumber) {
                     white-space:pre-wrap;
                     overflow-wrap:anywhere;
                 ">
-
                     ${escapeHTML(ticket.description || "No description")}
-
                 </p>
 
             </div>
 
             ${
-                ticket.admin_reply
+                ticket.staff_reply
                 ? `
-
                     <div class="profile-item">
 
-                        <small>Administrator Reply</small>
+                        <small>Previous Staff Response</small>
 
-                        <p>
-                            ${escapeHTML(ticket.admin_reply)}
+                        <p style="white-space:pre-wrap;overflow-wrap:anywhere;">
+                            ${escapeHTML(ticket.staff_reply)}
                         </p>
 
                     </div>
+                `
+                : ""
+            }
 
+            ${
+                ticket.resolution_note
+                ? `
+                    <div class="profile-item">
+
+                        <small>Previous Handling Notes</small>
+
+                        <p style="white-space:pre-wrap;overflow-wrap:anywhere;">
+                            ${escapeHTML(ticket.resolution_note)}
+                        </p>
+
+                    </div>
                 `
                 : ""
             }
@@ -2243,16 +2499,16 @@ async function openTicket(ticketNumber) {
 
         console.error("OPEN TICKET ERROR:", error);
 
-        details.textContent = error.message;
+        details.textContent =
+            error.message || "Unable to open ticket.";
 
     }
 
 }
 
 
-
 // =====================================================
-// 12. CLOSE HELPDESK TICKET MODAL
+// 15. CLOSE HELPDESK TICKET MODAL
 // =====================================================
 
 function closeTicketModal() {
@@ -2260,9 +2516,7 @@ function closeTicketModal() {
     const modal = getElement("ticketModal");
 
     if (modal) {
-
         modal.classList.add("hidden");
-
     }
 
     currentTicket = null;
@@ -2270,9 +2524,8 @@ function closeTicketModal() {
 }
 
 
-
 // =====================================================
-// 13. INITIALIZE HELPDESK UPDATE FORM
+// 16. SAVE STAFF HELPDESK RESPONSE
 // =====================================================
 
 function initializeTicketUpdateForm() {
@@ -2280,9 +2533,7 @@ function initializeTicketUpdateForm() {
     const form = getElement("ticketUpdateForm");
 
     if (!form || form.dataset.initialized === "true") {
-
         return;
-
     }
 
     form.dataset.initialized = "true";
@@ -2292,21 +2543,26 @@ function initializeTicketUpdateForm() {
         event.preventDefault();
 
         const ticketNumber =
-            getElement("ticketNumber")?.value;
+            getElement("ticketNumber")?.value.trim();
 
         const status =
             getElement("ticketStatus")?.value;
 
+        const staffReply =
+            getElement("staffReply")?.value.trim() || "";
+
         const resolutionNote =
             getElement("resolutionNote")?.value.trim() || "";
 
-        const button = form.querySelector(
-            "button[type='submit']"
-        );
+        const button = getElement("saveTicketUpdateBtn");
+
+        const message = getElement("ticketUpdateMessage");
 
         if (!ticketNumber || !button) {
 
-            alert("Please open a valid ticket first.");
+            if (message) {
+                message.textContent = "Please open a valid ticket first.";
+            }
 
             return;
 
@@ -2317,6 +2573,10 @@ function initializeTicketUpdateForm() {
         button.disabled = true;
 
         button.textContent = "Saving...";
+
+        if (message) {
+            message.textContent = "Saving staff update...";
+        }
 
         try {
 
@@ -2331,9 +2591,11 @@ function initializeTicketUpdateForm() {
 
                     body: JSON.stringify({
 
-                        status,
+                        status: status,
 
-                        resolutionNote
+                        staffReply: staffReply,
+
+                        resolutionNote: resolutionNote
 
                     })
 
@@ -2341,27 +2603,39 @@ function initializeTicketUpdateForm() {
 
             );
 
-            if (result.success !== true) {
+            if (!result || result.success !== true) {
 
                 throw new Error(
-
-                    result.message || "Unable to update ticket."
-
+                    result?.message || "Unable to update ticket."
                 );
 
             }
 
-            alert("Ticket updated successfully.");
+            if (message) {
+                message.textContent = "Staff update saved successfully.";
+            }
 
-            closeTicketModal();
-
+            // Refresh ticket list and summary counters.
             await loadTickets();
+
+            // Reopen the updated ticket to show saved information.
+            await openTicket(ticketNumber);
+
+            const updatedMessage = getElement("ticketUpdateMessage");
+
+            if (updatedMessage) {
+                updatedMessage.textContent =
+                    "Staff update saved successfully.";
+            }
 
         } catch (error) {
 
             console.error("TICKET UPDATE ERROR:", error);
 
-            alert(error.message);
+            if (message) {
+                message.textContent =
+                    error.message || "Unable to save staff update.";
+            }
 
         } finally {
 
@@ -2372,6 +2646,54 @@ function initializeTicketUpdateForm() {
         }
 
     });
+
+}
+
+
+// =====================================================
+// 17. INITIALIZE HELPDESK SEARCH AND FILTERS
+// =====================================================
+
+function initializeHelpdeskControls() {
+
+    const search = getElement("ticketSearch");
+
+    const statusFilter = getElement("ticketStatusFilter");
+
+    if (search && search.dataset.initialized !== "true") {
+
+        search.dataset.initialized = "true";
+
+        search.addEventListener("input", renderHelpdeskTickets);
+
+    }
+
+    if (
+        statusFilter &&
+        statusFilter.dataset.initialized !== "true"
+    ) {
+
+        statusFilter.dataset.initialized = "true";
+
+        statusFilter.addEventListener(
+            "change",
+            renderHelpdeskTickets
+        );
+
+    }
+
+}
+
+
+// =====================================================
+// 18. INITIALIZE ALL HELPDESK FUNCTIONS
+// =====================================================
+
+function initializeStaffHelpdesk() {
+
+    initializeTicketUpdateForm();
+
+    initializeHelpdeskControls();
 
 }
 
