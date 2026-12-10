@@ -1920,21 +1920,6 @@ async function apiRequest(endpoint, options = {}) {
 }
 
 
-/* =========================================================
-   5. STAFF PROFILE
-========================================================= */
-
-function requiresPinChange(result) {
-
-    return Boolean(
-        result?.mustChangePin ||
-        result?.must_change_pin ||
-        result?.staff?.mustChangePin ||
-        result?.staff?.must_change_pin ||
-        result?.staff?.requires_pin_change
-    );
-}
-
 
 function renderProfile(staff) {
 
@@ -1942,19 +1927,26 @@ function renderProfile(staff) {
 
     currentStaff = staff;
 
+    const fullName =
+        staff.full_name ||
+        staff.fullName ||
+        "Not provided";
+
     setText(
         "welcomeText",
-        "Welcome, " + (staff.full_name || staff.name || "Staff Member")
+        "Welcome, " + fullName
     );
 
     setText(
         "profileId",
-        staff.staff_id || staff.staffId || "Not provided"
+        staff.staff_id ||
+        staff.staffId ||
+        "Not provided"
     );
 
     setText(
         "profileName",
-        staff.full_name || staff.name || "Not provided"
+        fullName
     );
 
     setText(
@@ -1964,89 +1956,35 @@ function renderProfile(staff) {
 
     setText(
         "profileDob",
-        formatStaffDate(staff.date_of_birth || staff.dob)
+        formatStaffDate(
+            staff.dob ||
+            staff.date_of_birth
+        )
     );
 
     setText(
         "profileRole",
-        staff.position || staff.role || "Staff Member"
+        staff.role ||
+        staff.position ||
+        "Not provided"
     );
 
     setText(
         "profileStatus",
-        staff.status || "Active"
+        staff.status ||
+        staff.employment_status ||
+        "Not provided"
     );
 
     setText(
         "profileCreated",
-        formatStaffDate(staff.created_at || staff.createdAt)
+        formatStaffDate(
+            staff.created_at ||
+            staff.registration_date
+        )
     );
 }
 
-
-async function loadStaffProfile() {
-
-    try {
-
-        const result = await apiRequest(STAFF_API.me);
-
-        if (result.success === false) {
-
-            throw new Error(
-                result.message || "Unable to retrieve staff profile."
-            );
-        }
-
-        const staff = result.staff || result.data?.staff || result.data;
-
-        if (!staff) {
-            throw new Error("Staff profile was not returned by the server.");
-        }
-
-        if (requiresPinChange(result)) {
-
-            window.location.href = "/staff-login.html?setup=1";
-
-            return null;
-        }
-
-        if (
-            staff.status &&
-            String(staff.status).toLowerCase() !== "active"
-        ) {
-
-            throw new Error(
-                "Your staff account is not currently active. Contact the organisation."
-            );
-        }
-
-        const staffId =
-    staff.staff_id ||
-    staff.staffId ||
-    staff.id;
-
-if (!staffId) {
-    console.error("Invalid staff profile response:", result);
-
-    throw new Error(
-        "The server response does not contain staff_id or staffId."
-    );
-}
-
-// Normalize the identifier for the rest of the dashboard.
-staff.staff_id = staffId;
-
-        renderProfile(staff);
-
-        return staff;
-
-    } catch (error) {
-
-        console.error("Staff profile error:", error);
-
-        throw error;
-    }
-}
 
 
 /* =========================================================
