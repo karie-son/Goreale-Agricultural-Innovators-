@@ -567,6 +567,325 @@ footer a:hover,
     .modal-content { padding: 0.9rem; }
     th, td, .staff-table th, .staff-table td { padding: 0.5rem; font-size: 0.72rem; }
 }
+
+/* =====================================================
+   ADDITIONAL MISSING STAFF DASHBOARD CSS
+   Goreale Agricultural Innovators
+===================================================== */
+
+/* GENERAL FORM ELEMENTS */
+input,
+select,
+textarea {
+    max-width: 100%;
+    color: var(--charcoal);
+    background: var(--ivory);
+    border: 1px solid var(--row-border);
+    border-radius: 0.4rem;
+    font-family: var(--body-font);
+    font-size: 0.82rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--forest);
+    outline: 2px solid rgba(23, 77, 42, 0.12);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+/* HELPDESK SUMMARY */
+.helpdesk-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin: 1.2rem 0;
+}
+
+.helpdesk-stat {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--soft-border);
+    border-left: 0.25rem solid var(--forest);
+    border-radius: 0.45rem;
+    background: var(--ivory);
+    color: var(--charcoal);
+    box-shadow: 0 0.15rem 0.5rem rgba(52,52,52,0.06);
+}
+
+.helpdesk-stat span {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.helpdesk-stat strong {
+    display: block;
+    color: var(--forest);
+    font-family: var(--heading-font);
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+/* HELPDESK SEARCH AND FILTERS */
+.helpdesk-controls {
+    display: grid;
+    grid-template-columns: minmax(12rem, 2fr) minmax(10rem, 1fr) auto;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 1rem 0;
+}
+
+.helpdesk-controls input,
+.helpdesk-controls select {
+    width: 100%;
+    min-height: 2.6rem;
+    padding: 0.55rem 0.7rem;
+}
+
+.helpdesk-controls .primary-btn {
+    width: auto;
+    min-height: 2.6rem;
+    white-space: nowrap;
+}
+
+/* GENERAL BUTTON INTERACTION */
+button {
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* HELP DESK MODAL DETAILS */
+.helpdesk-modal {
+    width: 100%;
+    max-width: 42rem;
+}
+
+#ticketDetails {
+    margin-bottom: 1rem;
+    padding: 0.9rem;
+    border: 1px solid var(--soft-border);
+    border-radius: 0.45rem;
+    background: var(--ivory);
+    color: var(--charcoal);
+    overflow-wrap: anywhere;
+}
+
+#ticketDetails p {
+    margin-bottom: 0.55rem;
+    font-size: 0.8rem;
+}
+
+#ticketDetails strong {
+    color: var(--forest);
+}
+
+#ticketUpdateForm {
+    margin-top: 1rem;
+}
+
+#ticketUpdateMessage {
+    margin-top: 0.75rem;
+    color: var(--charcoal);
+    font-size: 0.8rem;
+}
+
+/* MODAL ACTION BUTTONS */
+.helpdesk-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1rem;
+}
+
+.helpdesk-modal-actions .primary-btn {
+    flex: 1;
+    width: auto;
+}
+
+.helpdesk-modal-actions .secondary-btn {
+    min-height: 2.6rem;
+}
+
+/* STAFF PROFILE AND ACTIVITY DETAILS */
+.profile-item {
+    transition: border-color 0.2s ease;
+}
+
+.profile-item:hover {
+    border-color: var(--forest-medium);
+}
+
+#staffAssignmentDetails p {
+    margin-bottom: 0.65rem;
+    line-height: 1.7;
+}
+
+#staffAssignmentDetails strong {
+    color: var(--forest);
+}
+
+/* COMMUNICATION PANELS */
+#messages,
+#announcements {
+    min-width: 0;
+    max-height: 32rem;
+    overflow-y: auto;
+}
+
+.message,
+.announcement {
+    line-height: 1.7;
+}
+
+.message-form .primary-btn {
+    width: 100%;
+}
+
+/* SECURITY FORM */
+#securityPinForm {
+    width: 100%;
+    max-width: 32rem;
+}
+
+#securityPinForm .form-group {
+    margin-bottom: 1rem;
+}
+
+#securityPinForm input {
+    width: 100%;
+    min-height: 2.6rem;
+}
+
+/* EMPTY AND LOADING STATES */
+.empty-state {
+    display: block;
+    padding: 1.2rem;
+    border: 1px dashed var(--row-border);
+    border-radius: 0.4rem;
+    background: var(--ivory);
+    color: var(--muted);
+    text-align: center;
+}
+
+/* TABLE CONTENT */
+.staff-table td {
+    overflow-wrap: anywhere;
+}
+
+.staff-table td button {
+    white-space: nowrap;
+}
+
+.staff-table tbody tr:focus-within {
+    outline: 2px solid var(--forest-medium);
+    outline-offset: -2px;
+}
+
+/* RESPONSIVE TABLET */
+@media (max-width: 850px) {
+    .helpdesk-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .helpdesk-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .helpdesk-controls input {
+        grid-column: 1 / -1;
+    }
+
+    .helpdesk-controls .primary-btn {
+        width: 100%;
+    }
+}
+
+/* RESPONSIVE MOBILE */
+@media (max-width: 550px) {
+    .helpdesk-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .helpdesk-stat {
+        padding: 0.7rem;
+    }
+
+    .helpdesk-stat strong {
+        font-size: 1.1rem;
+    }
+
+    .helpdesk-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .helpdesk-controls input {
+        grid-column: auto;
+    }
+
+    .helpdesk-controls .primary-btn {
+        width: 100%;
+    }
+
+    .helpdesk-modal-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .helpdesk-modal-actions button {
+        width: 100%;
+    }
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal {
+        padding: 0.45rem;
+    }
+
+    .modal-content {
+        max-height: 94vh;
+        padding: 0.8rem;
+    }
+
+    .staff-table {
+        min-width: 38rem;
+    }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
 </style>
 </head>
 
@@ -1701,10 +2020,21 @@ async function loadStaffProfile() {
             );
         }
 
-        if (!staff.staff_id && !staff.id) {
+        const staffId =
+    staff.staff_id ||
+    staff.staffId ||
+    staff.id;
 
-            throw new Error("The staff profile is missing its identification.");
-        }
+if (!staffId) {
+    console.error("Invalid staff profile response:", result);
+
+    throw new Error(
+        "The server response does not contain staff_id or staffId."
+    );
+}
+
+// Normalize the identifier for the rest of the dashboard.
+staff.staff_id = staffId;
 
         renderProfile(staff);
 
