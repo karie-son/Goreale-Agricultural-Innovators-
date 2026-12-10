@@ -1317,8 +1317,9 @@ const STAFF_API = {
 
     tickets: "/api/staff/helpdesk/tickets",
 
-    messages: "/api/staff/messages",
-    announcements: "/api/staff/announcements",
+    messages: "/api/staff/communication/messages",
+
+announcements: "/api/staff/communication/announcements",
 
     meetings: "/api/staff/meetings",
     assignments: "/api/staff/assignments"
@@ -1724,30 +1725,45 @@ async function loadStaffProfile() {
 
 async function loadDashboard() {
 
+    const dashboard = getElement("dashboard");
+
     try {
 
         const staff = await loadStaffProfile();
 
         if (!staff) return false;
 
-        const dashboard = getElement("dashboard");
-
         if (dashboard) {
-            dashboard.style.display = "block";
+
+            // Remove the CSS class that forces display:none.
+            dashboard.classList.remove("hidden");
+
+            // Allow the dashboard-layout CSS to control display.
+            dashboard.style.display = "";
+
+        }
+
+        // Show the profile section immediately.
+        document.querySelectorAll(".section").forEach(section => {
+            section.classList.remove("active");
+            section.style.display = "";
+        });
+
+        const profile = getElement("profile");
+
+        if (profile) {
+            profile.classList.add("active");
         }
 
         dashboardInitialized = true;
 
+        initializeStaffForms();
+
         await Promise.allSettled([
-
             loadTickets(),
-
             loadMessages(),
-
             loadStaffMeetings(),
-
             loadStaffAssignments()
-
         ]);
 
         activitiesInitialized = true;
@@ -1756,21 +1772,45 @@ async function loadDashboard() {
 
     } catch (error) {
 
-        console.error("Dashboard loading failed:", error);
+        console.error("Dashboard initialization failed:", error);
 
         dashboardInitialized = false;
 
-        const dashboard = getElement("dashboard");
-
+        // Keep the dashboard visible and show the actual error.
         if (dashboard) {
-            dashboard.style.display = "none";
+
+            dashboard.classList.remove("hidden");
+
+            dashboard.style.display = "";
+
         }
 
-        // Do not automatically redirect or log out staff.
+        const profile = getElement("profile");
+
+        if (profile) {
+
+            profile.classList.add("active");
+
+            const header = profile.querySelector(".section-header");
+
+            if (header) {
+
+                const notice = document.createElement("p");
+
+                notice.className = "notice error";
+
+                notice.style.display = "block";
+
+                notice.textContent =
+                    "Unable to load your staff profile: " + error.message;
+
+                header.appendChild(notice);
+            }
+        }
+
         return false;
     }
 }
-
 
 /* =========================================================
    7. DASHBOARD NAVIGATION
@@ -2831,49 +2871,23 @@ function renderStaffMeetings() {
         return;
     }
 
-    tableBody.innerHTML = meetingsCache.map(meeting => {
+    tableBody.innerHTML = meetingsCache.map(meeting => `
 
-        return `
+        <tr>
 
-            <tr>
+            <td>${escapeHTML(meeting.meeting_title || "Meeting")}</td>
 
-                <td>
-                    ${escapeHTML(meeting.title || meeting.meeting_title || "Meeting")}
-                </td>
+            <td>${escapeHTML(formatActivityDate(meeting.meeting_date))}</td>
 
-                <td>
-                    ${escapeHTML(meeting.description || "Not provided")}
-                </td>
+            <td>${escapeHTML(meeting.meeting_time || "Not provided")}</td>
 
-                <td>
-                    ${escapeHTML(
-                        formatActivityDate(
-                            meeting.meeting_date || meeting.date
-                        )
-                    )}
-                </td>
+            <td>${escapeHTML(meeting.meeting_venue || "Not provided")}</td>
 
-                <td>
-                    ${escapeHTML(
-                        meeting.meeting_time ||
-                        meeting.time ||
-                        "Not provided"
-                    )}
-                </td>
+            <td>${escapeHTML(meeting.description || "Not provided")}</td>
 
-                <td>
-                    ${escapeHTML(
-                        meeting.venue ||
-                        meeting.location ||
-                        "Not provided"
-                    )}
-                </td>
+        </tr>
 
-            </tr>
-
-        `;
-
-    }).join("");
+    `).join("");
 }
 
 
@@ -3043,7 +3057,7 @@ function showAssignmentDetails(id) {
 
     if (!assignment) return;
 
-    const details = getElement("assignmentDetails");
+    const details = getElement("staffAssignmentDetails");
 
     if (details) {
 
