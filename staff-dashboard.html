@@ -13,688 +13,559 @@
 
 <style>
 :root {
-    --green: #355E3B;
-    --dark-green: #174D2A;
+    --forest: #174D2A;
+    --forest-medium: #355E3B;
+    --forest-dark: #10391F;
     --ivory: #F5F5DC;
-    --brown: #8B5A2B;
-    --grey: #454545;
-    --light: #f4f6f3;
-    --white: #fff;
-    --red: #c62828;
-    --blue: #1565c0;
+    --charcoal: #454545;
+    --charcoal-dark: #343434;
+    --muted: #707070;
+    --row-border: #b9b9b9;
+    --soft-border: #d0d0c5;
     --gold: #D4A017;
     --gold-hover: #E6B422;
-    --border: #ddd;
+    --red: #a52828;
+    --blue: #245f91;
+    --success-bg: #e2efdf;
+    --success-text: #205c2c;
+    --error-bg: #f5dfdf;
+    --error-text: #842323;
+    --warning-bg: #f5edcf;
+    --warning-text: #72520b;
+    --page-bg: var(--ivory);
+    --surface: var(--ivory);
+    --body-font: Arial, Helvetica, sans-serif;
+    --heading-font: 'Montserrat', Arial, sans-serif;
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+}
+
+html {
+    min-height: 100%;
+    background: var(--ivory);
+    font-size: 16px;
 }
 
 body {
-    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
     background: var(--ivory);
-    color: var(--grey);
-    line-height: 1.5;
-    font-size: 0.85rem;
+    color: var(--charcoal);
+    font-family: var(--body-font);
+    font-size: 0.875rem;
+    line-height: 1.6;
 }
+
+body,
+#dashboard,
+.dashboard-layout,
+.main-content,
+.section,
+.auth-container,
+.topbar,
+.sidebar,
+.card,
+.staff-panel,
+.table-wrapper,
+.staff-table-wrapper,
+.modal-content,
+footer,
+.site-footer,
+.page-footer {
+    background-color: var(--ivory);
+    color: var(--charcoal);
+}
+
+h1, h2, h3, h4, h5, h6,
+.section-header h1,
+.section-header h2,
+.staff-section-header h1,
+.staff-section-header h2,
+.modal-header h2 {
+    color: var(--forest);
+    font-family: var(--heading-font);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+h1 { font-size: 1.35rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+h4, h5, h6 { font-size: 0.9rem; }
+
+p, li, label, small, strong, span, td, th, button, input, select, textarea {
+    font-size: inherit;
+}
+
+p { margin: 0 0 0.75rem; }
+small { font-size: 0.75rem; }
 
 button, input, select, textarea {
-    font: inherit;
+    font-family: inherit;
 }
 
-button {
-    cursor: pointer;
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.65; }
+
+:focus-visible {
+    outline: 2px solid var(--forest-medium);
+    outline-offset: 2px;
 }
 
-.hidden {
-    display: none !important;
-}
+.hidden { display: none !important; }
 
 /* AUTHENTICATION */
-
 .auth-container {
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 25px 15px;
-    background: var(--ivory);
+    padding: 1.5rem 0.9rem;
 }
-
-.login-wrapper {
-    width: 100%;
-    max-width: 430px;
-}
-
+.login-wrapper { width: 100%; max-width: 27rem; }
 .auth-card {
     width: 100%;
-    padding: 30px;
+    padding: 1.8rem;
     background: var(--ivory);
-    color: var(--white);
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 18px;
-    box-shadow:
-        0 5px 10px rgba(0,0,0,.15),
-        0 12px 25px rgba(0,0,0,.20),
-        0 22px 45px rgba(0,0,0,.15),
-        inset 0 1px 2px rgba(255,255,255,.12);
-    transition: transform .3s ease, box-shadow .3s ease;
+    color: var(--charcoal);
+    border: 1px solid var(--soft-border);
+    border-radius: 0.8rem;
+    box-shadow: 0 0.35rem 1.2rem rgba(52, 52, 52, 0.10);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
-
 .auth-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 15px 35px rgba(0,0,0,.23);
+    transform: translateY(-2px);
+    box-shadow: 0 0.6rem 1.5rem rgba(52, 52, 52, 0.14);
 }
-
 .login-logo {
     display: block;
-    width: 155px;
+    width: 9.5rem;
     max-width: 65%;
     height: auto;
     object-fit: contain;
-    margin: 0 auto 20px;
+    margin: 0 auto 1.1rem;
 }
-
 .auth-card h2 {
+    margin: 0 0 0.5rem;
+    color: var(--forest);
     text-align: center;
-    font-size: 21px;
-    margin-bottom: 8px;
-    color: var(--white);
+    font-family: var(--heading-font);
+    font-size: 1.2rem;
 }
-
 .auth-card > p {
+    margin-bottom: 1.2rem;
+    color: var(--charcoal);
     text-align: center;
-    color: var(--ivory);
-    font-size: 13px;
-    margin-bottom: 20px;
+    font-size: 0.82rem;
 }
-
-.form-group {
-    margin-bottom: 13px;
-}
-
+.form-group { margin-bottom: 0.85rem; }
 .form-group label {
     display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 5px;
-    color: inherit;
+    margin-bottom: 0.3rem;
+    color: var(--charcoal);
+    font-size: 0.8rem;
+    font-weight: 700;
 }
-
 .auth-card .form-group input {
     width: 100%;
-    min-height: 39px;
-    padding: 9px 11px;
-    border: 1px solid #777;
-    border-radius: 7px;
+    min-height: 2.5rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--row-border);
+    border-radius: 0.4rem;
     outline: none;
-    background: var(--grey);
-    color: var(--white);
-    font-size: 14px;
+    background: var(--ivory);
+    color: var(--charcoal);
+    font-size: 0.85rem;
 }
-
-.auth-card input::placeholder {
-    color: #ccc;
-}
-
+.auth-card input::placeholder { color: var(--muted); }
 .auth-card input:focus {
-    border-color: var(--gold);
-    outline: 2px solid rgba(212,160,23,.25);
+    border-color: var(--forest-medium);
+    outline: 2px solid rgba(23, 77, 42, 0.14);
 }
-
-.auth-card input[readonly] {
-    opacity: .8;
-}
-
+.auth-card input[readonly] { opacity: 0.8; }
 .primary-btn {
     width: 100%;
-    border: none;
-    border-radius: 7px;
-    padding: 11px;
-    background: var(--gold);
-    color: #263326;
-    font-size: 14px;
-    font-weight: bold;
-    transition: background .2s;
+    border: 1px solid var(--forest);
+    border-radius: 0.4rem;
+    padding: 0.65rem 0.8rem;
+    background: var(--forest);
+    color: var(--ivory);
+    font-size: 0.85rem;
+    font-weight: 700;
+    transition: background 0.2s ease;
 }
-
-.primary-btn:hover {
-    background: var(--gold-hover);
-}
-
-.primary-btn:disabled {
-    opacity: .65;
-    cursor: not-allowed;
-}
-
+.primary-btn:hover { background: var(--forest-dark); }
+.primary-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .auth-switch {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 20px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(255,255,255,.2);
-    color: var(--white);
+    gap: 0.35rem;
+    margin-top: 1.2rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--soft-border);
+    color: var(--charcoal);
     background: var(--ivory);
-    font-size: 10px;
+    font-size: 0.75rem;
     text-align: center;
 }
-
 .auth-switch button {
-    border: none;
-    background: var(--ivory);
-    color: #FFD45A;
-    font-weight: bold;
-    padding: 4px;
+    border: 0;
+    padding: 0.25rem;
+    background: transparent;
+    color: var(--forest);
+    font-weight: 700;
 }
-
-.auth-switch button:hover {
-    text-decoration: underline;
-}
-
-.auth-footer {
-    margin-top: 17px;
-    margin-bottom: 0 !important;
-    font-size: 12px !important;
-}
+.auth-switch button:hover { text-decoration: underline; }
+.auth-footer { margin-top: 1rem; margin-bottom: 0 !important; font-size: 0.75rem !important; }
 
 /* NOTICES */
-
 .notice {
     display: none;
-    padding: 11px;
-    border-radius: 7px;
-    margin-bottom: 14px;
-    font-size: 13px;
+    padding: 0.7rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.8rem;
     overflow-wrap: anywhere;
 }
-
 .notice.success {
     display: block;
-    color: #155724;
-    background: #d4edda;
+    color: var(--success-text);
+    background: var(--success-bg);
+    border-color: #b7d3b4;
 }
-
 .notice.error {
     display: block;
-    color: #721c24;
-    background: #f8d7da;
+    color: var(--error-text);
+    background: var(--error-bg);
+    border-color: #e0bcbc;
 }
 
-/* DASHBOARD */
-
-#dashboard {
-    min-height: 100vh;
-}
-
-/* =================================
-   STAFF DASHBOARD TOPBAR
-================================= */
-
+/* DASHBOARD HEADER */
+#dashboard { min-height: 100vh; }
 .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 0.75rem;
     width: 100%;
-    padding: 9px 11px;
-    background: #355E3B;
-    color: #ffffff;
-    font-size: 0.75rem;
-    box-sizing: border-box;
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--soft-border);
+    background: var(--ivory);
+    color: var(--charcoal);
+    font-size: 0.8rem;
 }
-
-.topbar-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.header-logo {
-    width: 155px;
-    height: auto;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
+.topbar-brand { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.header-logo { width: 9.5rem; max-width: 38vw; height: auto; object-fit: contain; flex-shrink: 0; }
 .header-text h2 {
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 800;
     margin: 0;
+    color: var(--forest);
+    font-family: var(--heading-font);
+    font-size: 0.9rem;
+    font-weight: 700;
 }
-
-.header-text small {
-    display: block;
-    color: #ffffff;
-    font-size: 11px;
-    margin-top: 4px;
-}
-
-/* LOGOUT BUTTON */
-
+.header-text small { display: block; margin-top: 0.2rem; color: var(--charcoal); font-size: 0.72rem; }
 .logout-btn {
-    background: #ffffff;
-    color: #355E3B;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 5px;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
     flex-shrink: 0;
+    border: 1px solid var(--forest);
+    border-radius: 0.35rem;
+    padding: 0.45rem 0.8rem;
+    background: var(--forest);
+    color: var(--ivory);
+    font-size: 0.78rem;
+    font-weight: 700;
 }
+.logout-btn:hover { background: var(--forest-dark); }
 
-.logout-btn:hover {
-    background: #F5F5DC;
-}
-
-/* MOBILE */
-
-@media (max-width: 480px) {
-
-    .topbar {
-        padding: 10px;
-        gap: 6px;
-    }
-
-    .header-logo {
-        width: 155px;
-        height: auto;
-    }
-
-    .topbar-brand {
-        gap: 8px;
-    }
-
-    .header-text h2 {
-        font-size: 11px;
-    }
-
-    .header-text small {
-        font-size: 9px;
-    }
-
-    .logout-btn {
-        padding: 7px 9px;
-        font-size: 10px;
-    }
-}
-
-.dashboard-layout {
-    display: flex;
-    min-height: calc(100vh - 70px);
-}
-
-/* SIDEBAR */
-
+.dashboard-layout { display: flex; min-height: calc(100vh - 4rem); }
 .sidebar {
-    width: 235px;
+    width: 14.7rem;
     flex-shrink: 0;
-    background: var(--white);
-    padding: 20px 12px;
-    border-right: 1px solid var(--border);
+    padding: 1.1rem 0.75rem;
+    border-right: 1px solid var(--soft-border);
 }
-
 .sidebar button {
     display: block;
     width: 100%;
-    border: none;
-    text-align: left;
+    margin-bottom: 0.4rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    padding: 0.7rem;
     background: transparent;
-    padding: 13px;
-    border-radius: 7px;
-    margin-bottom: 7px;
-    color: var(--grey);
+    color: var(--charcoal);
+    text-align: left;
+    font-size: 0.82rem;
+    font-weight: 600;
 }
-
 .sidebar button:hover,
 .sidebar button.active {
-    background: var(--green);
-    color: var(--white);
+    border-color: var(--forest);
+    background: var(--forest);
+    color: var(--ivory);
 }
+.main-content { flex: 1; min-width: 0; padding: 1.5rem; }
+.section { display: none; }
+.section.active { display: block; }
+.section h2 { margin-bottom: 1rem; color: var(--forest); }
+.section-header { margin-bottom: 1rem; }
+.section-header p,
+.staff-section-header p { color: var(--charcoal); font-size: 0.8rem; }
 
-/* MAIN CONTENT */
-
-.main-content {
-    flex: 1;
-    min-width: 0;
-    padding: 25px;
-}
-
-.section {
-    display: none;
-}
-
-.section.active {
-    display: block;
-}
-
-.section h2 {
-    color: var(--dark-green);
-    margin-bottom: 18px;
-}
-
-.card {
+/* CARDS AND PROFILE */
+.card,
+.staff-panel {
+    margin: 0 0 1.1rem;
+    padding: 1.1rem;
+    border: 1px solid var(--soft-border);
+    border-radius: 0.55rem;
     background: var(--ivory);
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 9px rgba(0,0,0,.05);
-    margin-bottom: 20px;
+    box-shadow: 0 0.15rem 0.55rem rgba(52, 52, 52, 0.045);
 }
-
-/* PROFILE */
-
-.profile-grid {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 15px;
+.card h3,
+.staff-panel h3 {
+    margin: 0 0 0.8rem;
+    color: var(--forest);
+    font-family: var(--heading-font);
+    font-size: 0.95rem;
 }
-
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
 .profile-item {
-    padding: 10px;
-    background: #f5f7f4;
-    border-radius: 3px;
+    min-width: 0;
+    padding: 0.7rem;
+    border: 1px solid var(--soft-border);
+    border-radius: 0.35rem;
+    background: var(--ivory);
     overflow-wrap: anywhere;
 }
+.profile-item small { display: block; margin-bottom: 0.25rem; color: var(--muted); font-size: 0.72rem; }
+.profile-item strong { color: var(--charcoal); font-size: 0.83rem; }
 
-.profile-item small {
-    display: block;
-    color: #777;
-    margin-bottom: 5px;
-}
-
-.profile-item strong {
-    color: var(--dark-green);
-}
-
-/* TABLES */
-
-.table-wrapper {
-    overflow-x: auto;
-    background: var(--ivory);
-    border-radius: 4px;
-}
-
-table {
+/* TABLES: FOREST-GREEN HEADERS AND GREY CELL GRID */
+.table-wrapper,
+.staff-table-wrapper {
     width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--row-border);
+    border-radius: 0.35rem;
+    background: var(--ivory);
+    -webkit-overflow-scrolling: touch;
+}
+table,
+.staff-table {
+    width: 100%;
+    min-width: 40rem;
     border-collapse: collapse;
-    min-width: 650px;
+    border-spacing: 0;
+    background: var(--ivory);
+    color: var(--charcoal);
 }
-
-th, td {
-    padding: 13px;
+th, td,
+.staff-table th,
+.staff-table td {
+    padding: 0.65rem 0.7rem;
+    border: 1px solid var(--row-border);
     text-align: left;
-    border-bottom: 1px solid #eee;
-    font-size: 14px;
+    vertical-align: top;
+    font-size: 0.78rem;
 }
-
-th {
-    background: #edf2ed;
-    color: var(--dark-green);
+thead th,
+th,
+.staff-table thead th,
+.staff-table th {
+    background: var(--forest);
+    color: var(--ivory);
+    font-family: var(--heading-font);
+    font-size: 0.75rem;
+    font-weight: 700;
 }
+tbody tr { background: var(--ivory); }
+tbody tr:hover { background: #eeeed8; }
+.staff-table tbody tr { cursor: pointer; }
+.staff-table tbody tr:hover { background: #eeeed8; }
+.staff-table tbody tr.selected,
+tbody tr.selected { background: #e4e8d5; }
 
 .status {
     display: inline-block;
-    padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 12px;
-    background: #eee;
+    padding: 0.22rem 0.5rem;
+    border: 1px solid var(--soft-border);
+    border-radius: 1rem;
+    background: #e9e9e0;
+    color: var(--charcoal);
+    font-size: 0.7rem;
+    font-weight: 700;
 }
-
 .status.resolved,
 .status.approved,
-.status.active {
-    background: #d8f0dc;
-    color: #17652b;
-}
-
-.status.rejected {
-    background: #f8dddd;
-    color: #a00000;
-}
-
+.status.active { background: var(--success-bg); color: var(--success-text); }
+.status.rejected { background: var(--error-bg); color: var(--error-text); }
 .status.pending,
 .status.under_review,
-.status.in_progress {
-    background: #fff0cc;
-    color: #805600;
-}
-
-.small-btn {
-    border: none;
-    background: var(--green);
-    color: var(--white);
-    padding: 8px 11px;
-    border-radius: 5px;
-}
-
+.status.in_progress { background: var(--warning-bg); color: var(--warning-text); }
+.small-btn,
 .secondary-btn {
-    border: none;
-    background: #e8eee8;
-    color: var(--green);
-    padding: 10px 14px;
-    border-radius: 6px;
-    font-weight: bold;
+    border: 1px solid var(--forest);
+    border-radius: 0.35rem;
+    padding: 0.42rem 0.65rem;
+    background: var(--forest);
+    color: var(--ivory);
+    font-size: 0.75rem;
+    font-weight: 700;
 }
+.small-btn:hover { background: var(--forest-dark); }
+.secondary-btn { background: transparent; color: var(--forest); }
+.secondary-btn:hover { background: #e8eadb; }
 
 /* COMMUNICATION */
-
-.announcement {
-    border-left: 4px solid var(--green);
-    background: #f2f6f0;
-    padding: 11px;
-    border-radius: 6px;
-    margin-bottom: 12px;
-}
-
-.announcement small,
-.message small {
-    display: block;
-    color: #777;
-    margin-top: 7px;
-}
-
+.announcement,
 .message {
-    background: #f4f6f3;
-    padding: 13px;
-    border-radius: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--soft-border);
+    border-left: 0.25rem solid var(--forest);
+    border-radius: 0.4rem;
+    background: var(--ivory);
+    color: var(--charcoal);
     overflow-wrap: anywhere;
 }
-
-.message.private {
-    border-left: 4px solid var(--blue);
-}
-
-.message.group {
-    border-left: 4px solid var(--green);
-}
-
-.message-form {
-    display: grid;
-    gap: 12px;
-}
-
+.announcement small,
+.message small { display: block; margin-top: 0.45rem; color: var(--muted); font-size: 0.72rem; }
+.message.private { border-left-color: var(--blue); }
+.message.group { border-left-color: var(--forest); }
+.message-form { display: grid; gap: 0.75rem; }
 .message-form textarea,
 .message-form select,
 .main-content .form-group input,
 .main-content .form-group select,
 .main-content .form-group textarea {
+    display: block;
     width: 100%;
-    padding: 11px;
-    border: 1px solid #ccc;
-    border-radius: 7px;
-    background: var(--white);
-    color: var(--grey);
+    min-height: 2.45rem;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--row-border);
+    border-radius: 0.4rem;
+    background: var(--ivory);
+    color: var(--charcoal);
+    font-size: 0.82rem;
 }
-
-.message-form textarea {
-    min-height: 90px;
-    resize: vertical;
+.message-form textarea,
+.main-content .form-group textarea { min-height: 5.5rem; resize: vertical; }
+.message-form input::placeholder,
+.message-form textarea::placeholder,
+.main-content input::placeholder,
+.main-content textarea::placeholder { color: var(--muted); }
+.message-form input:focus,
+.message-form select:focus,
+.message-form textarea:focus,
+.main-content .form-group input:focus,
+.main-content .form-group select:focus,
+.main-content .form-group textarea:focus {
+    border-color: var(--forest);
+    outline: 2px solid rgba(23, 77, 42, 0.12);
 }
+.main-content .form-group label { color: var(--charcoal); }
 
-.main-content .form-group label {
-    color: var(--grey);
-}
-
-/* MODAL */
-
+/* HELPDESK MODAL */
 .modal {
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: rgba(0,0,0,.6);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 15px;
+    padding: 0.9rem;
+    background: rgba(35, 35, 35, 0.55);
 }
-
 .modal-content {
-    background: var(--white);
     width: 100%;
-    max-width: 600px;
+    max-width: 37.5rem;
     max-height: 90vh;
     overflow-y: auto;
-    border-radius: 12px;
-    padding: 22px;
+    padding: 1.35rem;
+    border: 1px solid var(--soft-border);
+    border-radius: 0.65rem;
+    background: var(--ivory);
+    color: var(--charcoal);
 }
+.modal-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.modal-header h2 { margin: 0; }
+.close-btn { border: 0; background: transparent; color: var(--charcoal); font-size: 1.6rem; line-height: 1; }
+.close-btn:hover { color: var(--forest); }
+.empty-state { padding: 1.5rem; color: var(--muted); text-align: center; font-size: 0.82rem; }
 
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 18px;
-}
-
-.close-btn {
-    border: none;
-    background: transparent;
-    font-size: 26px;
-    color: var(--grey);
-}
-
-.empty-state {
-    padding: 25px;
-    text-align: center;
-    color: #777;
-}
-
-/* MOBILE */
-
-@media(max-width:750px) {
-    .dashboard-layout {
-        display: block;
-    }
-
-    .sidebar {
-        width: 100%;
-        display: flex;
-        overflow-x: auto;
-        padding: 10px;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-    }
-
-    .sidebar button {
-        width: auto;
-        min-width: max-content;
-        margin: 0 5px 0 0;
-    }
-
-    .main-content {
-        padding: 15px;
-    }
-
-    .profile-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media(max-width:500px) {
-    .auth-card {
-        padding: 23px 18px;
-    }
-
-    .topbar {
-        padding: 6px;
-    }
-
-    .topbar h2 {
-        font-size: 0.75rem;
-    }
-
-    .main-content {
-        padding: 12px;
-    }
-
-    .card {
-        padding: 15px;
-    }
-}#staff-activities {
-    padding: 20px;
-    color: #454545;
-    font-family: Arial, sans-serif;
-}
-
-.staff-section-header h2 {
-    color: #355E3B;
-}
-
-.staff-section-header p {
-    color: #777;
-    font-size: 14px;
-}
-
-.staff-panel {
-    background: white;
-    border: 1px solid #e5e5e5;
-    border-radius: 9px;
-    padding: 20px;
-    margin: 20px 0;
-}
-
-.staff-panel h3 {
-    color: #355E3B;
-    margin-top: 0;
-}
-
-.staff-table-wrapper {
-    overflow-x: auto;
-}
-
-.staff-table {
+/* FOOTER — applies to an existing or subsequently added footer element */
+footer,
+.site-footer,
+.page-footer {
     width: 100%;
-    min-width: 650px;
-    border-collapse: collapse;
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--soft-border);
+    background: var(--ivory);
+    color: var(--charcoal);
+    text-align: center;
+    font-size: 0.75rem;
+}
+footer p,
+.site-footer p,
+.page-footer p,
+footer small,
+.site-footer small,
+.page-footer small { margin: 0; color: var(--charcoal); font-size: 0.75rem; }
+footer a,
+.site-footer a,
+.page-footer a { color: var(--charcoal); text-decoration: underline; }
+footer a:hover,
+.site-footer a:hover,
+.page-footer a:hover { color: var(--forest); }
+
+/* ACTIVITIES SECTION */
+#staff-activities { padding: 0; color: var(--charcoal); font-family: var(--body-font); }
+.staff-section-header { margin-bottom: 1rem; }
+.staff-section-header h2 { color: var(--forest); }
+.staff-section-header p { color: var(--charcoal); font-size: 0.8rem; }
+.staff-panel { margin: 1rem 0; }
+.staff-panel h3 { margin-top: 0; color: var(--forest); }
+#staffAssignmentDetails { color: var(--charcoal); font-size: 0.82rem; }
+
+/* RESPONSIVE LAYOUT */
+@media (max-width: 750px) {
+    .dashboard-layout { display: block; }
+    .sidebar {
+        display: flex;
+        width: 100%;
+        gap: 0.35rem;
+        overflow-x: auto;
+        padding: 0.55rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--soft-border);
+        -webkit-overflow-scrolling: touch;
+    }
+    .sidebar button { width: auto; min-width: max-content; margin: 0; padding: 0.55rem 0.7rem; }
+    .main-content { padding: 1rem; }
+    .profile-grid { grid-template-columns: 1fr; }
 }
 
-.staff-table th,
-.staff-table td {
-    padding: 12px;
-    border-bottom: 1px solid #eee;
-    text-align: left;
-    font-size: 13px;
-}
-
-.staff-table th {
-    background: #F5F5DC;
-    color: #355E3B;
-}
-
-.staff-table tbody tr {
-    cursor: pointer;
-}
-
-.staff-table tbody tr:hover {
-    background: #f8faf6;
+@media (max-width: 500px) {
+    body { font-size: 0.82rem; }
+    .auth-card { padding: 1.35rem 1.1rem; }
+    .topbar { padding: 0.5rem; gap: 0.4rem; }
+    .header-logo { width: 7.2rem; }
+    .topbar-brand { gap: 0.45rem; }
+    .header-text h2 { font-size: 0.75rem; }
+    .header-text small { font-size: 0.65rem; }
+    .logout-btn { padding: 0.4rem 0.55rem; font-size: 0.7rem; }
+    .main-content { padding: 0.75rem; }
+    .card, .staff-panel { padding: 0.8rem; }
+    .modal-content { padding: 0.9rem; }
+    th, td, .staff-table th, .staff-table td { padding: 0.5rem; font-size: 0.72rem; }
 }
 </style>
 </head>
@@ -751,56 +622,68 @@ th {
 
         <main class="main-content">
 
-            <!-- PROFILE -->
+            
+<!-- ==========================================
+     GOREALE STAFF PROFILE
+========================================== -->
 
-            <section id="profile" class="section active">
+<section id="profile" class="section active">
 
-                <h2>My Staff Profile</h2>
+    <div class="section-header">
 
-                <div class="card">
+        <h2>My Staff Profile</h2>
 
-                    <div class="profile-grid">
+        <p id="welcomeText">
+            Loading staff profile...
+        </p>
 
-                        <div class="profile-item">
-                            <small>Staff ID</small>
-                            <strong id="profileId">Loading...</strong>
-                        </div>
+    </div>
 
-                        <div class="profile-item">
-                            <small>Full Name</small>
-                            <strong id="profileName">Loading...</strong>
-                        </div>
+    <div class="card">
 
-                        <div class="profile-item">
-                            <small>Gender</small>
-                            <strong id="profileGender">Loading...</strong>
-                        </div>
+        <div class="profile-grid">
 
-                        <div class="profile-item">
-                            <small>Date of Birth</small>
-                            <strong id="profileDob">Loading...</strong>
-                        </div>
+            <div class="profile-item">
+                <small>Staff ID</small>
+                <strong id="profileId">Loading...</strong>
+            </div>
 
-                        <div class="profile-item">
-                            <small>Position / Role</small>
-                            <strong id="profileRole">Loading...</strong>
-                        </div>
+            <div class="profile-item">
+                <small>Full Name</small>
+                <strong id="profileName">Loading...</strong>
+            </div>
 
-                        <div class="profile-item">
-                            <small>Employment Status</small>
-                            <strong id="profileStatus">Loading...</strong>
-                        </div>
+            <div class="profile-item">
+                <small>Gender</small>
+                <strong id="profileGender">Loading...</strong>
+            </div>
 
-                        <div class="profile-item">
-                            <small>Registration Date</small>
-                            <strong id="profileCreated">Loading...</strong>
-                        </div>
+            <div class="profile-item">
+                <small>Date of Birth</small>
+                <strong id="profileDob">Loading...</strong>
+            </div>
 
-                    </div>
+            <div class="profile-item">
+                <small>Position / Role</small>
+                <strong id="profileRole">Loading...</strong>
+            </div>
 
-                </div>
+            <div class="profile-item">
+                <small>Employment Status</small>
+                <strong id="profileStatus">Loading...</strong>
+            </div>
 
-            </section>
+            <div class="profile-item">
+                <small>Registration Date</small>
+                <strong id="profileCreated">Loading...</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
 <!-- ==========================================
      STAFF MEETINGS & ASSIGNMENTS
 =========================================== -->
@@ -893,352 +776,419 @@ th {
     </div>
 
 </section>
-            <!-- HELPDESK -->
+            
 
-            <section id="helpdesk" class="section">
+            
+<!-- ==========================================
+     STAFF COMMUNICATION
+========================================== -->
 
-                <h2>Helpdesk Management</h2>
+<section id="communication" class="section">
 
-                <div class="card">
+    <h2>Staff Communication</h2>
 
-                    <p>
-                        View submitted support tickets, review their
-                        details and update their progress.
-                    </p>
 
-                    <button
-                        class="primary-btn"
-                        style="max-width:220px;margin-top:15px"
-                        onclick="loadTickets()"
+    <!-- ORGANIZATION ANNOUNCEMENTS -->
+
+    <div class="card">
+
+        <h3>Organization Announcements</h3>
+
+        <div id="announcements">
+
+            <div class="empty-state">
+                Loading announcements...
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRIVATE STAFF MESSAGES -->
+
+    <div class="card">
+
+        <h3>Staff Messages</h3>
+
+        <div id="messages">
+
+            <div class="empty-state">
+                Loading messages...
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEND PRIVATE MESSAGE -->
+
+    <div class="card">
+
+        <h3>Send a Message</h3>
+
+        <form
+            id="messageForm"
+            class="message-form"
+        >
+
+            <div class="form-group">
+
+                <label for="messageType">
+                    Message Type
+                </label>
+
+                <select id="messageType" disabled>
+
+                    <option value="private" selected>
+                        Private Staff Message
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div
+                class="form-group"
+                id="recipientGroup"
+            >
+
+                <label for="recipientStaffId">
+                    Recipient Staff ID
+                </label>
+
+                <input
+                    type="text"
+                    id="recipientStaffId"
+                    placeholder="Enter recipient Staff ID"
+                    maxlength="20"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="messageText">
+                    Your Message
+                </label>
+
+                <textarea
+                    id="messageText"
+                    maxlength="5000"
+                    rows="5"
+                    placeholder="Write your message..."
+                    required
+                ></textarea>
+
+            </div>
+
+
+            <button
+                class="primary-btn"
+                type="submit"
+            >
+                Send Message
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     GOREALE STAFF HELPDESK
+========================================== -->
+
+<section id="helpdesk" class="section">
+
+    <div class="staff-panel">
+
+        <h3>Community Helpdesk Tickets</h3>
+
+        <p>
+            Review community enquiries, handle submitted requests,
+            and update ticket progress.
+        </p>
+
+        <div class="staff-table-wrapper">
+
+            <table class="staff-table">
+
+                <thead>
+                    <tr>
+                        <th>Ticket Number</th>
+                        <th>Applicant</th>
+                        <th>Subject</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ticketTableBody">
+
+                    <tr>
+                        <td colspan="6">
+                            Loading tickets...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         TICKET DETAILS MODAL
+    ======================================= -->
+
+    <div
+        id="ticketModal"
+        class="modal hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ticketModalTitle"
+    >
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h2 id="ticketModalTitle">
+                    Ticket Details
+                </h2>
+
+                <button
+                    type="button"
+                    class="close-btn"
+                    onclick="closeTicketModal()"
+                    aria-label="Close"
+                >
+                    &times;
+                </button>
+
+            </div>
+
+
+            <!-- TICKET INFORMATION -->
+
+            <div id="ticketDetails">
+
+                <p>Loading ticket information...</p>
+
+            </div>
+
+
+            <!-- TICKET UPDATE FORM -->
+
+            <form id="ticketUpdateForm">
+
+                <input
+                    type="hidden"
+                    id="ticketNumber"
+                >
+
+
+                <div class="form-group">
+
+                    <label for="ticketStatus">
+                        Update Ticket Status
+                    </label>
+
+                    <select
+                        id="ticketStatus"
+                        required
                     >
-                        Refresh Tickets
-                    </button>
+
+                        <option value="pending">
+                            Pending
+                        </option>
+
+                        <option value="under_review">
+                            Under Review
+                        </option>
+
+                        <option value="in_progress">
+                            In Progress
+                        </option>
+
+                        <option value="resolved">
+                            Resolved
+                        </option>
+
+                        <option value="rejected">
+                            Rejected
+                        </option>
+
+                    </select>
 
                 </div>
 
-                <div class="table-wrapper">
 
-                    <table>
+                <div class="form-group">
 
-                        <thead>
-                            <tr>
-                                <th>Ticket Number</th>
-                                <th>Applicant</th>
-                                <th>Subject</th>
-                                <th>Priority</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
+                    <label for="resolutionNote">
+                        Resolution / Handling Notes
+                    </label>
 
-                        <tbody id="ticketTableBody">
-                            <tr>
-                                <td colspan="6" class="empty-state">
-                                    Loading tickets...
-                                </td>
-                            </tr>
-                        </tbody>
-
-                    </table>
+                    <textarea
+                        id="resolutionNote"
+                        rows="4"
+                        maxlength="10000"
+                        placeholder="Write your response or resolution notes..."
+                    ></textarea>
 
                 </div>
 
-            </section>
 
-            <!-- COMMUNICATION -->
+                <div class="form-group">
 
-            <section id="communication" class="section">
+                    <label for="ticketSolvedBy">
+                        Previously Handled By
+                    </label>
 
-                <h2>Staff Communication</h2>
-
-                <div class="card">
-
-                    <h3>Organization Announcements</h3>
-
-                    <div id="announcements">
-                        <div class="empty-state">
-                            Loading announcements...
-                        </div>
-                    </div>
+                    <input
+                        type="text"
+                        id="ticketSolvedBy"
+                        readonly
+                    >
 
                 </div>
 
-                <div class="card">
 
-                    <h3>Staff Messages</h3>
+                <button
+                    class="primary-btn"
+                    type="submit"
+                >
+                    Save Ticket Update
+                </button>
 
-                    <div id="messages">
-                        <div class="empty-state">
-                            Loading messages...
-                        </div>
-                    </div>
+            </form>
 
-                </div>
+        </div>
 
-                <div class="card">
-
-                    <h3>Send a Message</h3>
-
-                    <form id="messageForm" class="message-form">
-
-                        <div class="form-group">
-                            <label for="messageType">Message Type</label>
-
-                            <select id="messageType" disabled>
-                                <option value="private" selected>
-                                    Private Staff Message
-                                </option>
-                            </select>
-                        </div>
-
-                        <div
-                            class="form-group"
-                            id="recipientGroup"
-                        >
-                            <label for="recipientStaffId">
-                                Recipient Staff ID
-                            </label>
-
-                            <input
-                                type="text"
-                                id="recipientStaffId"
-                                placeholder="Enter recipient Staff ID"
-                            >
-                        </div>
-
-                        <div class="form-group">
-                            <label for="messageText">Your Message</label>
-
-                            <textarea
-                                id="messageText"
-                                maxlength="5000"
-                                placeholder="Write your message..."
-                                required
-                            ></textarea>
-                        </div>
-
-                        <button class="primary-btn" type="submit">
-                            Send Message
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </section>
-
-            <!-- SECURITY -->
-
-            <section id="security" class="section">
-
-                <h2>Account Security</h2>
-
-                <div class="card">
-
-                    <h3>Change My PIN</h3>
-
-                    <p style="margin:8px 0 18px">
-                        Update your private six-digit PIN.
-                    </p>
-
-                    <div id="securityPinNotice" class="notice"></div>
-
-                    <form id="securityPinForm">
-
-                        <div class="form-group">
-                            <label for="currentPin">Current PIN</label>
-                            <input
-                                type="password"
-                                id="currentPin"
-                                maxlength="6"
-                                inputmode="numeric"
-                                pattern="[0-9]{6}"
-                                required
-                            >
-                        </div>
-
-                        <div class="form-group">
-                            <label for="changedPin">New PIN</label>
-                            <input
-                                type="password"
-                                id="changedPin"
-                                maxlength="6"
-                                inputmode="numeric"
-                                pattern="[0-9]{6}"
-                                required
-                            >
-                        </div>
-
-                        <div class="form-group">
-                            <label for="confirmChangedPin">
-                                Confirm New PIN
-                            </label>
-                            <input
-                                type="password"
-                                id="confirmChangedPin"
-                                maxlength="6"
-                                inputmode="numeric"
-                                pattern="[0-9]{6}"
-                                required
-                            >
-                        </div>
-
-                        <button class="primary-btn" type="submit">
-                            Update PIN
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </section>
-
-        </main>
     </div>
-</div>
 
-<!-- TICKET DETAILS MODAL -->
+</section>
+            
+<!-- SECURITY -->
 
-<div
-    id="ticketModal"
-    class="modal hidden"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="ticketModalTitle"
->
-    <div class="modal-content">
+<section id="security" class="section">
 
-        <div class="modal-header">
+    <h2>Account Security</h2>
 
-            <h2 id="ticketModalTitle">Ticket Details</h2>
+    <div class="card">
 
-            <button
-                class="close-btn"
-                onclick="closeTicketModal()"
-                aria-label="Close"
-            >
-                &times;
-            </button>
+        <h3>Change My PIN</h3>
 
-        </div>
+        <p style="margin:8px 0 18px">
+            Update your private six-digit PIN.
+            Keep your PIN confidential.
+        </p>
 
-        <div id="ticketDetails">
-            <p>Loading ticket information...</p>
-        </div>
+        <div
+            id="securityPinNotice"
+            class="notice"
+            role="status"
+            aria-live="polite"
+        ></div>
 
-        <form id="ticketUpdateForm">
-
-            <input type="hidden" id="ticketNumber">
+        <form id="securityPinForm">
 
             <div class="form-group">
-                <label for="ticketStatus">Update Ticket Status</label>
 
-                <select id="ticketStatus" required>
-                    <option value="pending">Pending</option>
-                    <option value="under_review">Under Review</option>
-                    <option value="in_progress">In Progress</option>
-                    <option value="resolved">Resolved</option>
-                    <option value="rejected">Rejected</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="resolutionNote">
-                    Resolution / Handling Notes
+                <label for="currentPin">
+                    Current PIN
                 </label>
 
-                <textarea
-                    id="resolutionNote"
-                    rows="4"
-                    placeholder="Write your response or resolution notes..."
-                ></textarea>
+                <input
+                    type="password"
+                    id="currentPin"
+                    name="currentPin"
+                    maxlength="6"
+                    minlength="6"
+                    inputmode="numeric"
+                    pattern="[0-9]{6}"
+                    autocomplete="current-password"
+                    placeholder="Enter current six-digit PIN"
+                    required
+                >
+
             </div>
 
             <div class="form-group">
-                <label for="ticketSolvedBy">Handled By</label>
-                <input type="text" id="ticketSolvedBy" readonly>
+
+                <label for="changedPin">
+                    New PIN
+                </label>
+
+                <input
+                    type="password"
+                    id="changedPin"
+                    name="newPin"
+                    maxlength="6"
+                    minlength="6"
+                    inputmode="numeric"
+                    pattern="[0-9]{6}"
+                    autocomplete="new-password"
+                    placeholder="Enter new six-digit PIN"
+                    required
+                >
+
             </div>
 
-            <button class="primary-btn" type="submit">
-                Save Ticket Update
+            <div class="form-group">
+
+                <label for="confirmChangedPin">
+                    Confirm New PIN
+                </label>
+
+                <input
+                    type="password"
+                    id="confirmChangedPin"
+                    name="confirmPin"
+                    maxlength="6"
+                    minlength="6"
+                    inputmode="numeric"
+                    pattern="[0-9]{6}"
+                    autocomplete="new-password"
+                    placeholder="Confirm your new PIN"
+                    required
+                >
+
+            </div>
+
+            <button
+                class="primary-btn"
+                type="submit"
+            >
+                Update PIN
             </button>
 
         </form>
 
     </div>
-</div>
 
-<!-- TICKET DETAILS MODAL -->
+</section>
 
-<div
-    id="ticketModal"
-    class="modal hidden"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="ticketModalTitle"
->
-    <div class="modal-content">
 
-        <div class="modal-header">
+        
+</main>
 
-            <h2 id="ticketModalTitle">Ticket Details</h2>
 
-            <button
-                class="close-btn"
-                onclick="closeTicketModal()"
-                aria-label="Close"
-            >
-                &times;
-            </button>
 
-        </div>
 
-        <div id="ticketDetails">
-            <p>Loading ticket information...</p>
-        </div>
-
-        <form id="ticketUpdateForm">
-
-            <input type="hidden" id="ticketNumber">
-
-            <div class="form-group">
-                <label for="ticketStatus">Update Ticket Status</label>
-
-                <select id="ticketStatus" required>
-                    <option value="pending">Pending</option>
-                    <option value="under_review">Under Review</option>
-                    <option value="in_progress">In Progress</option>
-                    <option value="resolved">Resolved</option>
-                    <option value="rejected">Rejected</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="resolutionNote">
-                    Resolution / Handling Notes
-                </label>
-
-                <textarea
-                    id="resolutionNote"
-                    rows="4"
-                    placeholder="Write your response or resolution notes..."
-                ></textarea>
-            </div>
-
-            <div class="form-group">
-                <label for="ticketSolvedBy">Handled By</label>
-                <input type="text" id="ticketSolvedBy" readonly>
-            </div>
-
-            <button class="primary-btn" type="submit">
-                Save Ticket Update
-            </button>
-
-        </form>
-
-    </div>
-</div>
 <script>
+"use strict";
 
 /* =====================================================
    GOREALE AGRICULTURAL INNOVATORS
@@ -1246,7 +1196,6 @@ th {
    Authenticated Staff Portal
 ===================================================== */
 
-"use strict";
 
 // =====================================================
 // 1. BACKEND CONFIGURATION
@@ -1255,59 +1204,90 @@ th {
 const API_BASE_URL = "https://goreale-backend.onrender.com";
 
 const STAFF_API = {
+
+    // STAFF AUTHENTICATION
     me: "/api/staff/me",
     logout: "/api/staff/logout",
     changePin: "/api/staff/change-pin",
 
+    // HELPDESK
     tickets: "/api/staff/helpdesk/tickets",
 
+    // STAFF COMMUNICATION
     messages: "/api/staff/messages",
     announcements: "/api/staff/announcements",
 
+    // STAFF ACTIVITIES
     meetings: "/api/staff/meetings",
     assignments: "/api/staff/assignments"
-};
 
-let currentStaff = null;
-let assignmentsCache = [];
-let dashboardInitialized = false;
-let activitiesInitialized = false;
-let sessionCheckRunning = false;
+};
 
 
 // =====================================================
-// 2. GENERAL HELPERS
+// 2. GLOBAL DASHBOARD STATE
+// =====================================================
+
+let currentStaff = null;
+
+let assignmentsCache = [];
+
+let dashboardInitialized = false;
+
+let activitiesInitialized = false;
+
+let sessionCheckRunning = false;
+
+let currentTicket = null;
+
+
+// =====================================================
+// 3. GENERAL HELPERS
 // =====================================================
 
 function getElement(id) {
+
     return document.getElementById(id);
+
 }
+
 
 function escapeHTML(value) {
 
     return String(value ?? "").replace(/[&<>"']/g, char => ({
+
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#039;"
+
     })[char]);
 
 }
 
+
+// Validate exactly six numeric digits.
+
 function validPin(pin) {
-    return /^\d{6}$/.test(pin);
+
+    return /^[0-9]{6}$/.test(String(pin || ""));
+
 }
 
-// Accepts the GAIUSIN-1234 format as well as other
-// alphanumeric GAI identifiers.
+
+// Accept GAIUSIN-1234 and other alphanumeric GAI identifiers.
+
 function validStaffId(id) {
 
     return /^GAI[A-Z0-9-]{4,20}$/.test(
+
         String(id || "").trim().toUpperCase()
+
     );
 
 }
+
 
 function formatDate(value) {
 
@@ -1316,32 +1296,44 @@ function formatDate(value) {
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) {
+
         return "Not available";
+
     }
 
     return date.toLocaleString("en-KE");
 
 }
 
+
 function formatActivityDate(value) {
 
     if (!value) return "—";
 
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(value))
+
         ? new Date(value + "T00:00:00")
+
         : new Date(value);
 
     if (Number.isNaN(date.getTime())) {
+
         return escapeHTML(value);
+
     }
 
     return date.toLocaleDateString("en-KE", {
+
         day: "2-digit",
+
         month: "short",
+
         year: "numeric"
+
     });
 
 }
+
 
 function formatTime(value) {
 
@@ -1350,14 +1342,19 @@ function formatTime(value) {
     const parts = String(value).split(":");
 
     if (parts.length < 2) {
+
         return escapeHTML(value);
+
     }
 
     let hours = Number(parts[0]);
+
     const minutes = parts[1];
 
     if (!Number.isInteger(hours) || hours < 0 || hours > 23) {
+
         return escapeHTML(value);
+
     }
 
     const period = hours >= 12 ? "PM" : "AM";
@@ -1368,6 +1365,7 @@ function formatTime(value) {
 
 }
 
+
 function showNotice(id, message, type = "error") {
 
     const element = getElement(id);
@@ -1375,9 +1373,11 @@ function showNotice(id, message, type = "error") {
     if (!element) return;
 
     element.textContent = message;
+
     element.className = "notice " + type;
 
 }
+
 
 function clearNotice(id) {
 
@@ -1386,16 +1386,20 @@ function clearNotice(id) {
     if (!element) return;
 
     element.textContent = "";
+
     element.className = "notice";
 
 }
+
 
 function setHTML(id, html) {
 
     const element = getElement(id);
 
     if (element) {
+
         element.innerHTML = html;
+
     }
 
 }
@@ -1403,13 +1407,15 @@ function setHTML(id, html) {
 
 
 // =====================================================
-// 3. CENTRAL STAFF API REQUEST HANDLER
+// 4. CENTRAL STAFF API REQUEST HANDLER
 // =====================================================
 
 async function apiRequest(endpoint, options = {}) {
 
     const url = endpoint.startsWith("http")
+
         ? endpoint
+
         : API_BASE_URL + endpoint;
 
     let response;
@@ -1425,13 +1431,17 @@ async function apiRequest(endpoint, options = {}) {
             cache: "no-store",
 
             headers: {
+
                 "Accept": "application/json",
 
                 ...(options.body ? {
+
                     "Content-Type": "application/json"
+
                 } : {}),
 
                 ...(options.headers || {})
+
             }
 
         });
@@ -1441,7 +1451,9 @@ async function apiRequest(endpoint, options = {}) {
         console.error("STAFF NETWORK ERROR:", error);
 
         throw new Error(
+
             "Unable to connect to the GOREALE server. Check your internet connection."
+
         );
 
     }
@@ -1449,15 +1461,22 @@ async function apiRequest(endpoint, options = {}) {
     let result = {};
 
     try {
+
         result = await response.json();
+
     } catch {
+
         result = {};
+
     }
 
     console.log("GOREALE STAFF API:", {
+
         endpoint: url,
+
         status: response.status,
         response: result
+
     });
 
     if (response.status === 401 || response.status === 403) {
@@ -1465,8 +1484,11 @@ async function apiRequest(endpoint, options = {}) {
         currentStaff = null;
 
         throw new Error(
+
             result.message ||
+
             "Your staff session is not active. Please log in."
+
         );
 
     }
@@ -1474,9 +1496,13 @@ async function apiRequest(endpoint, options = {}) {
     if (!response.ok) {
 
         throw new Error(
+
             result.message ||
+
             result.error ||
+
             `Server request failed (${response.status}).`
+
         );
 
     }
@@ -1488,7 +1514,7 @@ async function apiRequest(endpoint, options = {}) {
 
 
 // =====================================================
-// 4. AUTHENTICATION HELPERS
+// 5. AUTHENTICATION HELPERS
 // =====================================================
 
 function requiresPinChange(result) {
@@ -1510,8 +1536,9 @@ function requiresPinChange(result) {
 }
 
 
+
 // =====================================================
-// 5. VERIFY STAFF SESSION
+// 6. VERIFY STAFF SESSION AND LOAD DASHBOARD
 // =====================================================
 
 async function loadDashboard() {
@@ -1521,49 +1548,80 @@ async function loadDashboard() {
     if (result.success === false) {
 
         throw new Error(
+
             result.message || "Staff authentication failed."
+
         );
 
     }
 
     currentStaff = result.staff || result;
 
+    // -----------------------------------------
+    // CHECK FIRST-TIME PIN CHANGE REQUIREMENT
+    // -----------------------------------------
+
     if (requiresPinChange(result)) {
 
-        window.location.replace("/staff-login.html?setup=1");
+        window.location.replace(
+
+            "/staff-login.html?setup=1"
+
+        );
 
         return false;
 
     }
 
+    // -----------------------------------------
+    // VERIFY STAFF PROFILE
+    // -----------------------------------------
+
     if (!currentStaff || !(
+
         currentStaff.staff_id ||
+
         currentStaff.staffId
+
     )) {
 
         throw new Error(
+
             "The server did not return a valid staff profile."
+
         );
 
     }
+
+    // -----------------------------------------
+    // DISPLAY DASHBOARD
+    // -----------------------------------------
 
     const dashboard = getElement("dashboard");
 
     if (!dashboard) {
 
         throw new Error(
+
             "Dashboard container #dashboard was not found."
+
         );
 
     }
 
     dashboard.classList.remove("hidden");
 
+    // -----------------------------------------
+    // RENDER STAFF PROFILE
+    // -----------------------------------------
+
     renderProfile(currentStaff);
 
     dashboardInitialized = true;
 
-    // Load dashboard information only after authentication.
+    // -----------------------------------------
+    // LOAD DASHBOARD INFORMATION
+    // -----------------------------------------
 
     await Promise.allSettled([
 
@@ -1573,7 +1631,9 @@ async function loadDashboard() {
 
     ]);
 
-    // Initialize meetings and assignments after authentication.
+    // -----------------------------------------
+    // INITIALIZE MEETINGS AND ASSIGNMENTS
+    // -----------------------------------------
 
     initializeStaffActivities();
 
@@ -1584,42 +1644,131 @@ async function loadDashboard() {
 
 
 // =====================================================
-// 6. STAFF PROFILE
+// 7. STAFF PROFILE
 // =====================================================
 
 function renderProfile(staff) {
 
     if (!staff) {
-        throw new Error("Staff profile data is missing.");
+
+        console.error("Staff profile data is missing.");
+
+        return;
+
     }
 
     const staffId = staff.staff_id || staff.staffId;
+
     const fullName = staff.full_name || staff.fullName;
 
     const fields = {
+
         welcomeText: "Welcome, " + (fullName || "Staff Member"),
+
         profileId: staffId || "Not available",
+
         profileName: fullName || "Not available",
+
         profileGender: staff.gender || "Not available",
+
         profileDob: formatDate(staff.dob),
+
         profileRole: staff.role || "Not available",
+
         profileStatus: staff.status || "Not available",
-        profileCreated: formatDate(staff.created_at || staff.createdAt)
+
+        profileCreated: formatDate(
+            staff.created_at || staff.createdAt
+        )
+
     };
 
     Object.entries(fields).forEach(([id, value]) => {
+
         const element = getElement(id);
 
         if (element) {
+
             element.textContent = value;
+
         }
+
     });
 
 }
 
 
+
 // =====================================================
-// 7. DASHBOARD NAVIGATION
+// 8. LOAD LOGGED-IN STAFF PROFILE
+// GET /api/staff/me
+//
+// Retained for manual profile refresh.
+// The central dashboard initializer uses loadDashboard().
+// =====================================================
+
+async function loadStaffProfile() {
+
+    try {
+
+        const data = await apiRequest(STAFF_API.me);
+
+        if (!data.success) {
+
+            throw new Error(
+
+                data.message || "Unable to retrieve staff profile."
+
+            );
+
+        }
+
+        currentStaff = data.staff || data;
+
+        renderProfile(currentStaff);
+
+        if (requiresPinChange(data)) {
+
+            window.location.replace(
+                "/staff-login.html?setup=1"
+            );
+
+            return;
+
+        }
+
+        console.log(
+            "Staff profile successfully populated."
+        );
+
+        return currentStaff;
+
+    } catch (error) {
+
+        console.error(
+            "Staff profile loading failed:",
+            error
+        );
+
+        const welcome = getElement("welcomeText");
+
+        if (welcome) {
+
+            welcome.textContent =
+                "Unable to load staff profile.";
+
+        }
+
+        throw error;
+
+    }
+
+}
+
+
+
+// =====================================================
+// 9. DASHBOARD NAVIGATION
 // =====================================================
 
 function showSection(sectionId, button) {
@@ -1627,53 +1776,86 @@ function showSection(sectionId, button) {
     const target = getElement(sectionId);
 
     if (!target) {
-        console.error("Dashboard section not found:", sectionId);
+
+        console.error(
+            "Dashboard section not found:",
+            sectionId
+        );
+
         return;
+
     }
 
     document.querySelectorAll(".section").forEach(section => {
+
         section.classList.remove("active");
+
     });
 
     document.querySelectorAll(".sidebar button").forEach(item => {
+
         item.classList.remove("active");
+
     });
 
     target.classList.add("active");
 
     if (button) {
+
         button.classList.add("active");
+
     } else {
+
         const matchingButton = document.querySelector(
             `.sidebar button[onclick*="${sectionId}"]`
         );
 
         if (matchingButton) {
+
             matchingButton.classList.add("active");
+
         }
+
     }
+
+    // Refresh helpdesk when opened.
 
     if (sectionId === "helpdesk") {
+
         loadTickets();
+
     }
+
+    // Refresh communication when opened.
 
     if (sectionId === "communication") {
+
         loadMessages();
+
     }
 
+    // Refresh activities when opened.
+
     if (
+
         sectionId === "staff-activities" ||
+
         sectionId === "meetings" ||
+
         sectionId === "assignments"
+
     ) {
+
         refreshStaffActivities();
+
     }
 
 }
 
 
+
 // =====================================================
-// 8. HELPDESK - LOAD TICKETS
+// 10. STAFF HELPDESK - LOAD TICKETS
 // =====================================================
 
 async function loadTickets() {
@@ -1683,9 +1865,11 @@ async function loadTickets() {
     if (!tbody) return;
 
     tbody.innerHTML = `
+
         <tr>
             <td colspan="6">Loading tickets...</td>
         </tr>
+
     `;
 
     try {
@@ -1693,66 +1877,118 @@ async function loadTickets() {
         const result = await apiRequest(STAFF_API.tickets);
 
         const tickets = Array.isArray(result)
+
             ? result
+
             : Array.isArray(result?.tickets)
+
                 ? result.tickets
-                : Array.isArray(result?.data)
-                    ? result.data
-                    : [];
+
+                : [];
 
         if (!tickets.length) {
+
             tbody.innerHTML = `
+
                 <tr>
-                    <td colspan="6">No helpdesk tickets available.</td>
+                    <td colspan="6">
+                        No helpdesk tickets available.
+                    </td>
                 </tr>
+
             `;
+
             return;
+
         }
 
         tbody.innerHTML = tickets.map(ticket => {
 
             const number = ticket.ticket_number || "";
 
+            const status = String(
+                ticket.status || "pending"
+            );
+
             return `
+
                 <tr>
-                    <td>${escapeHTML(number)}</td>
-                    <td>${escapeHTML(ticket.name)}</td>
-                    <td>${escapeHTML(ticket.subject)}</td>
-                    <td>${escapeHTML(ticket.priority)}</td>
+
                     <td>
-                        <span class="status ${escapeHTML(ticket.status)}">
-                            ${escapeHTML(ticket.status)}
-                        </span>
+                        ${escapeHTML(number)}
                     </td>
+
                     <td>
+                        ${escapeHTML(
+                            ticket.name || "Not provided"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            ticket.subject || "No subject"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            ticket.priority || "normal"
+                        )}
+                    </td>
+
+                    <td>
+
+                        <span class="status ${escapeHTML(status)}">
+
+                            ${escapeHTML(
+                                status.replace(/_/g, " ").toUpperCase()
+                            )}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
                         <button
                             type="button"
                             class="small-btn"
                             data-ticket="${escapeHTML(number)}">
+
                             View
+
                         </button>
+
                     </td>
+
                 </tr>
+
             `;
 
         }).join("");
 
         tbody.querySelectorAll("[data-ticket]").forEach(button => {
+
             button.addEventListener("click", () => {
+
                 openTicket(button.dataset.ticket);
+
             });
+
         });
 
     } catch (error) {
 
-        console.error("TICKET ERROR:", error);
+        console.error("TICKET LOADING ERROR:", error);
 
         tbody.innerHTML = `
+
             <tr>
                 <td colspan="6">
                     ${escapeHTML(error.message)}
                 </td>
             </tr>
+
         `;
 
     }
@@ -1760,36 +1996,78 @@ async function loadTickets() {
 }
 
 
+
 // =====================================================
-// 9. HELPDESK - OPEN TICKET
+// 11. OPEN SINGLE HELPDESK TICKET
 // =====================================================
 
 async function openTicket(ticketNumber) {
 
     const modal = getElement("ticketModal");
+
     const details = getElement("ticketDetails");
 
-    if (!modal || !details) return;
+    if (!modal || !details || !ticketNumber) return;
 
     modal.classList.remove("hidden");
+
     details.textContent = "Loading ticket details...";
+
+    currentTicket = null;
+
+    const form = getElement("ticketUpdateForm");
+
+    if (form) {
+
+        form.reset();
+
+    }
 
     try {
 
         const result = await apiRequest(
+
             STAFF_API.tickets + "/" +
             encodeURIComponent(ticketNumber)
+
         );
 
         const ticket = result.ticket || result.data || result;
 
+        if (!ticket || !ticket.ticket_number) {
+
+            throw new Error(
+                "Ticket information is incomplete."
+            );
+
+        }
+
+        currentTicket = ticket;
+
+        // -------------------------------------
+        // POPULATE TICKET UPDATE FORM
+        // -------------------------------------
+
         const fields = {
-            ticketNumber: ticket.ticket_number || ticketNumber,
+
+            ticketNumber: ticket.ticket_number,
+
             ticketStatus: ticket.status || "pending",
+
             resolutionNote: ticket.resolution_note || "",
+
             ticketSolvedBy:
+
+                ticket.handled_by_name ||
+
+                ticket.handled_by_staff_id ||
+
                 currentStaff?.full_name ||
-                currentStaff?.fullName || ""
+
+                currentStaff?.fullName ||
+
+                "Not yet assigned"
+
         };
 
         Object.entries(fields).forEach(([id, value]) => {
@@ -1797,70 +2075,174 @@ async function openTicket(ticketNumber) {
             const element = getElement(id);
 
             if (element) {
+
                 element.value = value;
+
             }
 
         });
 
+        // -------------------------------------
+        // DISPLAY TICKET DETAILS
+        // -------------------------------------
+
         details.innerHTML = `
+
             <div class="profile-grid">
 
                 <div class="profile-item">
+
                     <small>Ticket Number</small>
-                    <strong>${escapeHTML(ticket.ticket_number)}</strong>
+
+                    <strong>
+                        ${escapeHTML(ticket.ticket_number)}
+                    </strong>
+
                 </div>
 
                 <div class="profile-item">
+
                     <small>Applicant</small>
-                    <strong>${escapeHTML(ticket.name)}</strong>
+
+                    <strong>
+                        ${escapeHTML(ticket.name || "Not provided")}
+                    </strong>
+
                 </div>
 
                 <div class="profile-item">
+
                     <small>Email</small>
-                    <strong>${escapeHTML(ticket.email)}</strong>
+
+                    <strong>
+                        ${escapeHTML(ticket.email || "Not provided")}
+                    </strong>
+
                 </div>
 
                 <div class="profile-item">
+
                     <small>Phone</small>
-                    <strong>${escapeHTML(ticket.phone)}</strong>
+
+                    <strong>
+                        ${escapeHTML(ticket.phone || "Not provided")}
+                    </strong>
+
                 </div>
 
                 <div class="profile-item">
+
                     <small>Category</small>
-                    <strong>${escapeHTML(ticket.category)}</strong>
+
+                    <strong>
+                        ${escapeHTML(ticket.category || "Not specified")}
+                    </strong>
+
                 </div>
 
                 <div class="profile-item">
+
                     <small>Priority</small>
-                    <strong>${escapeHTML(ticket.priority)}</strong>
+
+                    <strong>
+                        ${escapeHTML(ticket.priority || "normal")}
+                    </strong>
+
                 </div>
 
                 <div class="profile-item">
+
                     <small>Submitted</small>
-                    <strong>${escapeHTML(formatDate(ticket.created_at))}</strong>
+
+                    <strong>
+                        ${escapeHTML(formatDate(ticket.created_at))}
+                    </strong>
+
                 </div>
 
                 <div class="profile-item">
+
                     <small>Current Status</small>
-                    <strong>${escapeHTML(ticket.status)}</strong>
+
+                    <strong>
+
+                        ${escapeHTML(
+                            String(ticket.status || "pending")
+                                .replace(/_/g, " ")
+                                .toUpperCase()
+                        )}
+
+                    </strong>
+
+                </div>
+
+                <div class="profile-item">
+
+                    <small>Previously Handled By</small>
+
+                    <strong>
+
+                        ${escapeHTML(
+                            ticket.handled_by_name ||
+                            ticket.handled_by_staff_id ||
+                            "Not yet handled"
+                        )}
+
+                    </strong>
+
                 </div>
 
             </div>
 
             <div class="profile-item" style="margin:15px 0">
+
                 <small>Subject</small>
-                <strong>${escapeHTML(ticket.subject)}</strong>
+
+                <strong>
+                    ${escapeHTML(ticket.subject || "No subject")}
+                </strong>
+
             </div>
 
             <div class="profile-item">
+
                 <small>Description</small>
-                <p>${escapeHTML(ticket.description)}</p>
+
+                <p style="
+                    white-space:pre-wrap;
+                    overflow-wrap:anywhere;
+                ">
+
+                    ${escapeHTML(ticket.description || "No description")}
+
+                </p>
+
             </div>
+
+            ${
+                ticket.admin_reply
+                ? `
+
+                    <div class="profile-item">
+
+                        <small>Administrator Reply</small>
+
+                        <p>
+                            ${escapeHTML(ticket.admin_reply)}
+                        </p>
+
+                    </div>
+
+                `
+                : ""
+            }
+
         `;
 
     } catch (error) {
 
         console.error("OPEN TICKET ERROR:", error);
+
         details.textContent = error.message;
 
     }
@@ -1870,7 +2252,7 @@ async function openTicket(ticketNumber) {
 
 
 // =====================================================
-// 10. CLOSE TICKET MODAL
+// 12. CLOSE HELPDESK TICKET MODAL
 // =====================================================
 
 function closeTicketModal() {
@@ -1878,21 +2260,30 @@ function closeTicketModal() {
     const modal = getElement("ticketModal");
 
     if (modal) {
+
         modal.classList.add("hidden");
+
     }
+
+    currentTicket = null;
 
 }
 
 
+
 // =====================================================
-// 11. UPDATE HELPDESK TICKET
+// 13. INITIALIZE HELPDESK UPDATE FORM
 // =====================================================
 
 function initializeTicketUpdateForm() {
 
     const form = getElement("ticketUpdateForm");
 
-    if (!form || form.dataset.initialized === "true") return;
+    if (!form || form.dataset.initialized === "true") {
+
+        return;
+
+    }
 
     form.dataset.initialized = "true";
 
@@ -1900,32 +2291,65 @@ function initializeTicketUpdateForm() {
 
         event.preventDefault();
 
-        const ticketNumber = getElement("ticketNumber")?.value;
-        const status = getElement("ticketStatus")?.value;
+        const ticketNumber =
+            getElement("ticketNumber")?.value;
+
+        const status =
+            getElement("ticketStatus")?.value;
 
         const resolutionNote =
-            getElement("resolutionNote")?.value.trim();
+            getElement("resolutionNote")?.value.trim() || "";
 
-        const button = this.querySelector("button[type='submit']");
+        const button = form.querySelector(
+            "button[type='submit']"
+        );
 
-        if (!ticketNumber || !button) return;
+        if (!ticketNumber || !button) {
+
+            alert("Please open a valid ticket first.");
+
+            return;
+
+        }
+
+        const originalText = button.textContent;
 
         button.disabled = true;
+
         button.textContent = "Saving...";
 
         try {
 
-            await apiRequest(
+            const result = await apiRequest(
+
                 STAFF_API.tickets + "/" +
                 encodeURIComponent(ticketNumber),
+
                 {
+
                     method: "PATCH",
+
                     body: JSON.stringify({
+
                         status,
+
                         resolutionNote
+
                     })
+
                 }
+
             );
+
+            if (result.success !== true) {
+
+                throw new Error(
+
+                    result.message || "Unable to update ticket."
+
+                );
+
+            }
 
             alert("Ticket updated successfully.");
 
@@ -1936,12 +2360,14 @@ function initializeTicketUpdateForm() {
         } catch (error) {
 
             console.error("TICKET UPDATE ERROR:", error);
+
             alert(error.message);
 
         } finally {
 
             button.disabled = false;
-            button.textContent = "Save Ticket Update";
+
+            button.textContent = originalText;
 
         }
 
@@ -1950,89 +2376,220 @@ function initializeTicketUpdateForm() {
 }
 
 
+
 // =====================================================
-// 12. COMMUNICATION - LOAD MESSAGES
+// 14. STAFF COMMUNICATION
+// LOAD MESSAGES AND ANNOUNCEMENTS
 // =====================================================
 
 async function loadMessages() {
 
     const messagesBox = getElement("messages");
+
     const announcementsBox = getElement("announcements");
 
     if (!messagesBox || !announcementsBox) return;
 
     messagesBox.innerHTML = `
-        <div class="empty-state">Loading messages...</div>
+
+        <div class="empty-state">
+            Loading messages...
+        </div>
+
     `;
 
     announcementsBox.innerHTML = `
-        <div class="empty-state">Loading announcements...</div>
+
+        <div class="empty-state">
+            Loading announcements...
+        </div>
+
     `;
 
     try {
 
-        const [messageResult, announcementResult] =
-            await Promise.all([
-                apiRequest(STAFF_API.messages),
-                apiRequest(STAFF_API.announcements)
-            ]);
+        const [
+            messageResult,
+            announcementResult
+        ] = await Promise.all([
+
+            apiRequest(STAFF_API.messages),
+
+            apiRequest(STAFF_API.announcements)
+
+        ]);
+
+        // -------------------------------------
+        // NORMALIZE API RESPONSES
+        // -------------------------------------
 
         const messages = Array.isArray(messageResult)
+
             ? messageResult
+
             : Array.isArray(messageResult?.messages)
+
                 ? messageResult.messages
+
                 : [];
 
         const announcements = Array.isArray(announcementResult)
+
             ? announcementResult
+
             : Array.isArray(announcementResult?.announcements)
+
                 ? announcementResult.announcements
+
                 : [];
 
+        // -------------------------------------
+        // DISPLAY ANNOUNCEMENTS
+        // -------------------------------------
+
         announcementsBox.innerHTML = announcements.length
+
             ? announcements.map(item => `
+
                 <div class="announcement">
-                    <strong>${escapeHTML(item.title)}</strong>
-                    <p style="margin-top:8px">
-                        ${escapeHTML(item.message)}
+
+                    <strong>
+
+                        ${escapeHTML(
+                            item.title || "Announcement"
+                        )}
+
+                    </strong>
+
+                    <p style="
+                        margin-top:8px;
+                        white-space:pre-wrap;
+                        overflow-wrap:anywhere;
+                    ">
+
+                        ${escapeHTML(item.message || "")}
+
                     </p>
+
                     <small>
-                        ${escapeHTML(item.author_name || "GOREALE Administration")}
-                        • ${escapeHTML(formatDate(item.created_at))}
+
+                        ${escapeHTML(
+                            item.author_name ||
+                            item.created_by_name ||
+                            "GOREALE Administration"
+                        )}
+
+                        •
+
+                        ${escapeHTML(
+                            formatDate(item.created_at)
+                        )}
+
                     </small>
+
                 </div>
+
             `).join("")
-            : `<div class="empty-state">No announcements yet.</div>`;
+
+            : `
+
+                <div class="empty-state">
+                    No announcements yet.
+                </div>
+
+            `;
+
+
+        // -------------------------------------
+        // DISPLAY PRIVATE MESSAGES
+        // -------------------------------------
+
+        const myStaffId = String(
+
+            currentStaff?.staff_id ||
+
+            currentStaff?.staffId ||
+
+            ""
+
+        );
 
         messagesBox.innerHTML = messages.length
+
             ? messages.map(message => {
 
-                const isPrivate =
-                    Boolean(message.recipient_staff_id);
+                const sentByMe =
+
+                    typeof message.sent_by_me === "boolean"
+
+                        ? message.sent_by_me
+
+                        : String(message.sender_staff_id || "") ===
+                          myStaffId;
 
                 return `
-                    <div class="message ${isPrivate ? "private" : "group"}">
+
+                    <div class="message private">
+
                         <strong>
+
                             ${escapeHTML(
-                                message.sender_name ||
-                                message.sender_staff_id ||
-                                "Staff Member"
+                                sentByMe
+                                    ? "Sent Message"
+                                    : "Received Message"
                             )}
+
                         </strong>
 
-                        <p style="margin-top:8px">
-                            ${escapeHTML(message.message)}
+                        <p style="
+                            margin-top:8px;
+                            white-space:pre-wrap;
+                            overflow-wrap:anywhere;
+                        ">
+
+                            ${escapeHTML(message.message || "")}
+
                         </p>
 
                         <small>
-                            ${isPrivate ? "Private message" : "Group message"}
-                            • ${escapeHTML(formatDate(message.created_at))}
+
+                            ${
+                                sentByMe
+
+                                    ? "To: " + escapeHTML(
+                                        message.recipient_name ||
+                                        message.recipient_staff_id ||
+                                        "Staff Member"
+                                    )
+
+                                    : "From: " + escapeHTML(
+                                        message.sender_name ||
+                                        message.sender_staff_id ||
+                                        "Staff Member"
+                                    )
+                            }
+
+                            •
+
+                            ${escapeHTML(
+                                formatDate(message.created_at)
+                            )}
+
                         </small>
+
                     </div>
+
                 `;
 
             }).join("")
-            : `<div class="empty-state">No staff messages yet.</div>`;
+
+            : `
+
+                <div class="empty-state">
+                    No staff messages yet.
+                </div>
+
+            `;
 
     } catch (error) {
 
@@ -2049,49 +2606,87 @@ async function loadMessages() {
 }
 
 
+
 // =====================================================
-// 13. MESSAGE TYPE CONTROL
+// 15. STAFF COMMUNICATION MESSAGE TYPE CONTROL
 // =====================================================
 
 function initializeMessageTypeControl() {
 
     const messageType = getElement("messageType");
 
-    if (!messageType || messageType.dataset.initialized === "true") {
+    if (
+
+        !messageType ||
+
+        messageType.dataset.initialized === "true"
+
+    ) {
+
         return;
+
     }
 
     messageType.dataset.initialized = "true";
 
-    messageType.addEventListener("change", function() {
+    const recipientGroup = getElement("recipientGroup");
 
-        const privateMessage = this.value === "private";
+    const recipientInput = getElement("recipientStaffId");
 
-        const recipientGroup = getElement("recipientGroup");
-        const recipientInput = getElement("recipientStaffId");
+
+    function updateRecipientVisibility() {
+
+        const privateMessage =
+            messageType.value === "private";
 
         if (recipientGroup) {
-            recipientGroup.classList.toggle("hidden", !privateMessage);
+
+            recipientGroup.classList.toggle(
+                "hidden",
+                !privateMessage
+            );
+
         }
 
         if (recipientInput) {
+
             recipientInput.required = privateMessage;
+
+            if (!privateMessage) {
+
+                recipientInput.value = "";
+
+            }
+
         }
 
-    });
+    }
+
+
+    messageType.addEventListener(
+        "change",
+        updateRecipientVisibility
+    );
+
+    updateRecipientVisibility();
 
 }
 
 
+
 // =====================================================
-// 14. SEND PRIVATE STAFF MESSAGE
+// 16. SEND PRIVATE STAFF MESSAGE
 // =====================================================
 
 function initializeMessageForm() {
 
     const form = getElement("messageForm");
 
-    if (!form || form.dataset.initialized === "true") return;
+    if (!form || form.dataset.initialized === "true") {
+
+        return;
+
+    }
 
     form.dataset.initialized = "true";
 
@@ -2099,66 +2694,169 @@ function initializeMessageForm() {
 
         event.preventDefault();
 
-        const message =
-            getElement("messageText")?.value.trim();
+        const messageInput = getElement("messageText");
 
-        const type =
-            getElement("messageType")?.value;
+        const recipientInput = getElement("recipientStaffId");
+
+        const messageType = getElement("messageType");
+
+        const message = messageInput?.value.trim() || "";
 
         const recipientStaffId =
-            getElement("recipientStaffId")?.value
-                .trim()
-                .toUpperCase();
+
+            recipientInput?.value.trim().toUpperCase() || "";
+
+
+        // -------------------------------------
+        // VALIDATE MESSAGE
+        // -------------------------------------
 
         if (!message) {
-            alert("Enter a message.");
+
+            alert("Please enter your message.");
+
             return;
+
         }
 
-        if (type === "private" && !validStaffId(recipientStaffId)) {
-            alert("Enter a valid recipient Staff ID.");
+        if (message.length > 5000) {
+
+            alert("Your message cannot exceed 5,000 characters.");
+
             return;
+
         }
 
 
-        const button = this.querySelector("button[type='submit']");
+        // -------------------------------------
+        // VALIDATE MESSAGE TYPE
+        // -------------------------------------
+
+        if (
+
+            !messageType ||
+
+            messageType.value !== "private"
+
+        ) {
+
+            alert(
+                "Only private staff messages are currently supported."
+            );
+
+            return;
+
+        }
+
+
+        // -------------------------------------
+        // VALIDATE RECIPIENT
+        // -------------------------------------
+
+        if (!validStaffId(recipientStaffId)) {
+
+            alert("Enter a valid GOREALE staff ID.");
+
+            return;
+
+        }
+
+
+        const button = form.querySelector(
+            "button[type='submit']"
+        );
 
         if (!button) return;
 
+        const originalText = button.textContent;
+
         button.disabled = true;
+
         button.textContent = "Sending...";
 
         try {
 
-            await apiRequest(STAFF_API.messages, {
-                method: "POST",
-                body: JSON.stringify({
-                    message,
-                    recipientStaffId
-                })
-            });
+            const result = await apiRequest(
 
-            this.reset();
+                STAFF_API.messages,
 
-            const recipientGroup = getElement("recipientGroup");
+                {
 
-            if (recipientGroup) {
-                recipientGroup.classList.add("hidden");
+                    method: "POST",
+
+                    body: JSON.stringify({
+
+                        message,
+
+                        recipientStaffId
+
+                    })
+
+                }
+
+            );
+
+            if (result.success !== true) {
+
+                throw new Error(
+
+                    result.message || "Unable to send message."
+
+                );
+
             }
 
-            alert("Message sent successfully.");
+            // ---------------------------------
+            // CLEAR FORM
+            // ---------------------------------
+
+            form.reset();
+
+            // Restore recipient visibility.
+
+            const recipientGroup =
+                getElement("recipientGroup");
+
+            const recipientField =
+                getElement("recipientStaffId");
+
+            if (recipientGroup) {
+
+                recipientGroup.classList.remove("hidden");
+
+            }
+
+            if (recipientField) {
+
+                recipientField.required = true;
+
+            }
+
+            alert(
+
+                result.message ||
+
+                "Private message sent successfully."
+
+            );
+
+            // ---------------------------------
+            // REFRESH COMMUNICATION
+            // ---------------------------------
 
             await loadMessages();
 
         } catch (error) {
 
             console.error("MESSAGE SEND ERROR:", error);
+
             alert(error.message);
 
         } finally {
 
             button.disabled = false;
-            button.textContent = "Send Message";
+
+            button.textContent = originalText;
 
         }
 
@@ -2167,141 +2865,219 @@ function initializeMessageForm() {
 }
 
 
+
 // =====================================================
-// INITIALIZE FORM EVENT LISTENERS
-// Call once after DOM is ready
+// 17. INITIALIZE STAFF COMMUNICATION
 // =====================================================
 
-function initializeStaffForms() {
+function initializeStaffCommunication() {
 
-    initializeTicketUpdateForm();
     initializeMessageTypeControl();
+
     initializeMessageForm();
+
+    return loadMessages();
 
 }
 
 
 
 // =====================================================
-// 15. CHANGE STAFF PIN
+// 18. STAFF ACCOUNT SECURITY - CHANGE PIN
 // POST /api/staff/change-pin
 // =====================================================
 
-const securityPinForm = getElement("securityPinForm");
+function initializeSecurityPinForm() {
 
-if (securityPinForm) {
+    const form = getElement("securityPinForm");
 
-    securityPinForm.addEventListener("submit", async function(event) {
+    if (!form || form.dataset.initialized === "true") {
+
+        return;
+
+    }
+
+    form.dataset.initialized = "true";
+
+    form.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
         clearNotice("securityPinNotice");
 
         const currentPin =
-            getElement("currentPin")?.value.trim();
+            getElement("currentPin")?.value.trim() || "";
 
         const newPin =
-            getElement("changedPin")?.value.trim();
+            getElement("changedPin")?.value.trim() || "";
 
         const confirmPin =
-            getElement("confirmChangedPin")?.value.trim();
+            getElement("confirmChangedPin")?.value.trim() || "";
+
+
+        // -------------------------------------
+        // VALIDATE CURRENT PIN
+        // -------------------------------------
 
         if (!validPin(currentPin)) {
 
             showNotice(
+
                 "securityPinNotice",
+
                 "Enter your current six-digit PIN."
+
             );
 
             return;
 
         }
+
+
+        // -------------------------------------
+        // VALIDATE NEW PIN
+        // -------------------------------------
 
         if (!validPin(newPin)) {
 
             showNotice(
+
                 "securityPinNotice",
+
                 "Your new PIN must contain exactly six digits."
+
             );
 
             return;
 
         }
+
+
+        // -------------------------------------
+        // CONFIRM NEW PIN
+        // -------------------------------------
 
         if (newPin !== confirmPin) {
 
             showNotice(
+
                 "securityPinNotice",
+
                 "The new PINs do not match."
+
             );
 
             return;
 
         }
+
+
+        // -------------------------------------
+        // PREVENT REUSING CURRENT PIN
+        // -------------------------------------
 
         if (currentPin === newPin) {
 
             showNotice(
+
                 "securityPinNotice",
+
                 "Your new PIN must be different from your current PIN."
+
             );
 
             return;
 
         }
 
-        const button = this.querySelector("button[type='submit']");
+
+        const button = form.querySelector(
+            "button[type='submit']"
+        );
 
         if (!button) return;
 
+        const originalText = button.textContent;
+
         button.disabled = true;
+
         button.textContent = "Updating PIN...";
 
         try {
 
-            const result = await apiRequest(STAFF_API.changePin, {
+            const result = await apiRequest(
 
-                method: "POST",
+                STAFF_API.changePin,
 
-                body: JSON.stringify({
+                {
 
-                    currentPin,
+                    method: "POST",
 
-                    newPin,
+                    body: JSON.stringify({
 
-                    confirmPin
+                        currentPin,
 
-                })
+                        newPin,
 
-            });
+                        confirmPin
 
-            if (result.success !== true) {
+                    })
+
+                }
+
+            );
+
+            if (!result || result.success !== true) {
 
                 throw new Error(
-                    result.message || "PIN update failed."
+
+                    result?.message || "PIN update failed."
+
                 );
 
             }
 
-            this.reset();
+            // ---------------------------------
+            // CLEAR FORM
+            // ---------------------------------
+
+            form.reset();
+
+            // ---------------------------------
+            // SUCCESS NOTICE
+            // ---------------------------------
 
             showNotice(
+
                 "securityPinNotice",
-                result.message || "Your PIN has been changed successfully.",
+
+                result.message ||
+
+                "Your PIN has been changed successfully.",
+
                 "success"
+
             );
 
         } catch (error) {
 
+            console.error("PIN CHANGE ERROR:", error);
+
             showNotice(
+
                 "securityPinNotice",
-                error.message || "Unable to change your PIN."
+
+                error.message ||
+
+                "Unable to change your PIN. Please try again."
+
             );
 
         } finally {
 
             button.disabled = false;
-            button.textContent = "Update PIN";
+
+            button.textContent = originalText;
 
         }
 
@@ -2312,7 +3088,7 @@ if (securityPinForm) {
 
 
 // =====================================================
-// 16. MEETINGS - LOAD STAFF MEETINGS
+// 19. MEETINGS - LOAD STAFF MEETINGS
 // =====================================================
 
 async function loadStaffMeetings() {
@@ -2322,7 +3098,11 @@ async function loadStaffMeetings() {
     if (!tbody) return;
 
     tbody.innerHTML = `
-        <tr><td colspan="5">Loading meetings...</td></tr>
+
+        <tr>
+            <td colspan="5">Loading meetings...</td>
+        </tr>
+
     `;
 
     try {
@@ -2330,35 +3110,70 @@ async function loadStaffMeetings() {
         const result = await apiRequest(STAFF_API.meetings);
 
         const meetings = Array.isArray(result)
+
             ? result
+
             : Array.isArray(result?.meetings)
+
                 ? result.meetings
+
                 : [];
 
         if (!meetings.length) {
 
             tbody.innerHTML = `
+
                 <tr>
-                    <td colspan="5">No scheduled meetings available.</td>
+
+                    <td colspan="5">
+                        No scheduled meetings available.
+                    </td>
+
                 </tr>
+
             `;
 
             return;
+
         }
 
         tbody.innerHTML = meetings.map(meeting => `
 
             <tr>
+
                 <td>
-                    <strong>${escapeHTML(meeting.meeting_title)}</strong>
+
+                    <strong>
+                        ${escapeHTML(meeting.meeting_title)}
+                    </strong>
+
                     <br>
-                    <small>${escapeHTML(meeting.meeting_type)}</small>
+
+                    <small>
+                        ${escapeHTML(meeting.meeting_type)}
+                    </small>
+
                 </td>
 
-                <td>${formatActivityDate(meeting.meeting_date)}</td>
-                <td>${formatTime(meeting.meeting_time)}</td>
-                <td>${escapeHTML(meeting.meeting_venue)}</td>
-                <td>${escapeHTML(meeting.description || "No agenda provided")}</td>
+                <td>
+                    ${formatActivityDate(meeting.meeting_date)}
+                </td>
+
+                <td>
+                    ${formatTime(meeting.meeting_time)}
+                </td>
+
+                <td>
+                    ${escapeHTML(meeting.meeting_venue)}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        meeting.description ||
+                        "No agenda provided"
+                    )}
+                </td>
+
             </tr>
 
         `).join("");
@@ -2368,9 +3183,15 @@ async function loadStaffMeetings() {
         console.error("MEETINGS ERROR:", error);
 
         tbody.innerHTML = `
+
             <tr>
-                <td colspan="5">${escapeHTML(error.message)}</td>
+
+                <td colspan="5">
+                    ${escapeHTML(error.message)}
+                </td>
+
             </tr>
+
         `;
 
     }
@@ -2378,8 +3199,9 @@ async function loadStaffMeetings() {
 }
 
 
+
 // =====================================================
-// 17. ASSIGNMENTS - LOAD STAFF ASSIGNMENTS
+// 20. ASSIGNMENTS - LOAD STAFF ASSIGNMENTS
 // =====================================================
 
 async function loadStaffAssignments() {
@@ -2389,7 +3211,11 @@ async function loadStaffAssignments() {
     if (!tbody) return;
 
     tbody.innerHTML = `
-        <tr><td colspan="7">Loading assignments...</td></tr>
+
+        <tr>
+            <td colspan="7">Loading assignments...</td>
+        </tr>
+
     `;
 
     try {
@@ -2397,85 +3223,149 @@ async function loadStaffAssignments() {
         const result = await apiRequest(STAFF_API.assignments);
 
         assignmentsCache = Array.isArray(result)
+
             ? result
+
             : Array.isArray(result?.assignments)
+
                 ? result.assignments
+
                 : [];
 
         if (!assignmentsCache.length) {
 
             tbody.innerHTML = `
+
                 <tr>
-                    <td colspan="7">No responsibilities assigned to you yet.</td>
+
+                    <td colspan="7">
+                        No responsibilities assigned to you yet.
+                    </td>
+
                 </tr>
+
             `;
 
             setHTML(
+
                 "staffAssignmentDetails",
+
                 "<p>No assignment instructions available.</p>"
+
             );
 
             return;
+
         }
 
         tbody.innerHTML = assignmentsCache.map(assignment => `
 
             <tr
+
                 tabindex="0"
+
                 role="button"
+
                 data-staff-assignment="${escapeHTML(assignment.id)}"
+
             >
 
-                <td><strong>${escapeHTML(assignment.assignment_title)}</strong></td>
-                <td>${escapeHTML(assignment.assignment_type)}</td>
-                <td>${formatActivityDate(assignment.assignment_date)}</td>
-                <td>${formatTime(assignment.assignment_time)}</td>
-                <td>${escapeHTML(assignment.assignment_venue)}</td>
-                <td>${escapeHTML(assignment.priority || "Normal")}</td>
                 <td>
+
+                    <strong>
+                        ${escapeHTML(assignment.assignment_title)}
+                    </strong>
+
+                </td>
+
+                <td>
+                    ${escapeHTML(assignment.assignment_type)}
+                </td>
+
+                <td>
+                    ${formatActivityDate(assignment.assignment_date)}
+                </td>
+
+                <td>
+                    ${formatTime(assignment.assignment_time)}
+                </td>
+
+                <td>
+                    ${escapeHTML(assignment.assignment_venue)}
+                </td>
+
+                <td>
+                    ${escapeHTML(assignment.priority || "Normal")}
+                </td>
+
+                <td>
+
                     ${escapeHTML(
+
                         String(assignment.status || "pending")
+
                             .replace(/_/g, " ")
+
                             .toUpperCase()
+
                     )}
+
                 </td>
 
             </tr>
 
         `).join("");
 
-        tbody.querySelectorAll("[data-staff-assignment]")
-            .forEach(row => {
+        tbody.querySelectorAll(
+            "[data-staff-assignment]"
+        ).forEach(row => {
 
-                const selectRow = () => {
+            const selectRow = () => {
 
-                    showAssignmentDetails(
-                        row.dataset.staffAssignment
-                    );
+                showAssignmentDetails(
+                    row.dataset.staffAssignment
+                );
 
-                    selectAssignmentRow(row);
+                selectAssignmentRow(row);
 
-                };
+            };
 
-                row.addEventListener("click", selectRow);
+            row.addEventListener("click", selectRow);
 
-                row.addEventListener("keydown", event => {
+            row.addEventListener("keydown", event => {
 
-                    if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        selectRow();
-                    }
+                if (
 
-                });
+                    event.key === "Enter" ||
+
+                    event.key === " "
+
+                ) {
+
+                    event.preventDefault();
+
+                    selectRow();
+
+                }
 
             });
+
+        });
 
     } catch (error) {
 
         console.error("ASSIGNMENTS ERROR:", error);
 
         tbody.innerHTML = `
-            <tr><td colspan="7">${escapeHTML(error.message)}</td></tr>
+
+            <tr>
+
+                <td colspan="7">
+                    ${escapeHTML(error.message)}
+                </td>
+
+            </tr>
+
         `;
 
     }
@@ -2483,8 +3373,9 @@ async function loadStaffAssignments() {
 }
 
 
+
 // =====================================================
-// 18. DISPLAY ASSIGNMENT DETAILS
+// 21. DISPLAY ASSIGNMENT DETAILS
 // =====================================================
 
 function showAssignmentDetails(id) {
@@ -2494,67 +3385,137 @@ function showAssignmentDetails(id) {
     if (!details) return;
 
     const assignment = assignmentsCache.find(item =>
+
         String(item.id) === String(id)
+
     );
 
     if (!assignment) {
 
-        details.textContent = "Assignment details could not be found.";
+        details.textContent =
+            "Assignment details could not be found.";
 
         return;
+
     }
 
     details.innerHTML = `
 
         <div style="
+
             padding:15px;
+
             background:#F5F5DC;
+
             border-radius:7px;
+
             border-left:4px solid #355E3B;
+
         ">
 
             <h4 style="margin:0 0 12px;color:#355E3B;">
+
                 ${escapeHTML(assignment.assignment_title)}
+
             </h4>
 
-            <p><strong>Activity:</strong>
-                ${escapeHTML(assignment.assignment_type)}</p>
+            <p>
 
-            <p><strong>Responsible Position:</strong>
-                ${escapeHTML(assignment.assigned_position)}</p>
+                <strong>Activity:</strong>
 
-            <p><strong>Instructions:</strong></p>
+                ${escapeHTML(assignment.assignment_type)}
 
-            <div style="line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;">
+            </p>
+
+            <p>
+
+                <strong>Responsible Position:</strong>
+
+                ${escapeHTML(assignment.assigned_position)}
+
+            </p>
+
+            <p>
+                <strong>Instructions:</strong>
+            </p>
+
+            <div style="
+                line-height:1.7;
+                white-space:pre-wrap;
+                overflow-wrap:anywhere;
+            ">
+
                 ${escapeHTML(
+
                     assignment.assignment_description ||
+
                     "No additional instructions provided."
+
                 )}
+
             </div>
 
-            <hr style="border:0;border-top:1px solid #ddd;margin:15px 0;">
+            <hr style="
+                border:0;
+                border-top:1px solid #ddd;
+                margin:15px 0;
+            ">
 
-            <p><strong>Activity Date:</strong>
-                ${formatActivityDate(assignment.assignment_date)}</p>
+            <p>
 
-            <p><strong>Activity Time:</strong>
-                ${formatTime(assignment.assignment_time)}</p>
+                <strong>Activity Date:</strong>
 
-            <p><strong>Venue:</strong>
-                ${escapeHTML(assignment.assignment_venue)}</p>
+                ${formatActivityDate(assignment.assignment_date)}
 
-            <p><strong>Completion Deadline:</strong>
-                ${formatActivityDate(assignment.completion_deadline)}</p>
+            </p>
 
-            <p><strong>Priority:</strong>
-                ${escapeHTML(assignment.priority || "Normal")}</p>
+            <p>
 
-            <p><strong>Status:</strong>
+                <strong>Activity Time:</strong>
+
+                ${formatTime(assignment.assignment_time)}
+
+            </p>
+
+            <p>
+
+                <strong>Venue:</strong>
+
+                ${escapeHTML(assignment.assignment_venue)}
+
+            </p>
+
+            <p>
+
+                <strong>Completion Deadline:</strong>
+
+                ${formatActivityDate(assignment.completion_deadline)}
+
+            </p>
+
+            <p>
+
+                <strong>Priority:</strong>
+
+                ${escapeHTML(assignment.priority || "Normal")}
+
+            </p>
+
+            <p>
+
+                <strong>Status:</strong>
+
                 ${escapeHTML(
+
                     String(assignment.status || "pending")
+
                         .replace(/_/g, " ")
+
                         .toUpperCase()
-                )}</p>
+
+                )}
+
+            </p>
 
         </div>
 
@@ -2563,14 +3524,17 @@ function showAssignmentDetails(id) {
 }
 
 
+
 // =====================================================
-// 19. ASSIGNMENT ROW SELECTION
+// 22. ASSIGNMENT ROW SELECTION
 // =====================================================
 
 function selectAssignmentRow(row) {
 
     document.querySelectorAll(
+
         "#staffAssignmentsBody tr[data-staff-assignment]"
+
     ).forEach(item => {
 
         item.style.background = "";
@@ -2582,8 +3546,9 @@ function selectAssignmentRow(row) {
 }
 
 
+
 // =====================================================
-// 20. INITIALIZE MEETINGS AND ASSIGNMENTS
+// 23. INITIALIZE MEETINGS AND ASSIGNMENTS
 // =====================================================
 
 function initializeStaffActivities() {
@@ -2593,20 +3558,27 @@ function initializeStaffActivities() {
     const section = getElement("staff-activities");
 
     if (!section) {
-        console.warn("Staff activities section not found.");
+
+        console.warn(
+            "Staff activities section not found."
+        );
+
         return;
+
     }
 
     activitiesInitialized = true;
 
     loadStaffMeetings();
+
     loadStaffAssignments();
 
 }
 
 
+
 // =====================================================
-// 21. REFRESH STAFF ACTIVITIES
+// 24. REFRESH STAFF ACTIVITIES
 // =====================================================
 
 function refreshStaffActivities() {
@@ -2624,8 +3596,9 @@ function refreshStaffActivities() {
 }
 
 
+
 // =====================================================
-// 22. STAFF LOGOUT
+// 25. STAFF LOGOUT
 // =====================================================
 
 async function logout() {
@@ -2634,13 +3607,19 @@ async function logout() {
 
     try {
 
-        await apiRequest(STAFF_API.logout, {
+        await apiRequest(
 
-            method: "POST",
+            STAFF_API.logout,
 
-            body: JSON.stringify({})
+            {
 
-        });
+                method: "POST",
+
+                body: JSON.stringify({})
+
+            }
+
+        );
 
     } catch (error) {
 
@@ -2654,8 +3633,12 @@ async function logout() {
 
     activitiesInitialized = false;
 
+    assignmentsCache = [];
+
     if (dashboard) {
+
         dashboard.classList.add("hidden");
+
     }
 
     window.location.replace("/staff-login.html");
@@ -2664,10 +3647,9 @@ async function logout() {
 
 
 
- // =====================================================
- // 23. CHECK EXISTING STAFF SESSION
- // NO AUTOMATIC LOGOUT OR LOGIN REDIRECT
- // =====================================================
+// =====================================================
+// 26. CHECK EXISTING STAFF SESSION
+// =====================================================
 
 async function checkExistingSession() {
 
@@ -2678,7 +3660,9 @@ async function checkExistingSession() {
     const dashboard = getElement("dashboard");
 
     if (dashboard) {
+
         dashboard.classList.add("hidden");
+
     }
 
     try {
@@ -2688,23 +3672,29 @@ async function checkExistingSession() {
     } catch (error) {
 
         console.error(
+
             "STAFF SESSION VERIFICATION FAILED:",
+
             error
+
         );
 
         currentStaff = null;
 
+        dashboardInitialized = false;
+
         if (dashboard) {
+
             dashboard.classList.add("hidden");
+
         }
 
-        // Stay on the dashboard page.
-        // Do not call logout.
-        // Do not redirect to staff login.
-
         console.warn(
+
             "Staff session could not be verified:",
+
             error.message
+
         );
 
     } finally {
@@ -2716,31 +3706,63 @@ async function checkExistingSession() {
 }
 
 
+
 // =====================================================
-// 24. INITIALIZE COMPLETE STAFF DASHBOARD
+// 27. INITIALIZE ALL STAFF FORMS - ONCE
+// =====================================================
+
+function initializeStaffForms() {
+
+    initializeTicketUpdateForm();
+
+    initializeMessageTypeControl();
+
+    initializeMessageForm();
+
+    initializeSecurityPinForm();
+
+}
+
+
+
+// =====================================================
+// 28. CENTRAL STAFF DASHBOARD INITIALIZER
 // =====================================================
 
 function initializeStaffDashboard() {
 
-    console.log("GOREALE STAFF DASHBOARD INITIALIZING...");
+    console.log(
+
+        "GOREALE STAFF DASHBOARD INITIALIZING..."
+
+    );
+
+    // Initialize forms once.
 
     initializeStaffForms();
-    initializeMessageTypeControl();
+
+    // Verify staff session and load dashboard.
+
     checkExistingSession();
 
 }
 
 
+
 // =====================================================
-// 25. DOM READY
+// 29. SINGLE DOM READY INITIALIZATION
 // =====================================================
 
 if (document.readyState === "loading") {
 
     document.addEventListener(
+
         "DOMContentLoaded",
+
         initializeStaffDashboard,
+
         { once: true }
+
     );
 
 } else {
@@ -2749,8 +3771,10 @@ if (document.readyState === "loading") {
 
 }
 
+
+
 // =====================================================
-// 26. EXPOSE FUNCTIONS FOR HTML NAVIGATION
+// 30. EXPOSE FUNCTIONS FOR HTML NAVIGATION
 // =====================================================
 
 window.showSection = showSection;
@@ -2765,17 +3789,30 @@ window.loadTickets = loadTickets;
 
 window.loadMessages = loadMessages;
 
+window.loadStaffProfile = loadStaffProfile;
+
 window.loadStaffMeetings = loadStaffMeetings;
 
 window.loadStaffAssignments = loadStaffAssignments;
+
+window.showAssignmentDetails = showAssignmentDetails;
 
 window.refreshStaffActivities = refreshStaffActivities;
 
 window.initStaffActivities = initializeStaffActivities;
 
+window.initializeStaffCommunication = initializeStaffCommunication;
+
+
 console.log(
-    "GOREALE STAFF DASHBOARD JAVASCRIPT LOADED."
+
+    "GOREALE STAFF DASHBOARD JAVASCRIPT LOADED SUCCESSFULLY."
+
 );
+
+</script>
+
+
 
 
 </script>
