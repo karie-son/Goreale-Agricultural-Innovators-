@@ -567,6 +567,14 @@ footer a:hover,
     .modal-content { padding: 0.9rem; }
     th, td, .staff-table th, .staff-table td { padding: 0.5rem; font-size: 0.72rem; }
 }
+.header-logo {
+    background-color: #174D2A;
+    padding: 6px;
+    border-radius: 8px;
+    object-fit: contain;
+    width: 55px;
+    height: 55px;
+}
 </style>
 </head>
 
@@ -779,6 +787,7 @@ footer a:hover,
             
 
             
+
 <!-- ==========================================
      STAFF COMMUNICATION
 ========================================== -->
@@ -787,94 +796,87 @@ footer a:hover,
 
     <h2>Staff Communication</h2>
 
-
-    <!-- ORGANIZATION ANNOUNCEMENTS -->
+    <!-- ADMIN ANNOUNCEMENTS -->
 
     <div class="card">
 
         <h3>Organization Announcements</h3>
 
+        <p>Official announcements published by GOREALE Administration.</p>
+
         <div id="announcements">
-
-            <div class="empty-state">
-                Loading announcements...
-            </div>
-
+            <div class="empty-state">Loading announcements...</div>
         </div>
 
     </div>
 
+    <!-- PUBLIC STAFF MESSAGES -->
+
+    <div class="card">
+
+        <h3>Public Staff Messages</h3>
+
+        <p>Messages shared with all active GOREALE staff members.</p>
+
+        <div id="publicMessages">
+            <div class="empty-state">Loading public messages...</div>
+        </div>
+
+    </div>
 
     <!-- PRIVATE STAFF MESSAGES -->
 
     <div class="card">
 
-        <h3>Staff Messages</h3>
+        <h3>Private Staff Messages</h3>
 
-        <div id="messages">
+        <p>Messages sent to you or sent by you to another staff member.</p>
 
-            <div class="empty-state">
-                Loading messages...
-            </div>
-
+        <div id="privateMessages">
+            <div class="empty-state">Loading private messages...</div>
         </div>
 
     </div>
 
-
-    <!-- SEND PRIVATE MESSAGE -->
+    <!-- SEND MESSAGE -->
 
     <div class="card">
 
-        <h3>Send a Message</h3>
+        <h3>Send a Staff Message</h3>
 
-        <form
-            id="messageForm"
-            class="message-form"
-        >
+        <form id="messageForm" class="message-form">
 
             <div class="form-group">
 
-                <label for="messageType">
-                    Message Type
-                </label>
+                <label for="messageType">Message Type</label>
 
-                <select id="messageType" disabled>
+                <select id="messageType" required>
 
-                    <option value="private" selected>
-                        Private Staff Message
-                    </option>
+                    <option value="public">Public Staff Message</option>
+
+                    <option value="private">Private Staff Message</option>
 
                 </select>
 
             </div>
 
-
-            <div
-                class="form-group"
-                id="recipientGroup"
-            >
+            <div class="form-group" id="recipientGroup" hidden>
 
                 <label for="recipientStaffId">
-                    Recipient Staff ID
+                    Select Recipient
                 </label>
 
-                <input
-                    type="text"
-                    id="recipientStaffId"
-                    placeholder="Enter recipient Staff ID"
-                    maxlength="20"
-                    required
-                >
+                <select id="recipientStaffId">
+
+                    <option value="">Loading staff members...</option>
+
+                </select>
 
             </div>
 
-
             <div class="form-group">
 
-                <label for="messageText">
-                    Your Message
-                </label>
+                <label for="messageText">Your Message</label>
 
                 <textarea
                     id="messageText"
@@ -886,11 +888,7 @@ footer a:hover,
 
             </div>
 
-
-            <button
-                class="primary-btn"
-                type="submit"
-            >
+            <button class="primary-btn" type="submit">
                 Send Message
             </button>
 
@@ -899,6 +897,8 @@ footer a:hover,
     </div>
 
 </section>
+
+
 
 <!-- ==========================================
      GOREALE STAFF HELPDESK
@@ -1079,6 +1079,7 @@ footer a:hover,
     </div>
 
 </section>
+
             
 <!-- SECURITY -->
 
@@ -1203,6 +1204,7 @@ footer a:hover,
 
 const API_BASE_URL = "https://goreale-backend.onrender.com";
 
+
 const STAFF_API = {
 
     // STAFF AUTHENTICATION
@@ -1214,14 +1216,17 @@ const STAFF_API = {
     tickets: "/api/staff/helpdesk/tickets",
 
     // STAFF COMMUNICATION
-    messages: "/api/staff/messages",
-    announcements: "/api/staff/announcements",
+    publicMessages: "/api/staff/communication/public",
+    messages: "/api/staff/communication/messages",
+    announcements: "/api/staff/communication/announcements",
+    staffDirectory: "/api/staff/communication/staff",
 
     // STAFF ACTIVITIES
     meetings: "/api/staff/meetings",
     assignments: "/api/staff/assignments"
 
 };
+
 
 
 // =====================================================
@@ -2054,7 +2059,10 @@ async function openTicket(ticketNumber) {
 
             ticketStatus: ticket.status || "pending",
 
-            resolutionNote: ticket.resolution_note || "",
+            resolutionNote:
+    ticket.resolution_note ||
+    ticket.staff_reply ||
+    "",
 
             ticketSolvedBy:
 
@@ -2377,41 +2385,99 @@ function initializeTicketUpdateForm() {
 
 
 
+
 // =====================================================
-// 14. STAFF COMMUNICATION
-// LOAD MESSAGES AND ANNOUNCEMENTS
+// GOREALE STAFF COMMUNICATION
+// PUBLIC MESSAGES, PRIVATE MESSAGES AND ANNOUNCEMENTS
+// =====================================================
+
+
+// =====================================================
+// LOAD STAFF DIRECTORY
+// =====================================================
+
+async function loadCommunicationStaff() {
+
+    const select = getElement("recipientStaffId");
+
+    if (!select) return;
+
+    try {
+
+        const result = await apiRequest(
+            STAFF_API.staffDirectory
+        );
+
+        const staff = Array.isArray(result?.staff)
+            ? result.staff
+            : [];
+
+        select.innerHTML = `
+            <option value="">Select a staff member</option>
+
+            ${staff.map(person => `
+
+                <option value="${escapeHTML(person.staff_id)}">
+
+                    ${escapeHTML(person.full_name)}
+                    — ${escapeHTML(person.staff_id)}
+                    (${escapeHTML(person.role || "Staff")})
+
+                </option>
+
+            `).join("")}
+        `;
+
+        if (!staff.length) {
+
+            select.innerHTML = `
+                <option value="">No other active staff members found</option>
+            `;
+
+        }
+
+    } catch (error) {
+
+        console.error("STAFF DIRECTORY ERROR:", error);
+
+        select.innerHTML = `
+            <option value="">Unable to load staff directory</option>
+        `;
+
+    }
+}
+
+
+
+// =====================================================
+// LOAD PUBLIC MESSAGES, PRIVATE MESSAGES AND ANNOUNCEMENTS
 // =====================================================
 
 async function loadMessages() {
 
-    const messagesBox = getElement("messages");
+    const publicBox = getElement("publicMessages");
+
+    const privateBox = getElement("privateMessages");
 
     const announcementsBox = getElement("announcements");
 
-    if (!messagesBox || !announcementsBox) return;
+    if (!publicBox || !privateBox || !announcementsBox) return;
 
-    messagesBox.innerHTML = `
+    publicBox.innerHTML = `<div class="empty-state">Loading public messages...</div>`;
 
-        <div class="empty-state">
-            Loading messages...
-        </div>
+    privateBox.innerHTML = `<div class="empty-state">Loading private messages...</div>`;
 
-    `;
-
-    announcementsBox.innerHTML = `
-
-        <div class="empty-state">
-            Loading announcements...
-        </div>
-
-    `;
+    announcementsBox.innerHTML = `<div class="empty-state">Loading announcements...</div>`;
 
     try {
 
         const [
-            messageResult,
+            publicResult,
+            privateResult,
             announcementResult
         ] = await Promise.all([
+
+            apiRequest(STAFF_API.publicMessages),
 
             apiRequest(STAFF_API.messages),
 
@@ -2419,46 +2485,32 @@ async function loadMessages() {
 
         ]);
 
-        // -------------------------------------
-        // NORMALIZE API RESPONSES
-        // -------------------------------------
 
-        const messages = Array.isArray(messageResult)
+        const publicMessages = Array.isArray(publicResult?.messages)
+            ? publicResult.messages
+            : [];
 
-            ? messageResult
+        const privateMessages = Array.isArray(privateResult?.messages)
+            ? privateResult.messages
+            : [];
 
-            : Array.isArray(messageResult?.messages)
+        const announcements = Array.isArray(announcementResult?.announcements)
+            ? announcementResult.announcements
+            : [];
 
-                ? messageResult.messages
-
-                : [];
-
-        const announcements = Array.isArray(announcementResult)
-
-            ? announcementResult
-
-            : Array.isArray(announcementResult?.announcements)
-
-                ? announcementResult.announcements
-
-                : [];
 
         // -------------------------------------
-        // DISPLAY ANNOUNCEMENTS
+        // PUBLIC MESSAGES
         // -------------------------------------
 
-        announcementsBox.innerHTML = announcements.length
+        publicBox.innerHTML = publicMessages.length
 
-            ? announcements.map(item => `
+            ? publicMessages.map(item => `
 
-                <div class="announcement">
+                <div class="message public">
 
                     <strong>
-
-                        ${escapeHTML(
-                            item.title || "Announcement"
-                        )}
-
+                        ${escapeHTML(item.sender_name || item.sender_staff_id || "Staff Member")}
                     </strong>
 
                     <p style="
@@ -2466,79 +2518,45 @@ async function loadMessages() {
                         white-space:pre-wrap;
                         overflow-wrap:anywhere;
                     ">
-
                         ${escapeHTML(item.message || "")}
-
                     </p>
 
                     <small>
-
-                        ${escapeHTML(
-                            item.author_name ||
-                            item.created_by_name ||
-                            "GOREALE Administration"
-                        )}
-
+                        ${escapeHTML(item.sender_staff_id || "")}
                         •
-
-                        ${escapeHTML(
-                            formatDate(item.created_at)
-                        )}
-
+                        ${escapeHTML(formatDate(item.created_at))}
                     </small>
 
                 </div>
 
             `).join("")
 
-            : `
-
-                <div class="empty-state">
-                    No announcements yet.
-                </div>
-
-            `;
+            : `<div class="empty-state">No public staff messages yet.</div>`;
 
 
         // -------------------------------------
-        // DISPLAY PRIVATE MESSAGES
+        // PRIVATE MESSAGES
         // -------------------------------------
 
         const myStaffId = String(
-
             currentStaff?.staff_id ||
-
             currentStaff?.staffId ||
-
             ""
-
         );
 
-        messagesBox.innerHTML = messages.length
+        privateBox.innerHTML = privateMessages.length
 
-            ? messages.map(message => {
+            ? privateMessages.map(item => {
 
                 const sentByMe =
-
-                    typeof message.sent_by_me === "boolean"
-
-                        ? message.sent_by_me
-
-                        : String(message.sender_staff_id || "") ===
-                          myStaffId;
+                    String(item.sender_staff_id || "") === myStaffId;
 
                 return `
 
                     <div class="message private">
 
                         <strong>
-
-                            ${escapeHTML(
-                                sentByMe
-                                    ? "Sent Message"
-                                    : "Received Message"
-                            )}
-
+                            ${sentByMe ? "Sent Message" : "Received Message"}
                         </strong>
 
                         <p style="
@@ -2546,9 +2564,7 @@ async function loadMessages() {
                             white-space:pre-wrap;
                             overflow-wrap:anywhere;
                         ">
-
-                            ${escapeHTML(message.message || "")}
-
+                            ${escapeHTML(item.message || "")}
                         </p>
 
                         <small>
@@ -2556,24 +2572,22 @@ async function loadMessages() {
                             ${
                                 sentByMe
 
-                                    ? "To: " + escapeHTML(
-                                        message.recipient_name ||
-                                        message.recipient_staff_id ||
-                                        "Staff Member"
-                                    )
+                                ? "To: " + escapeHTML(
+                                    item.recipient_name ||
+                                    item.recipient_staff_id ||
+                                    "Staff Member"
+                                )
 
-                                    : "From: " + escapeHTML(
-                                        message.sender_name ||
-                                        message.sender_staff_id ||
-                                        "Staff Member"
-                                    )
+                                : "From: " + escapeHTML(
+                                    item.sender_name ||
+                                    item.sender_staff_id ||
+                                    "Staff Member"
+                                )
                             }
 
                             •
 
-                            ${escapeHTML(
-                                formatDate(message.created_at)
-                            )}
+                            ${escapeHTML(formatDate(item.created_at))}
 
                         </small>
 
@@ -2583,23 +2597,57 @@ async function loadMessages() {
 
             }).join("")
 
-            : `
+            : `<div class="empty-state">No private messages yet.</div>`;
 
-                <div class="empty-state">
-                    No staff messages yet.
+
+        // -------------------------------------
+        // ADMIN ANNOUNCEMENTS
+        // -------------------------------------
+
+        announcementsBox.innerHTML = announcements.length
+
+            ? announcements.map(item => `
+
+                <div class="announcement">
+
+                    <strong>
+                        ${escapeHTML(item.title || "Announcement")}
+                    </strong>
+
+                    <p style="
+                        margin-top:8px;
+                        white-space:pre-wrap;
+                        overflow-wrap:anywhere;
+                    ">
+                        ${escapeHTML(item.message || "")}
+                    </p>
+
+                    <small>
+
+                        Published by:
+                        ${escapeHTML(item.author_name || "GOREALE Administration")}
+
+                        •
+
+                        ${escapeHTML(formatDate(item.created_at))}
+
+                    </small>
+
                 </div>
 
-            `;
+            `).join("")
+
+            : `<div class="empty-state">No announcements yet.</div>`;
 
     } catch (error) {
 
         console.error("COMMUNICATION ERROR:", error);
 
-        messagesBox.textContent =
-            "Unable to load messages: " + error.message;
+        publicBox.textContent = "Unable to load public messages.";
 
-        announcementsBox.textContent =
-            "Unable to load announcements: " + error.message;
+        privateBox.textContent = "Unable to load private messages.";
+
+        announcementsBox.textContent = "Unable to load announcements.";
 
     }
 
@@ -2608,85 +2656,52 @@ async function loadMessages() {
 
 
 // =====================================================
-// 15. STAFF COMMUNICATION MESSAGE TYPE CONTROL
+// MESSAGE TYPE CONTROL
 // =====================================================
 
 function initializeMessageTypeControl() {
 
-    const messageType = getElement("messageType");
-
-    if (
-
-        !messageType ||
-
-        messageType.dataset.initialized === "true"
-
-    ) {
-
-        return;
-
-    }
-
-    messageType.dataset.initialized = "true";
+    const type = getElement("messageType");
 
     const recipientGroup = getElement("recipientGroup");
 
-    const recipientInput = getElement("recipientStaffId");
+    const recipient = getElement("recipientStaffId");
 
+    if (!type || type.dataset.initialized === "true") return;
 
-    function updateRecipientVisibility() {
+    type.dataset.initialized = "true";
 
-        const privateMessage =
-            messageType.value === "private";
+    function updateMessageType() {
+
+        const isPrivate = type.value === "private";
 
         if (recipientGroup) {
-
-            recipientGroup.classList.toggle(
-                "hidden",
-                !privateMessage
-            );
-
+            recipientGroup.hidden = !isPrivate;
         }
 
-        if (recipientInput) {
-
-            recipientInput.required = privateMessage;
-
-            if (!privateMessage) {
-
-                recipientInput.value = "";
-
-            }
-
+        if (recipient) {
+            recipient.required = isPrivate;
         }
 
     }
 
+    type.addEventListener("change", updateMessageType);
 
-    messageType.addEventListener(
-        "change",
-        updateRecipientVisibility
-    );
-
-    updateRecipientVisibility();
+    updateMessageType();
 
 }
 
 
 
 // =====================================================
-// 16. SEND PRIVATE STAFF MESSAGE
+// SEND PUBLIC OR PRIVATE MESSAGE
 // =====================================================
 
 function initializeMessageForm() {
 
     const form = getElement("messageForm");
 
-    if (!form || form.dataset.initialized === "true") {
-
-        return;
-
-    }
+    if (!form || form.dataset.initialized === "true") return;
 
     form.dataset.initialized = "true";
 
@@ -2694,22 +2709,12 @@ function initializeMessageForm() {
 
         event.preventDefault();
 
-        const messageInput = getElement("messageText");
+        const type = getElement("messageType")?.value;
 
-        const recipientInput = getElement("recipientStaffId");
-
-        const messageType = getElement("messageType");
-
-        const message = messageInput?.value.trim() || "";
+        const message = getElement("messageText")?.value.trim() || "";
 
         const recipientStaffId =
-
-            recipientInput?.value.trim().toUpperCase() || "";
-
-
-        // -------------------------------------
-        // VALIDATE MESSAGE
-        // -------------------------------------
+            getElement("recipientStaffId")?.value || "";
 
         if (!message) {
 
@@ -2727,44 +2732,36 @@ function initializeMessageForm() {
 
         }
 
+        if (type === "private" && !recipientStaffId) {
 
-        // -------------------------------------
-        // VALIDATE MESSAGE TYPE
-        // -------------------------------------
-
-        if (
-
-            !messageType ||
-
-            messageType.value !== "private"
-
-        ) {
-
-            alert(
-                "Only private staff messages are currently supported."
-            );
+            alert("Please select a recipient.");
 
             return;
 
         }
 
+        if (type !== "private" && type !== "public") {
 
-        // -------------------------------------
-        // VALIDATE RECIPIENT
-        // -------------------------------------
-
-        if (!validStaffId(recipientStaffId)) {
-
-            alert("Enter a valid GOREALE staff ID.");
+            alert("Invalid message type.");
 
             return;
 
         }
 
+        const endpoint = type === "public"
+            ? STAFF_API.publicMessages
+            : STAFF_API.messages;
 
-        const button = form.querySelector(
-            "button[type='submit']"
-        );
+        const payload = type === "public"
+
+            ? { message }
+
+            : {
+                message,
+                recipientStaffId
+            };
+
+        const button = form.querySelector("button[type='submit']");
 
         if (!button) return;
 
@@ -2776,81 +2773,35 @@ function initializeMessageForm() {
 
         try {
 
-            const result = await apiRequest(
+            const result = await apiRequest(endpoint, {
 
-                STAFF_API.messages,
+                method: "POST",
 
-                {
+                body: JSON.stringify(payload)
 
-                    method: "POST",
+            });
 
-                    body: JSON.stringify({
-
-                        message,
-
-                        recipientStaffId
-
-                    })
-
-                }
-
-            );
-
-            if (result.success !== true) {
+            if (result?.success !== true) {
 
                 throw new Error(
-
-                    result.message || "Unable to send message."
-
+                    result?.message || "Unable to send message."
                 );
 
             }
 
-            // ---------------------------------
-            // CLEAR FORM
-            // ---------------------------------
-
             form.reset();
 
-            // Restore recipient visibility.
+            updateMessageFormVisibility();
 
-            const recipientGroup =
-                getElement("recipientGroup");
-
-            const recipientField =
-                getElement("recipientStaffId");
-
-            if (recipientGroup) {
-
-                recipientGroup.classList.remove("hidden");
-
-            }
-
-            if (recipientField) {
-
-                recipientField.required = true;
-
-            }
-
-            alert(
-
-                result.message ||
-
-                "Private message sent successfully."
-
-            );
-
-            // ---------------------------------
-            // REFRESH COMMUNICATION
-            // ---------------------------------
+            alert(result.message || "Message sent successfully.");
 
             await loadMessages();
 
         } catch (error) {
 
-            console.error("MESSAGE SEND ERROR:", error);
+            console.error("SEND MESSAGE ERROR:", error);
 
-            alert(error.message);
+            alert(error.message || "Unable to send message.");
 
         } finally {
 
@@ -2867,7 +2818,35 @@ function initializeMessageForm() {
 
 
 // =====================================================
-// 17. INITIALIZE STAFF COMMUNICATION
+// UPDATE FORM VISIBILITY AFTER RESET
+// =====================================================
+
+function updateMessageFormVisibility() {
+
+    const type = getElement("messageType");
+
+    const recipientGroup = getElement("recipientGroup");
+
+    const recipient = getElement("recipientStaffId");
+
+    if (!type) return;
+
+    const isPrivate = type.value === "private";
+
+    if (recipientGroup) {
+        recipientGroup.hidden = !isPrivate;
+    }
+
+    if (recipient) {
+        recipient.required = isPrivate;
+    }
+
+}
+
+
+
+// =====================================================
+// INITIALIZE STAFF COMMUNICATION
 // =====================================================
 
 function initializeStaffCommunication() {
@@ -2875,6 +2854,8 @@ function initializeStaffCommunication() {
     initializeMessageTypeControl();
 
     initializeMessageForm();
+
+    loadCommunicationStaff();
 
     return loadMessages();
 
