@@ -1987,98 +1987,195 @@ function renderProfile(staff) {
 
 
 
-/* =========================================================
-   6. DASHBOARD INITIALIZATION
-========================================================= */
+
+// =====================================================
+// 5. LOAD AUTHENTICATED STAFF PROFILE
+// GET /api/staff/me
+// Matches the exact backend response structure
+// =====================================================
+
+async function loadStaffProfile() {
+
+    const result = await apiRequest(STAFF_API.me);
+
+    if (!result || result.success !== true) {
+
+        throw new Error(
+            result?.message || "Unable to verify staff profile."
+        );
+
+    }
+
+    if (!result.staff) {
+
+        throw new Error(
+            "The server did not return staff profile information."
+        );
+
+    }
+
+    const staff = result.staff;
+
+    if (!staff.staff_id && !staff.staffId) {
+
+        throw new Error(
+            "Staff ID is missing from the server response."
+        );
+
+    }
+
+    if (
+        String(staff.status || "").toLowerCase() !== "active"
+    ) {
+
+        throw new Error(
+            "Your staff account is not active."
+        );
+
+    }
+
+    // Store the authenticated staff profile.
+    currentStaff = staff;
+
+    return result;
+
+}
+
+
+// =====================================================
+// 6. INITIALIZE COMPLETE STAFF DASHBOARD
+// =====================================================
 
 async function loadDashboard() {
 
-    const dashboard = getElement("dashboard");
+    // Retrieve profile from the backend.
+    const result = await loadStaffProfile();
 
-    try {
+    const staff = result.staff;
 
-        const staff = await loadStaffProfile();
+    // Check whether the staff member must change PIN.
+    if (requiresPinChange(result)) {
 
-        if (!staff) return false;
-
-        if (dashboard) {
-
-            // Remove the CSS class that forces display:none.
-            dashboard.classList.remove("hidden");
-
-            // Allow the dashboard-layout CSS to control display.
-            dashboard.style.display = "";
-
-        }
-
-        // Show the profile section immediately.
-        document.querySelectorAll(".section").forEach(section => {
-            section.classList.remove("active");
-            section.style.display = "";
-        });
-
-        const profile = getElement("profile");
-
-        if (profile) {
-            profile.classList.add("active");
-        }
-
-        dashboardInitialized = true;
-
-        initializeStaffForms();
-
-        await Promise.allSettled([
-            loadTickets(),
-            loadMessages(),
-            loadStaffMeetings(),
-            loadStaffAssignments()
-        ]);
-
-        activitiesInitialized = true;
-
-        return true;
-
-    } catch (error) {
-
-        console.error("Dashboard initialization failed:", error);
-
-        dashboardInitialized = false;
-
-        // Keep the dashboard visible and show the actual error.
-        if (dashboard) {
-
-            dashboard.classList.remove("hidden");
-
-            dashboard.style.display = "";
-
-        }
-
-        const profile = getElement("profile");
-
-        if (profile) {
-
-            profile.classList.add("active");
-
-            const header = profile.querySelector(".section-header");
-
-            if (header) {
-
-                const notice = document.createElement("p");
-
-                notice.className = "notice error";
-
-                notice.style.display = "block";
-
-                notice.textContent =
-                    "Unable to load your staff profile: " + error.message;
-
-                header.appendChild(notice);
-            }
-        }
+        window.location.replace(
+            "/staff-login.html?setup=1"
+        );
 
         return false;
+
     }
+
+    const dashboard = getElement("dashboard");
+
+    if (!dashboard) {
+
+        throw new Error(
+            "Dashboard container #dashboard was not found."
+        );
+
+    }
+
+    // Display dashboard only after successful authentication.
+    dashboard.classList.remove("hidden");
+
+    // Populate profile information.
+    renderProfile(staff);
+
+    dashboardInitialized = true;
+
+    // Load helpdesk and communication.
+    await Promise.allSettled([
+
+        loadTickets(),
+
+        loadMessages()
+
+    ]);
+
+    // Load meetings and assignments.
+    initializeStaffActivities();
+
+    console.log(
+        "STAFF DASHBOARD SUCCESSFULLY LOADED:",
+        staff.staff_id
+    );
+
+    return true;
+
 }
+
+
+// =====================================================
+// 7. RENDER STAFF PROFILE
+// =====================================================
+
+function renderProfile(staff) {
+
+    if (!staff) {
+
+        throw new Error(
+            "Staff profile information is unavailable."
+        );
+
+    }
+
+    const fullName =
+        staff.full_name ||
+        staff.fullName ||
+        "Staff Member";
+
+    const staffId =
+        staff.staff_id ||
+        staff.staffId ||
+        "Not available";
+
+    const fields = {
+
+        welcomeText: "Welcome, " + fullName,
+
+        profileId: staffId,
+
+        profileName: fullName,
+
+        profileGender:
+            staff.gender || "Not available",
+
+        profileDob:
+            formatDate(
+                staff.dob || staff.date_of_birth
+            ),
+
+        profileRole:
+            staff.role ||
+            staff.position ||
+            "Not available",
+
+        profileStatus:
+            staff.status ||
+            staff.employment_status ||
+            "Not available",
+
+        profileCreated:
+            formatDate(
+                staff.created_at ||
+                staff.registration_date
+            )
+
+    };
+
+    Object.entries(fields).forEach(([id, value]) => {
+
+        const element = getElement(id);
+
+        if (element) {
+
+            element.textContent = value;
+
+        }
+
+    });
+
+}
+
 
 /* =========================================================
    7. DASHBOARD NAVIGATION
@@ -3466,17 +3563,37 @@ async function refreshStaffActivities() {
 }
 
 
+
 /* =========================================================
    26. REFRESH DASHBOARD DATA
 ========================================================= */
 
 async function refreshStaffDashboard() {
 
-    if (!dashboardInitialized) return;
+    if (!dashboardInitialized) {
+        console.warn("Dashboard is not initialized yet.");
+        return;
+    }
 
-    await Promise.allSettled([
+    try {
 
-        loadStaffProfile(),
+        // Refresh authenticated staff profile.
+        const profileResult = await loadStaffProfile();
+
+        // Update the visible profile.
+        renderProfile(profileResult.staff);
+
+    } catch (error) {
+
+        console.error(
+            "STAFF PROFILE REFRESH ERROR:",
+            error
+        );
+
+    }
+
+    // Refresh all dashboard sections.
+    const results = await Promise.allSettled([
 
         loadTickets(),
 
@@ -3487,6 +3604,23 @@ async function refreshStaffDashboard() {
         loadStaffAssignments()
 
     ]);
+
+    results.forEach((result, index) => {
+
+        if (result.status === "rejected") {
+
+            console.error(
+                "DASHBOARD REFRESH TASK FAILED:",
+                index,
+                result.reason
+            );
+
+        }
+
+    });
+
+    console.log("Staff dashboard refresh completed.");
+
 }
 
 
